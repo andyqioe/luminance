@@ -35,6 +35,9 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 const list_pairs = (drops: Drop[]): [Drop, Drop][] => drops.flatMap((a, index) => drops.slice(index + 1).map((b): [Drop, Drop] => [a, b]));
 
+/** The glass of a child. A wrapper can be between the drop and the glass. */
+const find_surface = (holder: HTMLElement): Element | null => holder.querySelector(".lg-glass") ?? holder.firstElementChild;
+
 /** A pull gets harder with distance, as a skin of water does. */
 function soften_pull({ x, y }: Point): Point {
   const length = Math.hypot(x, y) || 1;
@@ -69,7 +72,7 @@ export class FluidStage {
     this.#nodes = nodes;
     this.#palette = read_palette(nodes.root);
     this.#resizes.observe(nodes.root);
-    this.#themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    this.#themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"], subtree: true });
     nodes.root.addEventListener("pointerdown", this.#press);
     nodes.root.addEventListener("click", this.#filter_click, { capture: true });
   }
@@ -131,21 +134,21 @@ export class FluidStage {
   }
 
   #place_drop(holder: HTMLElement): void {
-    const child = holder.firstElementChild;
-    if (!child) return;
+    const surface = find_surface(holder);
+    if (!surface) return;
     const box: Box = {
       x: holder.offsetLeft + holder.offsetWidth / 2 + SPILL_PX,
       y: holder.offsetTop + holder.offsetHeight / 2 + SPILL_PX,
       width: holder.offsetWidth,
       height: holder.offsetHeight,
     };
-    const corner = parseFloat(getComputedStyle(child).borderTopLeftRadius) || 0;
+    const corner = parseFloat(getComputedStyle(surface).borderTopLeftRadius) || 0;
     const drop = this.#drops.get(holder) ?? this.#make_child(box, corner);
     drop.corner = corner;
     aim_drop(drop, box);
     this.#drops.set(holder, drop);
     this.#homes.set(drop, box);
-    this.#tints.set(drop, read_tint(child));
+    this.#tints.set(drop, read_tint(surface));
   }
 
   #make_child(box: Box, corner: number): Drop {

@@ -42,8 +42,8 @@
   transform-origin: center;
 }
 
-/* The water is the glass of the children, so their own glass goes away. */
-.fluid .fluid_drop > .lg-glass.lg-glass {
+/* The water is the glass of the children, so their own glass goes away. Glass inside a child stays. */
+.fluid .fluid_drop .lg-glass:not(.fluid_drop .lg-glass .lg-glass) {
   --lg-press-stretch: none;
   --edge_opacity: 0;
 

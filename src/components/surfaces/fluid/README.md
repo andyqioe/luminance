@@ -13,6 +13,7 @@ This component is an addition to Glisse. The drops bend and split the light behi
 - Use it for one group of actions that opens and closes, such as "Share".
 - Use the `gap` of the element to select the shape at rest. Below 15 px, the drops are one body. The default is `space-5`, which keeps them apart.
 - Use at most 6 drops in one `Fluid`, and one or two in a view. The water uses more of the processor than other glass while it moves. It uses nothing when it is still.
+- Do not put it in an element that has `overflow: hidden` and round corners. Chromium then does not cut the water to its shape.
 - Do not put a field for text in it. A pull stops the selection of text.
 
 ## Supply
