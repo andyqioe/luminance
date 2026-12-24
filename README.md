@@ -2,7 +2,9 @@
 
 Luminance is a design system of glass controls for Electron apps and web apps. It uses React.
 
-The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, a title bar for Electron, the guidelines and the gallery.
+The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Aura`, a title bar for Electron, the guidelines and the gallery.
+
+The look is daylight on a grey wall: soft edges, a small range of greys, and pale colour only where light bends.
 
 ## Start
 
@@ -56,7 +58,7 @@ scripts/           builds for the tokens and for the design system page
 | `text` | Input, SearchField |
 | `navigation` | ScrollArea, Sidebar, TabBar, Toolbar |
 | `overlays` | Dialog, Modal, Sheet |
-| `status` | Progress, Spinner |
+| `status` | Aura, Progress, Spinner |
 | `window` | TitleBar |
 
 ## Change a token
@@ -64,7 +66,7 @@ scripts/           builds for the tokens and for the design system page
 1. Edit `src/tokens/tokens.json`.
 2. Run `npm run tokens`.
 
-All token values are the defaults of Glisse at this time. `npm run tokens` stops if a token sets a Glisse property that does not exist.
+`npm run tokens` stops if a token sets a Glisse property that does not exist.
 
 ## Add a component
 
@@ -86,4 +88,4 @@ The gallery and the design system page find the component from its folder.
 
 - **Glisse is a dependency, not a copy.** The version is exact, because the tokens also set internal Glisse properties. Its springs are constants in its code. To change them, we must copy the source into this repository or change Glisse.
 - **Names.** Variables and files use `snake_case`. React components use `PascalCase` and hooks start with `use`, because React needs this. Props keep their Glisse names.
-- **Backdrops.** The backdrops are original drawings. The Glisse site uses Apple desktop pictures, which its license does not cover.
+- **Backdrops.** The backdrops are original. They show light that a simulated wavy surface bends, with a different angle for each colour. The Glisse site uses Apple desktop pictures, which its license does not cover.

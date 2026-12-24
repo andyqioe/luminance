@@ -1,9 +1,12 @@
-Luminance is a set of glass controls for Electron apps and web apps. The glass bends, blurs and lights the content behind it. Use this book to select a component and a token before you write a style of your own.
+Luminance is a set of glass controls for Electron apps and web apps. It looks like daylight on a grey wall: soft edges, a small range of greys, and pale colour only where light bends. Use this book to select a component and a token before you write a style of your own.
 
 ## Principles
 
 - **Content first.** Glass is for controls and navigation. Put them above the content, not in the content.
-- **Glass needs a scene.** Put a picture, a colour or content that scrolls behind the glass. On a flat page, glass is only an outline.
+- **Grey first.** The controls are grey. Colour comes only from light that bends, from the content of the app, and from `lg-destructive`.
+- **A small range.** Do not use pure black or pure white for a surface or for text. White is only for labels on a filled button and for the thumb of a switch or a slider.
+- **Soft edges.** Separate surfaces with blur, tone and a wide shadow. Do not add an outline.
+- **Glass needs a scene.** Put a picture, a soft gradient or content that scrolls behind the glass. On a flat page, the glass has nothing to bend.
 - **One primary action.** Fill one button in a view with `lg-fill`. All other buttons stay clear.
 - **Tokens before styles.** Change a token to change the look. Do not write a rule that overrides a component.
 
@@ -19,9 +22,10 @@ Luminance is a set of glass controls for Electron apps and web apps. The glass b
 ## Colour
 
 - Set text and icons in `lg-foreground`. Set secondary text in `lg-muted`.
-- Use `lg-fill` only for the primary action, the slider and the selected tab.
+- Use `lg-fill` only for the primary action, the slider and the selected tab. It is a grey, not a hue.
 - Use `lg-destructive` only for an action that deletes data. Always add a verb, because colour alone is not sufficient.
-- Use `lg-on` only for a switch that is on.
+- Use `lg-on` only for a switch that is on. The position of the thumb also shows the state.
+- Use the six `light-` colours only for light, as in an `Aura`. Do not use them for text, a fill, an icon or a chart.
 - Use `lg-surface` for a panel that holds a form. It is almost opaque, so text stays clear on it.
 - Each colour has a light value and a dark value. The system appearance selects the value. To force one, set `data-theme="light"` or `data-theme="dark"` on an element.
 
@@ -29,16 +33,18 @@ Tokens with the note "Internal to Glisse" can change when Glisse changes. Change
 
 ### Contrast
 
-Some source colours are below the usual limit of 4.5:1 for small text. They keep their source values for now.
+A small range makes contrast more difficult, so text is the exception: it stays dark on light and light on dark. The limit for small text is 4.5:1.
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| White text on `lg-fill` | 3.5:1 | 3.2:1 |
-| White text on `lg-destructive` | 3.6:1 | 3.4:1 |
-| `lg-muted` on `lg-surface` | 3.4:1 | 6:1 |
-| `lg-placeholder` on `lg-surface` | 3.9:1 | 8:1 |
+| `lg-foreground` on a field, on the darkest or brightest part of the backdrop | 8.7:1 | 4.6:1 |
+| White text on `lg-fill` | 6.5:1 | 4.6:1 |
+| `lg-muted` on `lg-surface` | 6:1 | 7:1 |
+| White text on `lg-destructive` | 6:1 | 3.8:1 |
+| `lg-destructive` as text on `lg-surface` | 4.6:1 | 3.4:1 |
+| `lg-muted` directly on a mid-grey backdrop | 4:1 | 3.7:1 |
 
-The focus ring `lg-ring` on `lg-surface` is 2.8:1 in light. Its limit is 3:1.
+The last three rows go below the limit in one theme or in the two themes. Put secondary text on glass, and always write the verb on an action that deletes.
 
 ## Type
 
@@ -54,7 +60,7 @@ The focus ring `lg-ring` on `lg-surface` is 2.8:1 in light. Its limit is 3:1.
 - Use `space-4` between form rows and `space-5` around the content of a panel.
 - Controls have three heights: `control-small`, `control-medium` and `control-large`. Select one with the `size` prop.
 - Buttons and fields are capsules. Their corner is half of their height.
-- Cards use `radius-card`. Modals and sidebars use `lg-modal-radius` and `lg-sidebar-radius`. Dialogs use `lg-dialog-radius`.
+- Corners are large and round. Cards use `radius-card`. Modals and sidebars use `lg-modal-radius` and `lg-sidebar-radius`. Dialogs use `lg-dialog-radius`.
 
 ## Glass
 
@@ -66,16 +72,24 @@ There are three kinds of glass. The controls select theirs. For a `Glass` card, 
 | Regular | Cards that hold text |
 | Clear | Pictures and video, with short bold text |
 
-These properties set the look and the feel of the glass. They have no token yet, because their defaults change with the component or with the theme.
+These tokens set the light in the glass.
+
+| Token | What it does here |
+| --- | --- |
+| `lg-blur` | Makes the bent light soft |
+| `lg-glass-bend` | Bends the content at the edge more than Glisse does |
+| `lg-glass-dispersion` | Separates the colours of the light more than Glisse does |
+| `lg-saturate`, `lg-field-saturate` | Keep those colours pale |
+| `lg-rim-shine`, `lg-field-shine` | Keep the light on the edge weak |
+
+A pane larger than about 280 by 280 px blurs its background but does not bend it, unless a picture with `data-glisse-backdrop` is behind it.
+
+These Glisse properties have no token yet.
 
 | Property | What it changes |
 | --- | --- |
-| `--lg-blur` | The amount of blur behind the glass |
-| `--lg-glass-bend` | How much the edge bends the content behind it |
 | `--lg-glass-depth` | The width of the bent edge |
-| `--lg-glass-dispersion` | How much the edge separates colours |
 | `--lg-glass-zoom` | How much the glass magnifies |
-| `--lg-rim-shine` | The light on the edge: 0.3 in light and 0.13 in dark |
 | `--lg-press-stretch` | `normal` stretches the glass when a person drags it. `none` keeps its shape |
 | `--lg-corner-shape` | `round` or `squircle` |
 
@@ -83,6 +97,7 @@ These properties set the look and the feel of the glass. They have no token yet,
 
 - Movement uses springs. A pressed control becomes larger, and a thumb becomes a lens.
 - Colour and opacity changes use `lg-ease`.
+- The light in an `Aura` moves slowly. It takes 14 seconds for one turn while the app listens, and 5 seconds while it thinks.
 - When a person asks the system for less motion, the springs stop immediately. When a person asks for less transparency or more contrast, the glass becomes opaque. Do not write media queries for this.
 
 ## Icons
@@ -126,6 +141,7 @@ The Components section shows the components in this order.
 | Overlays | `Dialog` | One question |
 | | `Modal` | A form |
 | | `Sheet` | Options for the page behind it |
-| Status | `Progress` | A task with a known or unknown amount |
+| Status | `Aura` | Light that shows that the app listens or thinks |
+| | `Progress` | A task with a known or unknown amount |
 | | `Spinner` | A short wait |
 | Window | `TitleBar` | The top of an Electron window |

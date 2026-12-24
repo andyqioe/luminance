@@ -16,6 +16,7 @@ const DEFAULT_HEIGHT_PX = 220;
 
 /** The components that need more height than the default. */
 const PREVIEW_HEIGHTS_PX: Record<string, number> = {
+  aura: 280,
   combobox: 340,
   context_menu: 320,
   dialog: 320,
@@ -57,7 +58,7 @@ async function bundle_text(options: BuildOptions): Promise<string> {
     format: "iife",
     target: "chrome120",
     define: { "process.env.NODE_ENV": '"production"' },
-    loader: { ".svg": "dataurl" },
+    loader: { ".webp": "dataurl" },
     plugins: [page_globals],
     ...options,
   });
@@ -82,7 +83,7 @@ async function write_bundle(entries: CatalogEntry[]): Promise<void> {
   });
   const styles = await bundle_text({
     stdin: {
-      contents: '@import "./src/components/window/title_bar/title_bar.css"; @import "./design/example.css";',
+      contents: '@import "./src/components/status/aura/aura.css"; @import "./src/components/window/title_bar/title_bar.css"; @import "./design/example.css";',
       loader: "css",
       resolveDir: ".",
     },
@@ -93,8 +94,25 @@ async function write_bundle(entries: CatalogEntry[]): Promise<void> {
 
 function write_types(): void {
   const glisse_types = readFileSync("node_modules/glisse/dist/index.d.ts", "utf8");
-  const title_bar_types = "type TitleBarProps = ToolbarProps;\nexport declare function TitleBar(props: TitleBarProps): ReactElement;\n";
-  write_file("components/index.d.ts", `${glisse_types}\n${title_bar_types}`);
+  const own_types = `
+type TitleBarProps = ToolbarProps;
+export declare function TitleBar(props: TitleBarProps): ReactElement;
+
+export declare enum AuraState {
+  IDLE = "idle",
+  LISTENING = "listening",
+  THINKING = "thinking",
+}
+interface AuraProps extends HTMLAttributes<HTMLDivElement> {
+  /** The corner of the glass in px. The light follows it. */
+  radius: number;
+  state?: AuraState;
+  /** The loudness of the voice, from 0 to 1. */
+  level?: number;
+}
+export declare function Aura(props: AuraProps): ReactElement;
+`;
+  write_file("components/index.d.ts", `${glisse_types}\n${own_types}`);
 }
 
 async function write_component({ group, name, export_name }: CatalogEntry): Promise<void> {

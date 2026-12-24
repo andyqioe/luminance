@@ -1,16 +1,16 @@
 /* Layout and backdrop for the gallery and for the previews on the design system page. */
 
 :root {
-  --backdrop: url("./backdrops/day.svg");
+  --backdrop: url("./backdrops/day.webp");
 }
 
 [data-theme="dark"] {
-  --backdrop: url("./backdrops/night.svg");
+  --backdrop: url("./backdrops/night.webp");
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --backdrop: url("./backdrops/night.svg");
+    --backdrop: url("./backdrops/night.webp");
   }
 }
 

@@ -19,6 +19,7 @@ export * from "./components/navigation/toolbar";
 export * from "./components/overlays/dialog";
 export * from "./components/overlays/modal";
 export * from "./components/overlays/sheet";
+export * from "./components/status/aura";
 export * from "./components/status/progress";
 export * from "./components/status/spinner";
 export * from "./components/window/title_bar";

@@ -1,0 +1,86 @@
+@property --aura_turn {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.aura {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--aura_radius);
+  animation: aura_turn 14s linear infinite paused;
+}
+
+.aura[data-state="listening"] {
+  animation-play-state: running;
+}
+
+.aura[data-state="thinking"] {
+  animation-duration: 5s;
+  animation-play-state: running;
+}
+
+.aura_light {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--aura_spread));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 900ms var(--lg-ease);
+}
+
+/* A ring of light. The mask removes the centre, so the text on the glass stays clear.
+   The blur is on the parent, because a mask cuts a blur on the same element. */
+.aura_light::before {
+  position: absolute;
+  box-sizing: border-box;
+  inset: 0;
+  padding: var(--aura_width);
+  border-radius: calc(var(--aura_radius) + var(--aura_spread));
+  background: conic-gradient(
+    from var(--aura_turn),
+    var(--light-peach),
+    var(--light-rose) 16%,
+    var(--light-lilac) 30%,
+    var(--lg-segment-thumb) 40%,
+    var(--light-sky) 52%,
+    var(--light-aqua) 68%,
+    var(--light-butter) 84%,
+    var(--light-peach)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  content: "";
+}
+
+/* The glass bends this ring at its edge. */
+.aura_edge {
+  --aura_spread: 4px;
+  --aura_width: 14px;
+
+  filter: blur(9px);
+}
+
+.aura_halo {
+  --aura_spread: calc(8px + 14px * var(--aura_level));
+  --aura_width: calc(20px + 14px * var(--aura_level));
+
+  filter: blur(24px);
+}
+
+.aura:not([data-state="idle"]) > .aura_light {
+  opacity: 1;
+}
+
+@keyframes aura_turn {
+  to {
+    --aura_turn: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura {
+    animation: none;
+  }
+}

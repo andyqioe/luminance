@@ -7,89 +7,76 @@
       body {
         margin: 0;
         overflow: hidden;
-        background: #dfe9e4;
-        color: var(--lg-foreground);
-        font-family: var(--font-sans);
       }
       .cover {
         position: relative;
         width: 960px;
         height: 288px;
-      }
-      svg {
-        position: absolute;
-        inset: 0;
-      }
-      .sun_ring {
-        fill: #ffcf70;
-      }
-      .dune {
-        fill: #e88f6d;
-      }
-      .sea {
-        fill: #74ab98;
-      }
-      .accent {
-        fill: var(--lg-fill);
+        color: var(--lg-foreground);
+        font-family: var(--font-sans);
       }
       .pane {
-        fill: var(--lg-segment-thumb);
+        position: absolute;
+        border-radius: var(--radius-card);
+        background: var(--lg-glass);
+        box-shadow: 0 16px 48px var(--lg-shadow);
+        backdrop-filter: blur(14px);
+      }
+      .card {
+        top: 48px;
+        left: 556px;
+        width: 180px;
+        height: 192px;
+      }
+      .capsule {
+        top: 48px;
+        left: 756px;
+        width: 148px;
+        height: 56px;
+      }
+      .fill {
+        top: 124px;
+        left: 756px;
+        width: 84px;
+        height: 40px;
+        background: var(--lg-fill);
+      }
+      .field {
+        top: 184px;
+        left: 756px;
+        width: 148px;
+        height: 56px;
       }
       .name {
         position: absolute;
         bottom: 24px;
-        left: 24px;
+        left: 28px;
         width: 440px;
       }
       h1 {
         margin: 0 0 12px;
         font-size: 80px;
-        font-weight: 600;
+        font-weight: 500;
         line-height: 0.95;
-        letter-spacing: -0.03em;
+        letter-spacing: -0.035em;
       }
       p {
         margin: 0;
         font-size: 14px;
         line-height: 18px;
       }
-      [data-theme="dark"] body {
-        background: #10201e;
-      }
-      [data-theme="dark"] .sun_ring {
-        fill: #a85a2a;
-      }
-      [data-theme="dark"] .dune {
-        fill: #7a3a2a;
-      }
-      [data-theme="dark"] .sea {
-        fill: #1f4a43;
-      }
     </style>
   </head>
   <body>
-    <div class="cover">
-      <!--
-        Blocks: the day and night backdrop colours at full size, one block of lg-fill, and panes of lg-segment-thumb.
-        Arrangement: three bands that bleed off the right edge, as in the backdrop behind each preview.
-        Pattern: a literal motif. The panes are capsules and cards, because each control is a piece of glass on top of a scene.
-        Scales: gaps are space-3 and space-5, card corners are radius-card, and capsules have half of their height.
-      -->
-      <svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
-        <defs>
-          <clipPath id="scene"><rect x="500" y="0" width="460" height="288" /></clipPath>
-        </defs>
-        <g clip-path="url(#scene)">
-          <circle class="sun_ring" cx="780" cy="110" r="150" />
-          <rect class="dune" x="500" y="150" width="460" height="70" />
-          <rect class="sea" x="500" y="220" width="460" height="68" />
-          <rect class="pane" x="540" y="60" width="180" height="180" rx="24" />
-          <rect class="pane" x="740" y="60" width="180" height="40" rx="20" />
-          <rect class="accent" x="740" y="120" width="104" height="40" rx="20" />
-          <rect class="pane" x="864" y="120" width="56" height="40" rx="20" />
-          <rect class="pane" x="740" y="180" width="180" height="60" rx="24" />
-        </g>
-      </svg>
+    <!--
+      The scene is the system itself: grey walls, one slanted beam and split light. The panes are the four shapes
+      of the controls: card, capsule, filled button and field. Only lg-fill is opaque.
+    -->
+    <div class="cover backdrop">
+      <div class="pane card"></div>
+      <div class="pane capsule"></div>
+      <div class="pane fill"></div>
+      <div class="pane field"></div>
       <div class="name">
         <h1>Luminance</h1>
         <p>Glass controls for desktop windows and daily tools.</p>

@@ -11,14 +11,15 @@ const TARGET_URL = new URL("../src/tokens/tokens.css", import.meta.url);
 const GLISSE_PREFIX = "lg-";
 const ALIAS_PATTERN = /^\{(.+)\}$/;
 
-const length_tokens = [tokens.spacing, tokens.radius, tokens.size, tokens.easing].flatMap((family) => family.tokens);
+const shared_tokens = [tokens.spacing, tokens.radius, tokens.size, tokens.material, tokens.easing].flatMap((family) => family.tokens);
 
 /** Stops the build when an update of Glisse removes a property that a token sets. */
 function check_names(): void {
-  const styles_path = createRequire(import.meta.url).resolve("glisse/styles.css");
-  const glisse_css = readFileSync(styles_path, "utf8");
-  const names = [...tokens.color.tokens, ...length_tokens].map((token) => token.name);
-  const unknown_names = names.filter((name) => name.startsWith(GLISSE_PREFIX) && !glisse_css.includes(`--${name}`));
+  // The script contains the stylesheet, and it also reads some properties itself.
+  const glisse_path = createRequire(import.meta.url).resolve("glisse");
+  const glisse_code = readFileSync(glisse_path, "utf8");
+  const names = [...tokens.color.tokens, ...shared_tokens].map((token) => token.name);
+  const unknown_names = names.filter((name) => name.startsWith(GLISSE_PREFIX) && !glisse_code.includes(`--${name}`));
   if (unknown_names.length > 0) throw new Error(`Glisse has no property for: ${unknown_names.join(", ")}`);
 }
 
@@ -42,7 +43,7 @@ function format_rule(selector: string, declarations: Declaration[]): string {
   return `${selector} {\n${lines.join("\n")}\n}\n`;
 }
 
-const shared: Declaration[] = [...length_tokens.map(({ name, value }): Declaration => [name, value]), ...list_fonts()];
+const shared: Declaration[] = [...shared_tokens.map(({ name, value }): Declaration => [name, value]), ...list_fonts()];
 
 check_names();
 writeFileSync(
