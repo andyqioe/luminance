@@ -17,6 +17,7 @@ const DEFAULT_HEIGHT_PX = 220;
 /** The components that need more height than the default. */
 const PREVIEW_HEIGHTS_PX: Record<string, number> = {
   aura: 280,
+  glass: 260,
   combobox: 340,
   context_menu: 320,
   dialog: 320,
@@ -83,7 +84,7 @@ async function write_bundle(entries: CatalogEntry[]): Promise<void> {
   });
   const styles = await bundle_text({
     stdin: {
-      contents: '@import "./src/components/status/aura/aura.css"; @import "./src/components/window/title_bar/title_bar.css"; @import "./design/example.css";',
+      contents: '@import "./src/components/components.css"; @import "./design/example.css";',
       loader: "css",
       resolveDir: ".",
     },

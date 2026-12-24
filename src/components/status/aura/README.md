@@ -8,7 +8,7 @@ This component is an addition to Glisse. It puts pale, split light behind the ed
 - Set `AuraState.LISTENING` while the microphone is on. Give the loudness of the voice in `level`.
 - Set `AuraState.THINKING` while the app prepares an answer. The light turns faster.
 - Set `AuraState.IDLE` at all other times. The light goes away.
-- Do not use it as a decoration. This is the only component that adds colour.
+- Do not use it as a decoration. Only this component and the edge of the glass add colour.
 
 ## Supply
 

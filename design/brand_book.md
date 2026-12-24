@@ -1,9 +1,9 @@
-Luminance is a set of glass controls for Electron apps and web apps. It looks like daylight on a grey wall: soft edges, a small range of greys, and pale colour only where light bends. Use this book to select a component and a token before you write a style of your own.
+Luminance is a set of glass controls for Electron apps and web apps. It looks like daylight on a warm grey wall: soft edges, a small range of greys, and pale colour only where light bends. Use this book to select a component and a token before you write a style of your own.
 
 ## Principles
 
 - **Content first.** Glass is for controls and navigation. Put them above the content, not in the content.
-- **Grey first.** The controls are grey. Colour comes only from light that bends, from the content of the app, and from `lg-destructive`.
+- **Warm grey first.** The controls are grey, with a small orange tint of about 4%. Do not mix them with a neutral or a blue grey. Colour comes only from light that bends, from the content of the app, and from `lg-destructive`.
 - **A small range.** Do not use pure black or pure white for a surface or for text. White is only for labels on a filled button and for the thumb of a switch or a slider.
 - **Soft edges.** Separate surfaces with blur, tone and a wide shadow. Do not add an outline.
 - **Glass needs a scene.** Put a picture, a soft gradient or content that scrolls behind the glass. On a flat page, the glass has nothing to bend.
@@ -25,7 +25,7 @@ Luminance is a set of glass controls for Electron apps and web apps. It looks li
 - Use `lg-fill` only for the primary action, the slider and the selected tab. It is a grey, not a hue.
 - Use `lg-destructive` only for an action that deletes data. Always add a verb, because colour alone is not sufficient.
 - Use `lg-on` only for a switch that is on. The position of the thumb also shows the state.
-- Use the six `light-` colours only for light, as in an `Aura`. Do not use them for text, a fill, an icon or a chart.
+- Use the six `light-` colours only for light, as in an `Aura` or at the edge of the glass. Do not use them for text, a fill, an icon or a chart.
 - Use `lg-surface` for a panel that holds a form. It is almost opaque, so text stays clear on it.
 - Each colour has a light value and a dark value. The system appearance selects the value. To force one, set `data-theme="light"` or `data-theme="dark"` on an element.
 
@@ -37,14 +37,15 @@ A small range makes contrast more difficult, so text is the exception: it stays 
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| `lg-foreground` on a field, on the darkest or brightest part of the backdrop | 8.7:1 | 4.6:1 |
-| White text on `lg-fill` | 6.5:1 | 4.6:1 |
-| `lg-muted` on `lg-surface` | 6:1 | 7:1 |
-| White text on `lg-destructive` | 6:1 | 3.8:1 |
-| `lg-destructive` as text on `lg-surface` | 4.6:1 | 3.4:1 |
-| `lg-muted` directly on a mid-grey backdrop | 4:1 | 3.7:1 |
+| `lg-foreground` on a field, on the darkest or brightest part of the backdrop | 10.5:1 | 4.6:1 |
+| White text on `lg-fill` | 5.3:1 | 4.5:1 |
+| `lg-muted` on `lg-surface` | 6.5:1 | 7:1 |
+| `lg-placeholder` in a field, on the darkest or brightest part of the backdrop | 5.2:1 | 3.6:1 |
+| `lg-muted` directly on the same part of the backdrop | 4.7:1 | 3.9:1 |
+| White text on `lg-destructive` | 5.6:1 | 3.4:1 |
+| `lg-destructive` as text on `lg-surface` | 4.7:1 | 3.3:1 |
 
-The last three rows go below the limit in one theme or in the two themes. Put secondary text on glass, and always write the verb on an action that deletes.
+The last four rows are below the limit in dark. Put secondary text on glass, keep the brightest part of a dark backdrop away from fields, and always write the verb on an action that deletes.
 
 ## Type
 
@@ -82,6 +83,16 @@ These tokens set the light in the glass.
 | `lg-saturate`, `lg-field-saturate` | Keep those colours pale |
 | `lg-rim-shine`, `lg-field-shine` | Keep the light on the edge weak |
 
+### Refraction at the edge
+
+The edge of the glass bends and splits the light: warm at the top left and cool at the bottom right. It is on by default. One attribute, `data-glisse-refraction`, controls it.
+
+- Set `data-glisse-refraction="off"` on `<html>` to turn it off in the whole app, or on one element to turn it off there. The glass keeps its blur.
+- Set `data-glisse-refraction="on"` on an element to turn it on again inside a part where it is off. The nearest attribute wins.
+- In an app, give the person a `Switch` for it, with the label "Refraction".
+- Buttons with a fill show less of it, and so does the dark theme.
+- A modal has no refraction, because its surface is almost opaque.
+
 A pane larger than about 280 by 280 px blurs its background but does not bend it, unless a picture with `data-glisse-backdrop` is behind it.
 
 These Glisse properties have no token yet.
@@ -112,7 +123,7 @@ These Glisse properties have no token yet.
 - Use one `TitleBar` in each window, across the full width. It moves the window and keeps clear of the native buttons.
 - Set `titleBarStyle: "hidden"` and `titleBarOverlay` on the `BrowserWindow`. Without `titleBarOverlay`, the bar cannot find the native buttons.
 - Put a `Sidebar` below the title bar for the primary navigation.
-- Large glass surfaces use the graphics processor. If a window is slow, set `data-glisse-refraction="off"` on `<html>`. The glass keeps its blur and its light.
+- Large glass surfaces use the graphics processor. If a window is slow, turn the refraction off.
 
 ## Components by group
 

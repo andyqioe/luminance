@@ -10,6 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  Switch,
   TitleBar,
   ToolbarTitle,
 } from "luminance";
@@ -17,6 +18,7 @@ import { useState, type ReactElement } from "react";
 import { capitalize } from "../design/catalog";
 import { APPEARANCE_ITEMS, useAppearance } from "./appearance";
 import { entries, entry_groups, type GalleryEntry } from "./examples";
+import { useRefraction } from "./refraction";
 
 function GroupRows({ members }: { members: GalleryEntry[] }): ReactElement {
   return (
@@ -50,6 +52,7 @@ function CatalogSidebar({ open_name, on_open }: { open_name: string; on_open: (n
 export function Gallery(): ReactElement {
   const [open_name, set_open_name] = useState("button");
   const [appearance, set_appearance] = useAppearance();
+  const [is_refracted, set_refracted] = useRefraction();
   const open_entry = entries.find(({ name }) => name === open_name);
   if (!open_entry) throw new Error(`No component has the name: ${open_name}`);
 
@@ -61,6 +64,10 @@ export function Gallery(): ReactElement {
         items={[
           <ToolbarTitle key="title" title={export_name} subtitle={capitalize(group)} />,
           "spacer",
+          <label key="refraction" className="row">
+            Refraction
+            <Switch checked={is_refracted} onCheckedChange={set_refracted} />
+          </label>,
           <SegmentedControl
             key="appearance"
             aria-label="Appearance"

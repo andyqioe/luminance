@@ -4,7 +4,7 @@ Luminance is a design system of glass controls for Electron apps and web apps. I
 
 The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Aura`, a title bar for Electron, the guidelines and the gallery.
 
-The look is daylight on a grey wall: soft edges, a small range of greys, and pale colour only where light bends.
+The look is daylight on a warm grey wall: soft edges, a small range of greys, and pale colour only where light bends.
 
 ## Start
 
@@ -30,6 +30,16 @@ In the main process of Electron, hide the native title bar. `electron/main.js` i
 ```js
 new BrowserWindow({ titleBarStyle: "hidden", titleBarOverlay: { height: 52 } });
 ```
+
+## Turn the refraction on or off
+
+The edge of the glass bends and splits the light. This is on by default. The nearest `data-glisse-refraction` attribute controls it.
+
+```ts
+document.documentElement.setAttribute("data-glisse-refraction", "off");
+```
+
+The gallery has a switch for it in the title bar.
 
 ## Structure
 

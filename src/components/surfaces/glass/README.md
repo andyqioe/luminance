@@ -7,6 +7,10 @@ The base material. All other components use it.
 - Use `variant="clear"` only on pictures and video, with short bold text.
 - Do not put a button, a toolbar or a field in `Glass` only to make it glass. Those controls are glass already.
 
+## Refraction
+
+The edge of the glass bends and splits the light. To turn this off, set `data-glisse-refraction="off"` on the glass, or on an element around it. The nearest attribute wins, so `"on"` turns it on again inside that element. The attribute works on all glass components.
+
 ## Supply
 
 - A `borderRadius`. The glass gets its shape from it. Use `radius-card` for a card.
