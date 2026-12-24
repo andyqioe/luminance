@@ -11,8 +11,34 @@
 }
 
 .stage {
+  position: relative;
   align-items: center;
-  justify-content: center;
+  /* Content that is too high starts at the top, so a person can scroll to all of it. */
+  justify-content: safe center;
   padding: var(--space-5);
   overflow: auto;
+}
+
+/* A narrow window hides the sidebar, so a button opens it. */
+.stage_menu {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .stage {
+    padding-top: 60px;
+  }
+
+  .stage_menu {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-3);
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 600px) {
+  .title_refraction {
+    display: none;
+  }
 }

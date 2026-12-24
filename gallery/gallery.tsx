@@ -11,6 +11,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarTrigger,
   Switch,
   TitleBar,
   ToolbarTitle,
@@ -51,7 +52,7 @@ function CatalogSidebar({ open_name, on_open }: { open_name: string; on_open: (n
 }
 
 export function Gallery(): ReactElement {
-  const [open_name, set_open_name] = useState("button");
+  const [open_name, set_open_name] = useState("daylight");
   const [appearance, set_appearance] = useAppearance();
   const [is_refracted, set_refracted] = useRefraction();
   const open_entry = entries.find(({ name }) => name === open_name);
@@ -65,7 +66,7 @@ export function Gallery(): ReactElement {
         items={[
           <ToolbarTitle key="title" title={export_name} subtitle={capitalize(group)} />,
           "spacer",
-          <label key="refraction" className="row">
+          <label key="refraction" className="row title_refraction">
             Refraction
             <Switch checked={is_refracted} onCheckedChange={set_refracted} />
           </label>,
@@ -81,6 +82,7 @@ export function Gallery(): ReactElement {
       <SidebarProvider className="window_body">
         <CatalogSidebar open_name={open_name} on_open={set_open_name} />
         <SidebarInset className="stage">
+          <SidebarTrigger className="stage_menu" />
           <Example key={open_name} />
         </SidebarInset>
       </SidebarProvider>

@@ -24,8 +24,6 @@ const LEVEL_NAMES: { key: keyof Levels; label: string }[] = [
 ];
 
 const FIRST_LEVELS: Levels = { colors: 45, pearl: 45, water: 45, sun: 50 };
-const SCENE_STYLE: CSSProperties = { position: "relative", width: "100%", minHeight: 470, flex: "1 0 auto", borderRadius: "var(--radius-card)" };
-const PANEL_STYLE: CSSProperties = { position: "absolute", right: 24, bottom: 24, width: 250 };
 const ORB_STYLE: CSSProperties = { width: 168, height: 168, borderRadius: "50%" };
 const SLAB_STYLE: CSSProperties = { width: 190, height: 116, borderRadius: 36 };
 
@@ -66,20 +64,18 @@ export default function DaylightExample(): ReactElement {
   const pick_mood = (value: string): void => set_mood(MOODS.find((item) => item.value === value)?.value ?? DaylightMood.PEARL);
 
   return (
-    <Daylight mood={mood} optics={find_optics(levels)} style={SCENE_STYLE}>
-      <LooseGlass left="38%" top={96} style={ORB_STYLE} is_lens />
-      <LooseGlass left="7%" top={222} style={SLAB_STYLE} />
-      <div className="row" style={{ position: "absolute", left: 24, top: 24 }}>
-        <SegmentedControl aria-label="Mood" items={MOODS} value={mood} onValueChange={pick_mood} />
-      </div>
-      <div className="row" style={{ position: "absolute", left: 24, bottom: 24 }}>
+    <Daylight mood={mood} optics={find_optics(levels)} className="lab">
+      <LooseGlass left="38%" top={72} style={ORB_STYLE} is_lens />
+      <LooseGlass left="7%" top={250} style={SLAB_STYLE} />
+      <SegmentedControl aria-label="Mood" items={MOODS} value={mood} onValueChange={pick_mood} />
+      <div className="row">
         <Button size="lg" variant="filled">
           Continue
         </Button>
         <Button size="lg">Cancel</Button>
         <Button size="lg" icon={<Plus />} aria-label="Add" />
       </div>
-      <Glass variant="regular" className="card stack" style={PANEL_STYLE}>
+      <Glass variant="regular" className="card stack">
         {LEVEL_NAMES.map(({ key, label }) => (
           <label key={key} style={{ font: "var(--type-control)" }}>
             {label}

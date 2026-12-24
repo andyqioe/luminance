@@ -61,14 +61,17 @@ export class Renderer {
   /** Returns nothing when the computer cannot do this. */
   static open(canvas: HTMLCanvasElement): Renderer | undefined {
     const gl = canvas.getContext("webgl2", CONTEXT_OPTIONS);
-    if (!gl?.getExtension("EXT_color_buffer_float")) return undefined;
-    return new Renderer(canvas, gl);
+    if (!gl) return undefined;
+    if (gl.getExtension("EXT_color_buffer_float")) return new Renderer(canvas, gl, gl.RG32F);
+    // Some phones can paint only on 16-bit numbers.
+    if (gl.getExtension("EXT_color_buffer_half_float")) return new Renderer(canvas, gl, gl.RG16F);
+    return undefined;
   }
 
-  private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
+  private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, water_format: number) {
     this.#canvas = canvas;
     this.#gl = gl;
-    this.#water = new WaterPass(gl);
+    this.#water = new WaterPass(gl, water_format);
     this.#sheet = new SheetPass(gl);
     this.#paint = new PaintPass(gl);
     this.#beams = new BeamPass(gl);

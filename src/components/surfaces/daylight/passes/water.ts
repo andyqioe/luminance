@@ -120,6 +120,7 @@ interface Sheet {
 export class WaterPass implements Pass {
   readonly programs: Program[];
   readonly #gl: WebGL2RenderingContext;
+  readonly #format: number;
   readonly #step: Program;
   readonly #slope: Program;
   readonly #waves = make_waves();
@@ -128,8 +129,10 @@ export class WaterPass implements Pass {
   #sheet: Sheet | undefined;
   #rest_s = 0;
 
-  constructor(gl: WebGL2RenderingContext) {
+  /** The format has two numbers for each cell: the height and the speed. */
+  constructor(gl: WebGL2RenderingContext, format: number) {
     this.#gl = gl;
+    this.#format = format;
     this.#step = new Program(gl, COVER_VERTEX, STEP_SHADER);
     this.#slope = new Program(gl, COVER_VERTEX, SLOPE_SHADER);
     this.programs = [this.#step, this.#slope];
@@ -146,8 +149,8 @@ export class WaterPass implements Pass {
     this.dispose();
     this.#size = size;
     this.#sheet = {
-      now: new Target(gl, { ...cells, formats: [gl.RG32F] }),
-      next: new Target(gl, { ...cells, formats: [gl.RG32F] }),
+      now: new Target(gl, { ...cells, formats: [this.#format] }),
+      next: new Target(gl, { ...cells, formats: [this.#format] }),
       slopes: new Target(gl, { ...cells, formats: [gl.RGBA16F] }),
     };
   }

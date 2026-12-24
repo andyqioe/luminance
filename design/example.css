@@ -23,6 +23,47 @@
   --daylight_still: var(--backdrop) center / cover;
 }
 
+/* The lab of the Daylight example: a control at the top, room for loose glass, and two groups at the bottom. */
+.lab {
+  position: relative;
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-5);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 470px;
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+}
+
+.lab > .lg-segmented {
+  grid-column: 1 / -1;
+  align-self: start;
+  justify-self: start;
+}
+
+.lab > .row {
+  align-self: end;
+}
+
+.lab > .card {
+  width: 250px;
+}
+
+@media (max-width: 720px) {
+  .lab {
+    grid-template-rows: 348px auto auto;
+    grid-template-columns: 1fr;
+  }
+
+  .lab > .card {
+    width: 100%;
+    max-width: none;
+  }
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

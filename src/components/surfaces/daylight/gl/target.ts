@@ -20,6 +20,7 @@ function find_layout(gl: WebGL2RenderingContext, format: number): [layout: numbe
   const layouts: Record<number, [number, number]> = {
     [gl.RGBA16F]: [gl.RGBA, gl.HALF_FLOAT],
     [gl.RG32F]: [gl.RG, gl.FLOAT],
+    [gl.RG16F]: [gl.RG, gl.HALF_FLOAT],
     [gl.SRGB8_ALPHA8]: [gl.RGBA, gl.UNSIGNED_BYTE],
   };
   return layouts[format] ?? [gl.RGBA, gl.HALF_FLOAT];
@@ -88,6 +89,7 @@ export class Target {
     const gl = this.#gl;
     const texture = gl.createTexture();
     const [layout, type] = find_layout(gl, format);
+    // No computer must be able to mix the pixels of a 32-bit texture.
     const filter = format === gl.RG32F ? gl.NEAREST : gl.LINEAR;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);

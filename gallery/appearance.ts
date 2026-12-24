@@ -19,13 +19,17 @@ function parse_appearance(text: string): Appearance {
   return text;
 }
 
+/** A page around the gallery can select a theme before the gallery starts. */
+const FIRST_THEME = document.documentElement.getAttribute("data-theme");
+
 function apply_appearance(appearance: Appearance): void {
   const root = document.documentElement;
-  if (appearance === Appearance.SYSTEM) {
+  const theme = appearance === Appearance.SYSTEM ? FIRST_THEME : appearance;
+  if (!theme) {
     root.removeAttribute("data-theme");
     return;
   }
-  root.setAttribute("data-theme", appearance);
+  root.setAttribute("data-theme", theme);
 }
 
 /** Keeps the appearance of the page. The setter accepts the text that a control gives. */
