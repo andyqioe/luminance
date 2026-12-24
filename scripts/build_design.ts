@@ -173,6 +173,13 @@ async function write_component({ group, name, export_name }: CatalogEntry): Prom
   write_file(`components/${export_name}/README.md`, readFileSync(`${source_dir}/README.md`, "utf8"));
 }
 
+/** The cover shows two pictures. The page needs them in the file itself. */
+function write_cover(): void {
+  const read_picture = (theme: string): string => `data:image/webp;base64,${readFileSync(`design/cover/${theme}.webp`, "base64")}`;
+  const cover = readFileSync("design/cover.html", "utf8").replace("{{day}}", read_picture("day")).replace("{{night}}", read_picture("night"));
+  write_file("components/Cover/preview.html", cover);
+}
+
 function write_tokens(): void {
   const commit_id = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
   const meta = { source: "github", repo: "andyqioe/luminance", ref: `main@${commit_id}`, paths: { tokens: ["src/tokens/tokens.json"] } };
@@ -185,7 +192,7 @@ const entries = sort_entries(globSync("src/components/*/*/example.tsx").map((pat
 write_tokens();
 write_types();
 write_file("README.md", readFileSync("design/brand_book.md", "utf8"));
-write_file("components/Cover/preview.html", readFileSync("design/cover.html", "utf8"));
+write_cover();
 await write_bundle(entries);
 await Promise.all(entries.map(write_component));
 cpSync("design/backdrops", join(PROJECT_DIR, "assets/Backdrops"), { recursive: true });

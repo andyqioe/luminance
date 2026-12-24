@@ -107,4 +107,4 @@ The gallery and the design system page find the component from its folder.
 - **Names.** Variables and files use `snake_case`. React components use `PascalCase` and hooks start with `use`, because React needs this. Props keep their Glisse names.
 - **WebGL 2 for the light.** It works in Electron and in all current browsers, and it needs no library. WebGPU could count the light of each ray, but it is newer, and a browser or a driver can still be without it.
 - **The glass of the stylesheet stays.** `Daylight` draws the glass of the controls, and takes the glass of Glisse away from them while it works. Without a graphics processor, the glass of Glisse comes back.
-- **Backdrops.** The backdrops are original. They are still pictures of a `Daylight` without glass. The Glisse site uses Apple desktop pictures, which its license does not cover.
+- **Pictures.** The backdrops and the cover are original. They are still pictures of a `Daylight`. The Glisse site uses Apple desktop pictures, which its license does not cover.
