@@ -2,9 +2,9 @@
 
 Luminance is a design system of glass controls for Electron apps and web apps. It uses React.
 
-The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
+The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Daylight`, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
 
-The look is a black-and-white photograph of water: soft edges, strong greys, and one hint of saturated orange sunlight.
+The look is opal glass on a painted wall: pale colours, soft strokes, and light that bends. `Daylight` calculates that light on the graphics processor, from the laws of optics.
 
 ## Start
 
@@ -22,8 +22,14 @@ npm install github:andyqioe/luminance
 
 ```tsx
 import "luminance/styles.css";
-import { Button, TitleBar } from "luminance";
+import { Button, Daylight, TitleBar } from "luminance";
+
+<Daylight>
+  <TitleBar items={["spacer", <Button variant="filled">New note</Button>]} />
+</Daylight>;
 ```
+
+`Daylight` lights all the glass in it. Its [guidelines](src/components/surfaces/daylight/README.md) tell what it calculates and what you can change.
 
 In the main process of Electron, hide the native title bar. `electron/main.js` is a full example.
 
@@ -49,6 +55,7 @@ src/
     index.ts       what the package exports
     example.tsx    the example in the gallery and on the design system page
     README.md      the guidelines
+  shared/          code that more than one component uses
   tokens/
     tokens.json    the source of all token values
     tokens.css     made from tokens.json
@@ -61,7 +68,7 @@ scripts/           builds for the tokens and for the design system page
 
 | Group | Components |
 | --- | --- |
-| `surfaces` | Fluid, Glass |
+| `surfaces` | Daylight, Fluid, Glass |
 | `actions` | Button, ContextMenu, Menu |
 | `choices` | Checkbox, Combobox, RadioGroup, SegmentedControl, Select, Switch |
 | `numbers` | Slider, Stepper |
@@ -98,4 +105,6 @@ The gallery and the design system page find the component from its folder.
 
 - **Glisse is a dependency, not a copy.** The version is exact, because the tokens also set internal Glisse properties. Its springs are constants in its code. To change them, we must copy the source into this repository or change Glisse.
 - **Names.** Variables and files use `snake_case`. React components use `PascalCase` and hooks start with `use`, because React needs this. Props keep their Glisse names.
-- **Backdrops.** The backdrops are original. They are ray-traced water: a simulated wave surface that reflects a grey sky, bends the light onto the floor below it, and catches a low sun. The Glisse site uses Apple desktop pictures, which its license does not cover.
+- **WebGL 2 for the light.** It works in Electron and in all current browsers, and it needs no library. WebGPU could count the light of each ray, but it is newer, and a browser or a driver can still be without it.
+- **The glass of the stylesheet stays.** `Daylight` draws the glass of the controls, and takes the glass of Glisse away from them while it works. Without a graphics processor, the glass of Glisse comes back.
+- **Backdrops.** The backdrops are original. They are still pictures of a `Daylight` without glass. The Glisse site uses Apple desktop pictures, which its license does not cover.
