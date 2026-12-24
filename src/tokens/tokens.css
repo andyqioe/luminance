@@ -76,6 +76,7 @@
   --lg-highlight: rgb(40 40 39 / 0.08);
   --lg-selection: rgb(40 40 39 / 0.09);
   --lg-tab-selection: var(--lg-selection);
+  --lg-sidebar-icon: var(--lg-muted);
   --lg-tab-well: rgb(0 0 0 / 0);
   --lg-segment-track: rgb(40 40 39 / 0.07);
   --lg-segment-thumb: rgb(255 252 246 / 0.9);
@@ -127,6 +128,7 @@
   --lg-highlight: rgb(239 235 229 / 0.1);
   --lg-selection: rgb(239 235 229 / 0.12);
   --lg-tab-selection: rgb(0 0 0 / 0);
+  --lg-sidebar-icon: var(--lg-muted);
   --lg-tab-well: rgb(21 21 20 / 0.1);
   --lg-segment-track: rgb(21 21 20 / 0.12);
   --lg-segment-thumb: rgb(209 206 201 / 0.27);
@@ -179,6 +181,7 @@
   --lg-highlight: rgb(239 235 229 / 0.1);
   --lg-selection: rgb(239 235 229 / 0.12);
   --lg-tab-selection: rgb(0 0 0 / 0);
+  --lg-sidebar-icon: var(--lg-muted);
   --lg-tab-well: rgb(21 21 20 / 0.1);
   --lg-segment-track: rgb(21 21 20 / 0.12);
   --lg-segment-thumb: rgb(209 206 201 / 0.27);

@@ -1,4 +1,5 @@
 /* The styles that Luminance adds to the Glisse components. */
+@import "./navigation/tab_bar/tab_bar.css";
 @import "./status/aura/aura.css";
 @import "./surfaces/fluid/fluid.css";
 @import "./surfaces/glass/glass_edge.css";
