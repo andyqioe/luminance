@@ -95,7 +95,7 @@ const DUSK_LAMP: Lamp = {
 const DUSK_LAMPS: Record<DaylightMood, Lamp> = {
   [DaylightMood.PEARL]: DUSK_LAMP,
   [DaylightMood.BLOSSOM]: { ...DUSK_LAMP, sun: [0.145, 0.078, 0.09], sky: [0.046, 0.054, 0.12] },
-  [DaylightMood.CITRUS]: { ...DUSK_LAMP, sun: [0.146, 0.088, 0.048], sky: [0.04, 0.057, 0.086], milk: [0.34, 0.36, 0.42] },
+  [DaylightMood.CITRUS]: { ...DUSK_LAMP, sun: [0.15, 0.086, 0.07], sky: [0.036, 0.053, 0.116], milk: [0.34, 0.35, 0.45] },
 };
 
 function read_hex(color: string): Rgb {
