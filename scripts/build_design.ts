@@ -17,6 +17,7 @@ const DEFAULT_HEIGHT_PX = 220;
 /** The components that need more height than the default. */
 const PREVIEW_HEIGHTS_PX: Record<string, number> = {
   aura: 280,
+  fluid: 320,
   glass: 260,
   combobox: 340,
   context_menu: 320,
@@ -112,6 +113,9 @@ interface AuraProps extends HTMLAttributes<HTMLDivElement> {
   level?: number;
 }
 export declare function Aura(props: AuraProps): ReactElement;
+
+type FluidProps = HTMLAttributes<HTMLDivElement>;
+export declare function Fluid(props: FluidProps): ReactElement;
 `;
   write_file("components/index.d.ts", `${glisse_types}\n${own_types}`);
 }

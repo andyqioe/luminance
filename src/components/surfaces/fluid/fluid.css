@@ -1,0 +1,53 @@
+.fluid {
+  --fluid_glint: rgb(255 253 248 / 0.95);
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  touch-action: pan-y;
+}
+
+.fluid_layer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.fluid_filter {
+  position: absolute;
+}
+
+/* The water. The script gives it a new clip path in each frame. */
+.fluid_body {
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-field-saturate));
+}
+
+/* Only Chromium, and so Electron, can bend the page behind an element. */
+.fluid_body[data-bends="true"] {
+  backdrop-filter: blur(1.2px) saturate(var(--lg-field-saturate)) var(--fluid_bend);
+}
+
+[data-glisse-refraction="off"] .fluid_body[data-bends="true"] {
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-field-saturate));
+}
+
+.fluid_light {
+  width: 100%;
+  height: 100%;
+}
+
+.fluid_drop {
+  position: relative;
+  transform-origin: center;
+}
+
+/* The water is the glass of the children, so their own glass goes away. */
+.fluid .fluid_drop > .lg-glass.lg-glass {
+  --lg-press-stretch: none;
+  --edge_opacity: 0;
+
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}

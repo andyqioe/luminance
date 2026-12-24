@@ -2,7 +2,7 @@
 
 Luminance is a design system of glass controls for Electron apps and web apps. It uses React.
 
-The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Aura`, a title bar for Electron, the guidelines and the gallery.
+The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
 
 The look is daylight on a warm grey wall: soft edges, a small range of greys, and pale colour only where light bends.
 
@@ -61,7 +61,7 @@ scripts/           builds for the tokens and for the design system page
 
 | Group | Components |
 | --- | --- |
-| `surfaces` | Glass |
+| `surfaces` | Fluid, Glass |
 | `actions` | Button, ContextMenu, Menu |
 | `choices` | Checkbox, Combobox, RadioGroup, SegmentedControl, Select, Switch |
 | `numbers` | Slider, Stepper |

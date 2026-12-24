@@ -107,6 +107,7 @@ These Glisse properties have no token yet.
 ## Motion
 
 - Movement uses springs. A pressed control becomes larger, and a thumb becomes a lens.
+- In a `Fluid`, the glass moves as water: it stretches, pinches off, joins and wobbles. Use it for one group of actions in a view, not for each button.
 - Colour and opacity changes use `lg-ease`.
 - The light in an `Aura` moves slowly. It takes 14 seconds for one turn while the app listens, and 5 seconds while it thinks.
 - When a person asks the system for less motion, the springs stop immediately. When a person asks for less transparency or more contrast, the glass becomes opaque. Do not write media queries for this.
@@ -131,7 +132,8 @@ The Components section shows the components in this order.
 
 | Group | Component | Use it for |
 | --- | --- | --- |
-| Surfaces | `Glass` | A card or a pane |
+| Surfaces | `Fluid` | Actions that split and join as drops of water |
+| | `Glass` | A card or a pane |
 | Actions | `Button` | An action |
 | | `ContextMenu` | Actions on right-click |
 | | `Menu` | More actions behind a button |
