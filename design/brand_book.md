@@ -99,22 +99,33 @@ These properties set the look and the feel of the glass. They have no token yet,
 - Put a `Sidebar` below the title bar for the primary navigation.
 - Large glass surfaces use the graphics processor. If a window is slow, set `data-glisse-refraction="off"` on `<html>`. The glass keeps its blur and its light.
 
-## Select a component
+## Components by group
 
-| Need | Component |
-| --- | --- |
-| An action | `Button` |
-| More actions behind a button, or on right-click | `Menu`, `ContextMenu` |
-| On or off, immediately | `Switch` |
-| One or more options in a form | `Checkbox` |
-| One of 2 to 5 options | `SegmentedControl` for a view, `RadioGroup` in a form |
-| One of many options | `Select`, or `Combobox` to type |
-| A number | `Slider` for approximate, `Stepper` for exact |
-| Text | `Input`, `SearchField` |
-| Navigation | `Sidebar` in a desktop window, `TabBar` in a compact window |
-| Actions at the top of a view | `TitleBar` in Electron, `Toolbar` in a page |
-| One question | `Dialog` |
-| A form | `Modal` |
-| A panel from the bottom | `Sheet` |
-| Progress | `Progress` when you know the amount, `Spinner` when you do not |
-| A card | `Glass` |
+The Components section shows the components in this order.
+
+| Group | Component | Use it for |
+| --- | --- | --- |
+| Surfaces | `Glass` | A card or a pane |
+| Actions | `Button` | An action |
+| | `ContextMenu` | Actions on right-click |
+| | `Menu` | More actions behind a button |
+| Choices | `Checkbox` | One or more options in a form |
+| | `Combobox` | One of many options, found by typing |
+| | `RadioGroup` | One of 2 to 5 options in a form |
+| | `SegmentedControl` | One of 2 to 5 views |
+| | `Select` | One of many options |
+| | `Switch` | On or off, immediately |
+| Numbers | `Slider` | An approximate value |
+| | `Stepper` | A small exact number |
+| Text | `Input` | One line of text |
+| | `SearchField` | Text to search for |
+| Navigation | `ScrollArea` | Content that scrolls below a bar |
+| | `Sidebar` | Sections of an app in a desktop window |
+| | `TabBar` | Sections of an app in a compact window |
+| | `Toolbar` | Actions at the top of a view |
+| Overlays | `Dialog` | One question |
+| | `Modal` | A form |
+| | `Sheet` | Options for the page behind it |
+| Status | `Progress` | A task with a known or unknown amount |
+| | `Spinner` | A short wait |
+| Window | `TitleBar` | The top of an Electron window |
