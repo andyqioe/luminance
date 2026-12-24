@@ -4,7 +4,7 @@ Luminance is a design system of glass controls for Electron apps and web apps. I
 
 The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
 
-The look is soft light through water: soft edges, a small range of greys, and pale colour only where light bends, with one hint of saturated orange sunlight.
+The look is a black-and-white photograph of water: soft edges, strong greys, and one hint of saturated orange sunlight.
 
 ## Start
 
@@ -98,4 +98,4 @@ The gallery and the design system page find the component from its folder.
 
 - **Glisse is a dependency, not a copy.** The version is exact, because the tokens also set internal Glisse properties. Its springs are constants in its code. To change them, we must copy the source into this repository or change Glisse.
 - **Names.** Variables and files use `snake_case`. React components use `PascalCase` and hooks start with `use`, because React needs this. Props keep their Glisse names.
-- **Backdrops.** The backdrops are original. They show a soft sun through a simulated water surface. The surface bends each colour by a different angle, and the water scatters the light. The Glisse site uses Apple desktop pictures, which its license does not cover.
+- **Backdrops.** The backdrops are original. They are ray-traced water: a simulated wave surface that reflects a grey sky, bends the light onto the floor below it, and catches a low sun. The Glisse site uses Apple desktop pictures, which its license does not cover.
