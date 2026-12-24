@@ -1,7 +1,8 @@
+import type { Color } from "../../../shared/color";
 import { trace_edge } from "./contour";
 import { aim_drop, bud_drop, drop_energy, kick_drop, make_drop, measure_gap, settle_drop, shift_drop, step_drop, type Box, type Drop, type Point } from "./drop";
 import { fill_field, JOIN_GAP_PX, make_field, type Field } from "./field";
-import { make_paint, paint_water, RIPPLE_LIFE_S, type Color, type Paint, type Palette, type Ripple } from "./light";
+import { make_paint, paint_water, RIPPLE_LIFE_S, type Paint, type Palette, type Ripple } from "./light";
 import { read_palette, read_tint } from "./palette";
 
 /** The elements that the water uses. React makes them. */

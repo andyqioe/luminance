@@ -18,6 +18,11 @@
   background: var(--backdrop) center / cover;
 }
 
+/* The still picture of a Daylight on a computer that cannot make a live one. */
+.daylight {
+  --daylight_still: var(--backdrop) center / cover;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

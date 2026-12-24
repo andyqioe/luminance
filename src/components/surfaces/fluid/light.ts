@@ -1,9 +1,8 @@
+import type { Color } from "../../../shared/color";
 import type { Point } from "./drop";
 import type { Field } from "./field";
 
 /** Paints how the water bends the page (the map) and how it holds the light. Each has one pixel for each point of the grid. */
-
-export type Color = [red: number, green: number, blue: number, alpha: number];
 
 export interface Palette {
   /** The colours at the edge that faces the light. */

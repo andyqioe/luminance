@@ -1,3 +1,4 @@
+export * from "./components/surfaces/daylight";
 export * from "./components/surfaces/fluid";
 export * from "./components/surfaces/glass";
 export * from "./components/actions/button";

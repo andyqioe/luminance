@@ -17,6 +17,7 @@ const DEFAULT_HEIGHT_PX = 220;
 /** The components that need more height than the default. */
 const PREVIEW_HEIGHTS_PX: Record<string, number> = {
   aura: 280,
+  daylight: 520,
   fluid: 320,
   glass: 260,
   combobox: 340,
@@ -116,6 +117,35 @@ export declare function Aura(props: AuraProps): ReactElement;
 
 type FluidProps = HTMLAttributes<HTMLDivElement>;
 export declare function Fluid(props: FluidProps): ReactElement;
+
+export declare enum DaylightMood {
+  PEARL = "pearl",
+  BLOSSOM = "blossom",
+  CITRUS = "citrus",
+}
+interface DaylightOptics {
+  /** The index of refraction of the glass. */
+  index: number;
+  /** The colour split. 1 is window glass. */
+  dispersion: number;
+  /** The slope of the light: px to the right and px down, for each px to the wall. */
+  sun: [right: number, down: number];
+  /** The strength of the pearl layer on the glass. */
+  pearl: number;
+  /** The height of the waves on the water. 0 is still water. */
+  flow: number;
+  /** How much the light follows the strokes of the brush, from 0 to 1. */
+  brush: number;
+  /** How much of the sun the window frame stops, from 0 to 1. */
+  shade: number;
+}
+interface DaylightProps extends HTMLAttributes<HTMLDivElement> {
+  /** The colours of the wall behind the glass. */
+  mood?: DaylightMood;
+  /** Changes to the light. The other values keep their defaults. */
+  optics?: Partial<DaylightOptics>;
+}
+export declare function Daylight(props: DaylightProps): ReactElement;
 `;
   write_file("components/index.d.ts", `${glisse_types}\n${own_types}`);
 }

@@ -1,4 +1,5 @@
 import {
+  Daylight,
   SegmentedControl,
   Sidebar,
   SidebarContent,
@@ -58,7 +59,7 @@ export function Gallery(): ReactElement {
 
   const { Example, export_name, group } = open_entry;
   return (
-    <div className="window backdrop">
+    <Daylight className="window">
       <TitleBar
         aria-label="Gallery"
         items={[
@@ -83,6 +84,6 @@ export function Gallery(): ReactElement {
           <Example key={open_name} />
         </SidebarInset>
       </SidebarProvider>
-    </div>
+    </Daylight>
   );
 }
