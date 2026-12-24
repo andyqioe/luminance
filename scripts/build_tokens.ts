@@ -13,12 +13,15 @@ const ALIAS_PATTERN = /^\{(.+)\}$/;
 
 const shared_tokens = [tokens.spacing, tokens.radius, tokens.size, tokens.material, tokens.easing].flatMap((family) => family.tokens);
 
-/** Stops the build when an update of Glisse removes a property that a token sets. */
+/** Stops the build when two tokens have one name, or when Glisse no longer has a property that a token sets. */
 function check_names(): void {
   // The script contains the stylesheet, and it also reads some properties itself.
   const glisse_path = createRequire(import.meta.url).resolve("glisse");
   const glisse_code = readFileSync(glisse_path, "utf8");
   const names = [...tokens.color.tokens, ...shared_tokens].map((token) => token.name);
+  const repeated_names = names.filter((name, index) => names.indexOf(name) !== index);
+  if (repeated_names.length > 0) throw new Error(`More than one token has the name: ${repeated_names.join(", ")}`);
+
   const unknown_names = names.filter((name) => name.startsWith(GLISSE_PREFIX) && !glisse_code.includes(`--${name}`));
   if (unknown_names.length > 0) throw new Error(`Glisse has no property for: ${unknown_names.join(", ")}`);
 }
