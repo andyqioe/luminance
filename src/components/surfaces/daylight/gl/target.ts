@@ -13,7 +13,7 @@ export interface TargetOptions {
   is_smooth?: boolean;
 }
 
-const SAMPLE_COUNT = 4;
+const MOST_SAMPLES = 4;
 
 /** The pixel layout for each internal format that the passes use. */
 function find_layout(gl: WebGL2RenderingContext, format: number): [layout: number, type: number] {
@@ -110,12 +110,15 @@ export class Target {
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
 
+  /** Some phones cannot do this for a texture with much detail in its light. Then a line of light has steps. */
   #make_samples(format: number): void {
     const gl = this.#gl;
+    const [most_samples = 0] = gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES) as Int32Array;
+    if (most_samples === 0) return;
     const frame = gl.createFramebuffer();
     const buffer = gl.createRenderbuffer();
     gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLE_COUNT, format, this.width, this.height);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(most_samples, MOST_SAMPLES), format, this.width, this.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffer);
     this.#sampled = { frame, buffer };

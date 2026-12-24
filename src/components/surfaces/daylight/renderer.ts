@@ -17,6 +17,7 @@ export interface Picture {
   frame_s: number;
   touch: Touch | undefined;
   bodies: Body[];
+  mood: DaylightMood;
   optics: DaylightOptics;
   day_time: DayTime;
 }
@@ -100,7 +101,7 @@ export class Renderer {
     this.#paint.draw(list_pigments(mood));
   }
 
-  draw({ time_s, frame_s, touch, bodies, optics, day_time }: Picture): void {
+  draw({ time_s, frame_s, touch, bodies, mood, optics, day_time }: Picture): void {
     const [width, height] = this.#size;
     const pieces = bodies.map(list_inputs);
     const lenses = bodies.filter(bends_light).map(list_inputs);
@@ -110,7 +111,7 @@ export class Renderer {
       u_sun: optics.sun,
       u_index: optics.index,
       u_dispersion: optics.dispersion,
-      ...list_lamps(day_time),
+      ...list_lamps(mood, day_time),
     };
 
     this.#water.move(frame_s, touch && { ...touch, x: touch.x + MARGIN_PX, y: touch.y + MARGIN_PX });

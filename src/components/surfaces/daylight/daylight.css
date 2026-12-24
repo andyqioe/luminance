@@ -51,6 +51,19 @@
   display: block;
   width: 100%;
   height: 100%;
+  animation: daylight_start 500ms ease-out;
+}
+
+@keyframes daylight_start {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daylight_light {
+    animation: none;
+  }
 }
 
 /* The canvas shows this glass, so its own glass goes away. No state of a control, such as a press, can bring it back. */

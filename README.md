@@ -1,5 +1,7 @@
 # Luminance
 
+![A ball, a card and two buttons of glass on a painted wall. Each one bends the light.](design/cover/day.webp)
+
 Luminance is a design system of glass controls for Electron apps and web apps. It uses React.
 
 The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Daylight`, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.

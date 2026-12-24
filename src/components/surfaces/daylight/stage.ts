@@ -13,6 +13,8 @@ export interface Scene {
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const DARK_THEME = "(prefers-color-scheme: dark)";
+/** Then the stylesheet makes its glass opaque, so the canvas shows only the wall. */
+const PLAIN_GLASS = "(prefers-reduced-transparency: reduce), (prefers-contrast: more)";
 /** The attributes that change what a piece of glass is, and those that an element around it can have. */
 const GLASS_ATTRIBUTES = ["class", "data-variant", "data-destructive", "data-tint", "data-lens", "open"];
 const PAGE_ATTRIBUTES = ["data-theme", "data-glisse-refraction"];
@@ -46,6 +48,7 @@ export class DaylightStage {
   readonly #screen: Screen;
   readonly #reduced = matchMedia(REDUCED_MOTION);
   readonly #dark = matchMedia(DARK_THEME);
+  readonly #plain = matchMedia(PLAIN_GLASS);
   readonly #changes = new MutationObserver(() => this.#look_again());
   readonly #page_changes = new MutationObserver(() => this.#look_again());
   readonly #views = new IntersectionObserver(([entry]) => this.#set_visible(entry?.isIntersecting ?? true));
@@ -75,7 +78,7 @@ export class DaylightStage {
     this.#views.observe(holder);
     this.#changes.observe(root, { subtree: true, childList: true, attributeFilter: GLASS_ATTRIBUTES });
     this.#page_changes.observe(document.documentElement, { subtree: true, attributeFilter: PAGE_ATTRIBUTES });
-    this.#dark.addEventListener("change", this.#look_again);
+    [this.#dark, this.#plain].forEach((query) => query.addEventListener("change", this.#look_again));
     root.addEventListener("pointermove", this.#trail_finger, { passive: true });
     root.addEventListener("pointerdown", this.#drop_finger, { passive: true });
     this.#start();
@@ -88,7 +91,7 @@ export class DaylightStage {
 
   dispose(): void {
     [this.#changes, this.#page_changes, this.#views].forEach((observer) => observer.disconnect());
-    this.#dark.removeEventListener("change", this.#look_again);
+    [this.#dark, this.#plain].forEach((query) => query.removeEventListener("change", this.#look_again));
     this.#root.removeEventListener("pointermove", this.#trail_finger);
     this.#root.removeEventListener("pointerdown", this.#drop_finger);
     this.#stop();
@@ -171,7 +174,6 @@ export class DaylightStage {
     if (box.width < 1 || box.height < 1) return;
     if (!this.#has_pieces) this.#find_pieces();
 
-    const { mood, optics } = this.#scene;
     const bodies = this.#pieces.measure(box, elapsed_s);
     const picture = this.#has_waves() ? "" : JSON.stringify([bodies, box.width, box.height, this.#day_time, this.#scene]);
     // Without waves, a new picture is necessary only when something moved.
@@ -179,8 +181,8 @@ export class DaylightStage {
     if (!this.#open_screen()) return;
 
     this.#time_s += this.#has_waves() ? elapsed_s : 0;
-    const view = { time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch, bodies, optics, day_time: this.#day_time };
-    this.#screen.show(view, [Math.round(box.width), Math.round(box.height)], mood);
+    const view = { ...this.#scene, time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch, bodies, day_time: this.#day_time };
+    this.#screen.show(view, [Math.round(box.width), Math.round(box.height)]);
     this.#pieces.mark();
     this.#touch = undefined;
     // After the first picture, the screen can rest immediately, because no person uses the page yet.
@@ -191,6 +193,7 @@ export class DaylightStage {
   #find_pieces(): void {
     this.#has_pieces = true;
     this.#day_time = read_time(this.#root);
+    if (this.#plain.matches) return this.#pieces.clear();
     this.#pieces.find();
   }
 

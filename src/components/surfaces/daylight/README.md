@@ -39,7 +39,7 @@ The wall is a painting. Many strokes of a brush cover it, and the light of the w
 - `data-glisse-refraction="off"` makes the glass flat. The nearest attribute wins.
 - The water moves at 30 pictures a second, and at the full speed of the screen while there are ripples. It stops when the page is hidden. Set `flow` to 0 to stop it: then there is a new picture only when something moves.
 - With `is_still`, there is one picture, and a new one only after a change of the page. Between them, the graphics processor is free. Use it on a page with many Daylights, such as a design canvas or a list of previews.
-- When a person asks the system for less motion, the water is still.
+- When a person asks the system for less motion, the water is still. When a person asks for less transparency or more contrast, the canvas shows only the wall, and the glass of the stylesheet becomes opaque.
 - When the computer is slow, the picture gets fewer pixels. When it is much too slow, or has no graphics processor or no WebGL 2, the glass of the stylesheet stays on a still picture.
 - While a list scrolls quickly, its glass can be one picture behind its text.
 

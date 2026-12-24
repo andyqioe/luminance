@@ -60,11 +60,11 @@ export class Screen {
     return true;
   }
 
-  show(picture: Picture, size: Size, mood: DaylightMood): void {
+  show(picture: Picture, size: Size): void {
     if (!this.#renderer) return;
     this.#fit(size);
-    if (this.#mood !== mood) this.#renderer.paint(mood);
-    this.#mood = mood;
+    if (this.#mood !== picture.mood) this.#renderer.paint(picture.mood);
+    this.#mood = picture.mood;
     this.#renderer.draw(picture);
     this.#put_on_page(this.#is_still ? this.#copy_canvas() : this.#canvas);
   }

@@ -39,14 +39,14 @@ Text stays dark on light and light on dark. The limit for small text is 4.5:1. T
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| `lg-foreground` on a control | 10.1:1 | 4.7:1 |
-| `lg-foreground` on a card | 9.5:1 | 5.9:1 |
-| `lg-foreground` directly on the wall | 5.6:1 | 4.1:1 |
+| `lg-foreground` on a control | 10.1:1 | 4.6:1 |
+| `lg-foreground` on a card | 9.5:1 | 6.0:1 |
+| `lg-foreground` directly on the wall | 5.6:1 | 4.2:1 |
 | `lg-muted` on a card | 6.2:1 | 5.2:1 |
-| `lg-muted` on a control | 6.4:1 | 4.2:1 |
+| `lg-muted` on a control | 6.4:1 | 4.1:1 |
 | `lg-muted` directly on the wall | 4.1:1 | 3.7:1 |
-| `lg-placeholder` in a field | 5.5:1 | 4.1:1 |
-| `fill-ink` on `lg-fill` | 7.1:1 | 5.0:1 |
+| `lg-placeholder` in a field | 5.5:1 | 4.0:1 |
+| `fill-ink` on `lg-fill` | 7.1:1 | 4.9:1 |
 | `destructive-ink` on `lg-destructive` | 5.7:1 | 7.1:1 |
 | `lg-destructive` as text on `lg-surface` | 5.4:1 | 4.8:1 |
 
