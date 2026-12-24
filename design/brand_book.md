@@ -1,4 +1,4 @@
-Luminance is a set of glass controls for Electron apps and web apps. It looks like daylight on a warm grey wall: soft edges, a small range of greys, and pale colour only where light bends. Use this book to select a component and a token before you write a style of your own.
+Luminance is a set of glass controls for Electron apps and web apps. It looks like soft light through water: soft edges, a small range of greys, and pale colour only where light bends. Use this book to select a component and a token before you write a style of your own.
 
 ## Principles
 
@@ -6,6 +6,7 @@ Luminance is a set of glass controls for Electron apps and web apps. It looks li
 - **Warm grey first.** The controls are grey, with a small orange tint of about 4%. Do not mix them with a neutral or a blue grey. Colour comes only from light that bends, from the content of the app, and from `lg-destructive`.
 - **One hint of sun.** `light-sun` is the only saturated colour. It is a thin line or a small crescent where sunlight bends, on less than about 1% of a view. The grey around it makes it bright.
 - **A small range.** Do not use pure black or pure white for a surface or for text. White is only for labels on a filled button and for the thumb of a switch or a slider.
+- **Diffused light.** Light comes through water, not from a lamp. In the light theme, the brightest part of a scene stays below about 92% of white, and most of it is a middle grey. Do not use a hard ray or a white highlight.
 - **Soft edges.** Separate surfaces with blur, tone and a wide shadow. Do not add an outline.
 - **Glass needs a scene.** Put a picture, a soft gradient or content that scrolls behind the glass. On a flat page, the glass has nothing to bend.
 - **One primary action.** Fill one button in a view with `lg-fill`. All other buttons stay clear.
@@ -39,11 +40,11 @@ A small range makes contrast more difficult, so text is the exception: it stays 
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| `lg-foreground` on a field, on the darkest or brightest part of the backdrop | 10.5:1 | 4.6:1 |
+| `lg-foreground` on a field, on the darkest or brightest part of the backdrop | 10.3:1 | 4.7:1 |
 | White text on `lg-fill` | 5.3:1 | 4.5:1 |
-| `lg-muted` on `lg-surface` | 6.5:1 | 7:1 |
-| `lg-placeholder` in a field, on the darkest or brightest part of the backdrop | 5.2:1 | 3.6:1 |
-| `lg-muted` directly on the same part of the backdrop | 4.7:1 | 3.9:1 |
+| `lg-muted` on `lg-surface` | 7.3:1 | 8:1 |
+| `lg-placeholder` in a field, on the darkest or brightest part of the backdrop | 5.4:1 | 4:1 |
+| `lg-muted` directly on the same part of the backdrop | 5:1 | 4.3:1 |
 | White text on `lg-destructive` | 5.6:1 | 3.4:1 |
 | `lg-destructive` as text on `lg-surface` | 4.7:1 | 3.3:1 |
 

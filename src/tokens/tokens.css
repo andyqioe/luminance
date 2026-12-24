@@ -53,8 +53,8 @@
   --lg-on: #706f6c;
   --lg-destructive: #99554e;
   --lg-foreground: #282827;
-  --lg-muted: rgb(40 40 39 / 0.78);
-  --lg-placeholder: rgb(40 40 39 / 0.74);
+  --lg-muted: rgb(40 40 39 / 0.82);
+  --lg-placeholder: rgb(40 40 39 / 0.76);
   --lg-segment-label: #282827;
   --lg-input-clear: rgb(40 40 39 / 0.6);
   --lg-glass: rgb(254 250 244 / 0.44);
@@ -105,8 +105,8 @@
   --lg-on: #b4b0ac;
   --lg-destructive: #c9756b;
   --lg-foreground: #f5f1eb;
-  --lg-muted: rgb(243 239 233 / 0.82);
-  --lg-placeholder: rgb(243 239 233 / 0.82);
+  --lg-muted: rgb(243 239 233 / 0.88);
+  --lg-placeholder: rgb(243 239 233 / 0.88);
   --lg-segment-label: #f5f1eb;
   --lg-input-clear: rgb(239 235 229 / 0.6);
   --lg-glass: rgb(101 100 97 / 0.32);
@@ -158,8 +158,8 @@
   --lg-on: #b4b0ac;
   --lg-destructive: #c9756b;
   --lg-foreground: #f5f1eb;
-  --lg-muted: rgb(243 239 233 / 0.82);
-  --lg-placeholder: rgb(243 239 233 / 0.82);
+  --lg-muted: rgb(243 239 233 / 0.88);
+  --lg-placeholder: rgb(243 239 233 / 0.88);
   --lg-segment-label: #f5f1eb;
   --lg-input-clear: rgb(239 235 229 / 0.6);
   --lg-glass: rgb(101 100 97 / 0.32);
