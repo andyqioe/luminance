@@ -43,6 +43,7 @@
 :root,
 [data-theme="light"] {
   --lg-fill: #6c6b68;
+  --light-sun: #ff6200;
   --light-peach: #f6dccb;
   --light-rose: #f1d6d6;
   --light-lilac: #ddd8ec;
@@ -93,6 +94,7 @@
 
 [data-theme="dark"] {
   --lg-fill: #797774;
+  --light-sun: #ff6f14;
   --light-peach: #a99a90;
   --light-rose: #a5979a;
   --light-lilac: #9a97a5;
@@ -144,6 +146,7 @@
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) {
   --lg-fill: #797774;
+  --light-sun: #ff6f14;
   --light-peach: #a99a90;
   --light-rose: #a5979a;
   --light-lilac: #9a97a5;

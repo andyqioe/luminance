@@ -1,4 +1,5 @@
 /* Light that splits at the edge of the glass: warm at the top left, where the light comes in, and cool at the bottom right.
+   The sun comes together in a small crescent at the bottom right corner.
    Glisse reads the same attribute for its lens, so one switch controls the bend and the colour. The nearest attribute wins. */
 [data-glisse-refraction] {
   --edge_opacity: 1;
@@ -33,7 +34,9 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  /* The spread of the first shadow removes it from the straight sides, so only the corner has it. */
   box-shadow:
+    inset -5px -5px 2px -5px color-mix(in srgb, var(--light-sun) 62%, transparent),
     inset 0 0 1px 0.5px color-mix(in srgb, var(--light-butter) 45%, transparent),
     inset 1.5px 1.5px 2.5px -1px var(--light-peach),
     inset 4px 4px 6px -3.5px var(--light-rose),

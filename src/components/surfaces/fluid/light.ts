@@ -13,6 +13,8 @@ export interface Palette {
   cool: Color;
   cool_deep: Color;
   glint: Color;
+  /** Bent sunlight, in a crescent at the far side. */
+  sun: Color;
   /** The strength of the light, from 0 to 1. */
   strength: number;
 }
@@ -79,10 +81,12 @@ function add_layer({ data }: ImageData, offset: number, color: Color, amount: nu
 }
 
 function paint_light(image: ImageData, offset: number, depth: number, normal: Point, palette: Palette, strength: number): void {
-  const { warm, warm_deep, cool, cool_deep, glint } = palette;
+  const { warm, warm_deep, cool, cool_deep, glint, sun } = palette;
   const facing = normal.x * LIGHT_DIRECTION.x + normal.y * LIGHT_DIRECTION.y;
   const lit = Math.max(0, facing);
   const unlit = Math.max(0, -facing);
+  // The sun comes together only at the corner opposite the light.
+  const focus = (normal.x + normal.y) * Math.SQRT1_2;
   const near_edge = clamp_unit(1 - depth / 6);
   const glow = clamp_unit(1 - Math.abs(depth - 9) / 11);
 
@@ -92,6 +96,7 @@ function paint_light(image: ImageData, offset: number, depth: number, normal: Po
   add_layer(image, offset, cool, unlit * near_edge * strength);
   // Light that goes through a drop comes together at its far side.
   add_layer(image, offset, glint, unlit ** 0.6 * glow * 0.55 * strength);
+  add_layer(image, offset, sun, clamp_unit((focus - 0.7) * 3.6) * clamp_unit(1 - depth / 8) * 0.7 * strength);
   add_layer(image, offset, glint, clamp_unit((lit - 0.42) * 2.4) ** 2 * strength);
 }
 

@@ -4,7 +4,7 @@ Luminance is a design system of glass controls for Electron apps and web apps. I
 
 The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
 
-The look is daylight on a warm grey wall: soft edges, a small range of greys, and pale colour only where light bends.
+The look is daylight on a warm grey wall: soft edges, a small range of greys, and pale colour only where light bends, with one hint of saturated orange sunlight.
 
 ## Start
 

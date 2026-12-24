@@ -39,6 +39,7 @@ export function read_palette(root: Element): Palette {
     cool: read_color("--light-sky"),
     cool_deep: read_color("--light-aqua"),
     glint: read_color("--fluid_glint"),
+    sun: read_color("--light-sun"),
     strength: parseFloat(style.getPropertyValue("--edge_strength")) || 1,
   };
 }

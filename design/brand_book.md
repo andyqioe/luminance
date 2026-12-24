@@ -4,6 +4,7 @@ Luminance is a set of glass controls for Electron apps and web apps. It looks li
 
 - **Content first.** Glass is for controls and navigation. Put them above the content, not in the content.
 - **Warm grey first.** The controls are grey, with a small orange tint of about 4%. Do not mix them with a neutral or a blue grey. Colour comes only from light that bends, from the content of the app, and from `lg-destructive`.
+- **One hint of sun.** `light-sun` is the only saturated colour. It is a thin line or a small crescent where sunlight bends, on less than about 1% of a view. The grey around it makes it bright.
 - **A small range.** Do not use pure black or pure white for a surface or for text. White is only for labels on a filled button and for the thumb of a switch or a slider.
 - **Soft edges.** Separate surfaces with blur, tone and a wide shadow. Do not add an outline.
 - **Glass needs a scene.** Put a picture, a soft gradient or content that scrolls behind the glass. On a flat page, the glass has nothing to bend.
@@ -26,6 +27,7 @@ Luminance is a set of glass controls for Electron apps and web apps. It looks li
 - Use `lg-destructive` only for an action that deletes data. Always add a verb, because colour alone is not sufficient.
 - Use `lg-on` only for a switch that is on. The position of the thumb also shows the state.
 - Use the six `light-` colours only for light, as in an `Aura` or at the edge of the glass. Do not use them for text, a fill, an icon or a chart.
+- Use `light-sun` only where the glass brings sunlight together: the bottom right corner of a pane, one short part of an `Aura`, or a thin line in a backdrop. Do not use it for text, a fill, an icon, a chart or a warning.
 - Use `lg-surface` for a panel that holds a form. It is almost opaque, so text stays clear on it.
 - Each colour has a light value and a dark value. The system appearance selects the value. To force one, set `data-theme="light"` or `data-theme="dark"` on an element.
 
@@ -85,7 +87,7 @@ These tokens set the light in the glass.
 
 ### Refraction at the edge
 
-The edge of the glass bends and splits the light: warm at the top left and cool at the bottom right. It is on by default. One attribute, `data-glisse-refraction`, controls it.
+The edge of the glass bends and splits the light: warm at the top left and cool at the bottom right, with a small crescent of `light-sun` in the bottom right corner. It is on by default. One attribute, `data-glisse-refraction`, controls it.
 
 - Set `data-glisse-refraction="off"` on `<html>` to turn it off in the whole app, or on one element to turn it off there. The glass keeps its blur.
 - Set `data-glisse-refraction="on"` on an element to turn it on again inside a part where it is off. The nearest attribute wins.

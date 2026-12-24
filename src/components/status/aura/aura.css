@@ -40,7 +40,8 @@
   background: conic-gradient(
     from var(--aura_turn),
     var(--light-peach),
-    var(--light-rose) 16%,
+    var(--light-sun) 5%,
+    var(--light-rose) 13%,
     var(--light-lilac) 30%,
     var(--lg-segment-thumb) 40%,
     var(--light-sky) 52%,
