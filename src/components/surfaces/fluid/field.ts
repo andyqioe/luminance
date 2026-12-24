@@ -7,8 +7,11 @@ export interface Field {
   /** The space between two points of the grid, in px. */
   pitch: number;
   distances: Float32Array;
-  /** For each point, the index of the nearest drop. */
+  /** For each point, the index of the nearest drop and of the next one. */
   owners: Uint8Array;
+  neighbors: Uint8Array;
+  /** How much of the colour comes from the next drop, from 0 to 0.5. */
+  mixes: Float32Array;
 }
 
 /** Two drops join when the space between them is less than half of this, in px. */
@@ -16,11 +19,22 @@ export const TENSION_PX = 30;
 export const JOIN_GAP_PX = TENSION_PX / 2;
 
 const FAR_PX = 1e4;
+/** The colours of two joined drops mix over this distance, in px. */
+const MIX_PX = 34;
 
 export function make_field(width: number, height: number, pitch: number): Field {
   const columns = Math.ceil(width / pitch) + 1;
   const rows = Math.ceil(height / pitch) + 1;
-  return { columns, rows, pitch, distances: new Float32Array(columns * rows), owners: new Uint8Array(columns * rows) };
+  const size = columns * rows;
+  return {
+    columns,
+    rows,
+    pitch,
+    distances: new Float32Array(size),
+    owners: new Uint8Array(size),
+    neighbors: new Uint8Array(size),
+    mixes: new Float32Array(size),
+  };
 }
 
 /** Joins two distances with a smooth neck, as surface tension does. */
@@ -65,22 +79,34 @@ function close_border({ columns, rows, pitch, distances }: Field): void {
   for (let row = 0; row < rows; row += 1) [row * columns, row * columns + columns - 1].forEach(seal);
 }
 
+/** Two distances that are almost the same mix almost equally. */
+function find_mix(nearest: number, next: number): number {
+  const share = Math.max(0, 1 - (next - nearest) / MIX_PX);
+  return (share * share * (3 - 2 * share)) / 2;
+}
+
 export function fill_field(field: Field, drops: Drop[]): void {
-  const { columns, pitch, distances, owners } = field;
+  const { columns, pitch, distances, owners, neighbors, mixes } = field;
   const shapes = drops.map(shape_drop);
   for (let index = 0; index < distances.length; index += 1) {
     const point_x = (index % columns) * pitch;
     const point_y = Math.floor(index / columns) * pitch;
     let joined = FAR_PX;
     let nearest = FAR_PX;
+    let next = FAR_PX;
     shapes.forEach((measure_shape, drop_index) => {
       const distance = measure_shape(point_x, point_y);
       joined = join_distances(joined, distance);
-      if (distance >= nearest) return;
-      nearest = distance;
+      if (distance >= next) return;
+      const is_nearest = distance < nearest;
+      neighbors[index] = is_nearest ? (owners[index] ?? 0) : drop_index;
+      next = is_nearest ? nearest : distance;
+      if (!is_nearest) return;
       owners[index] = drop_index;
+      nearest = distance;
     });
     distances[index] = joined;
+    mixes[index] = find_mix(nearest, next);
   }
   close_border(field);
 }

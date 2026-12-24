@@ -60,6 +60,8 @@ export class FluidStage {
   #place: Point | undefined;
   #pull: Pull | undefined;
   #is_dragged = false;
+  /** The first children are in their places at the start. Only later children come out of a drop. */
+  #is_started = false;
   #frame = 0;
   #last_ms = 0;
 
@@ -81,6 +83,7 @@ export class FluidStage {
     const holders = [...root.querySelectorAll<HTMLElement>(":scope > .fluid_drop")];
     this.#release_drops(holders);
     holders.forEach((holder) => this.#place_drop(holder));
+    this.#is_started = true;
     this.#wake();
   }
 
@@ -147,7 +150,7 @@ export class FluidStage {
 
   #make_child(box: Box, corner: number): Drop {
     const drop = make_drop(box, corner);
-    const parent = this.#find_nearest(drop);
+    const parent = this.#is_started ? this.#find_nearest(drop) : undefined;
     return parent ? bud_drop(parent, box, corner) : drop;
   }
 

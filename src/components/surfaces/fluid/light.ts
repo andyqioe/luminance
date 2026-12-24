@@ -37,7 +37,8 @@ const RIPPLE_FADE = 2.6;
 const RIPPLE_SLOPE = 0.5;
 export const RIPPLE_LIFE_S = 1.6;
 /** A drop with a fill lets less light through, and its label stays easy to read. */
-const FILL_STRENGTH = 0.4;
+const FILL_LOSS = 0.6;
+const CLEAR: Color = [0, 0, 0, 0];
 
 const clamp_unit = (value: number): number => Math.max(0, Math.min(1, value));
 
@@ -65,6 +66,15 @@ function find_ripple(ripples: Ripple[], point: Point): Point {
     slope.y += (down / reach) * height;
   }
   return slope;
+}
+
+/** Mixes two colours as ink in water. The more solid colour has the larger effect. */
+function mix_colors(a: Color, b: Color, share: number): Color {
+  const alpha = a[3] * (1 - share) + b[3] * share;
+  if (alpha === 0) return a;
+  const weight = (b[3] * share) / alpha;
+  const mix_channel = (from: number, to: number): number => from * (1 - weight) + to * weight;
+  return [mix_channel(a[0], b[0]), mix_channel(a[1], b[1]), mix_channel(a[2], b[2]), alpha];
 }
 
 /** Puts a colour over the pixel, as a layer of paint. */
@@ -101,7 +111,7 @@ function paint_light(image: ImageData, offset: number, depth: number, normal: Po
 }
 
 export function paint_water(field: Field, paint: Paint, tints: Color[], ripples: Ripple[], palette: Palette): void {
-  const { columns, pitch, distances, owners } = field;
+  const { columns, pitch, distances, owners, neighbors, mixes } = field;
   const { map, light } = paint;
   light.data.fill(0);
   for (let index = 0; index < distances.length; index += 1) {
@@ -119,9 +129,9 @@ export function paint_water(field: Field, paint: Paint, tints: Color[], ripples:
 
     map.data[offset] = 128 - normal.x * 127;
     map.data[offset + 1] = 128 - normal.y * 127;
-    const tint = tints[owners[index] ?? 0];
-    if (tint) add_layer(light, offset, tint, 1);
-    const is_filled = tint !== undefined && tint[3] === 1;
-    paint_light(light, offset, depth, normal, palette, palette.strength * (is_filled ? FILL_STRENGTH : 1));
+    const own_tint = tints[owners[index] ?? 0] ?? CLEAR;
+    const tint = mix_colors(own_tint, tints[neighbors[index] ?? 0] ?? own_tint, mixes[index] ?? 0);
+    add_layer(light, offset, tint, 1);
+    paint_light(light, offset, depth, normal, palette, palette.strength * (1 - tint[3] ** 3 * FILL_LOSS));
   }
 }
