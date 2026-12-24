@@ -1,0 +1,14 @@
+/* Electron gives the area between the native window buttons in `titlebar-area-*`.
+   A browser does not, so the bar gets the full width. */
+.title_bar {
+  box-sizing: border-box;
+  min-height: env(titlebar-area-height, 0px);
+  padding-block: var(--space-2);
+  padding-inline-start: calc(env(titlebar-area-x, 0px) + var(--space-3));
+  padding-inline-end: calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + var(--space-3));
+  app-region: drag;
+}
+
+.title_bar :is(button, a, input, select, label, [role="radiogroup"]) {
+  app-region: no-drag;
+}

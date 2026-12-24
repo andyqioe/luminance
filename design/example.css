@@ -1,0 +1,46 @@
+/* Layout and backdrop for the gallery and for the previews on the design system page. */
+
+:root {
+  --backdrop: url("./backdrops/day.svg");
+}
+
+[data-theme="dark"] {
+  --backdrop: url("./backdrops/night.svg");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --backdrop: url("./backdrops/night.svg");
+  }
+}
+
+.backdrop {
+  background: var(--backdrop) center / cover;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* A label at one end and its control at the other end. */
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.card {
+  box-sizing: border-box;
+  width: min(100%, 340px);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+}

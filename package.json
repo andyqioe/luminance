@@ -1,0 +1,45 @@
+{
+  "name": "luminance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Liquid Glass design system for Electron apps and web apps.",
+  "type": "module",
+  "sideEffects": ["*.css", "./dist/index.js"],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": ["dist", "THIRD_PARTY.md"],
+  "scripts": {
+    "dev": "vite",
+    "app": "vite build && electron electron/main.js",
+    "tokens": "node scripts/build_tokens.ts",
+    "typecheck": "npm run tokens && tsc --noEmit",
+    "build": "npm run tokens && vite build --config vite.package.ts && tsc -p tsconfig.package.json",
+    "design": "npm run build && node scripts/build_design.ts",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "glisse": "1.0.2"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "43.9.1",
+    "esbuild": "^0.28.2",
+    "lucide-react": "1.88.0",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

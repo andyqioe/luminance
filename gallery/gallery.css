@@ -1,0 +1,18 @@
+.window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.window_body.window_body {
+  flex: 1;
+  min-height: 0;
+}
+
+.stage {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  overflow: auto;
+}

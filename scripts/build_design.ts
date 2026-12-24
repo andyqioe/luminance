@@ -1,0 +1,138 @@
+import { build, type BuildOptions, type Plugin } from "esbuild";
+import { execFileSync } from "node:child_process";
+import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { capitalize, parse_example, sort_entries, type CatalogEntry } from "../design/catalog.ts";
+import tokens from "../src/tokens/tokens.json" with { type: "json" };
+
+/**
+ * Makes the files of the Design System page in `dist-design/project`.
+ * The page loads React as a global, and then `components/bundle.js` as `window.Luminance`.
+ */
+
+const NAMESPACE = "Luminance";
+const PROJECT_DIR = "dist-design/project";
+const DEFAULT_HEIGHT_PX = 220;
+
+/** The components that need more height than the default. */
+const PREVIEW_HEIGHTS_PX: Record<string, number> = {
+  combobox: 340,
+  context_menu: 320,
+  dialog: 320,
+  input: 280,
+  menu: 240,
+  modal: 400,
+  scroll_area: 330,
+  sheet: 320,
+  sidebar: 360,
+};
+
+const JSX_RUNTIME = `
+  const { createElement, Fragment } = window.React;
+  const jsx = (type, props, key) => createElement(type, key === undefined ? props : { ...props, key });
+  module.exports = { Fragment, jsx, jsxs: jsx };
+`;
+
+/** The source for each import that the page gives as a global. */
+const GLOBAL_MODULES: Record<string, string> = {
+  react: "module.exports = window.React;",
+  "react-dom": "module.exports = window.ReactDOM;",
+  "react/jsx-runtime": JSX_RUNTIME,
+  luminance: `module.exports = window.${NAMESPACE};`,
+};
+
+const page_globals: Plugin = {
+  name: "page_globals",
+  setup({ onResolve, onLoad }) {
+    onResolve({ filter: /^(react|react-dom|react\/jsx-runtime|luminance)$/ }, ({ path }) => ({ path, namespace: "page_globals" }));
+    onLoad({ filter: /.*/, namespace: "page_globals" }, ({ path }) => ({ contents: GLOBAL_MODULES[path], loader: "js" }));
+  },
+};
+
+async function bundle_text(options: BuildOptions): Promise<string> {
+  const { outputFiles = [] } = await build({
+    bundle: true,
+    minify: true,
+    write: false,
+    format: "iife",
+    target: "chrome120",
+    define: { "process.env.NODE_ENV": '"production"' },
+    loader: { ".svg": "dataurl" },
+    plugins: [page_globals],
+    ...options,
+  });
+  const text = outputFiles[0]?.text;
+  if (text === undefined) throw new Error("esbuild gave no output.");
+  return text;
+}
+
+function write_file(path: string, text: string): void {
+  const target_path = join(PROJECT_DIR, path);
+  mkdirSync(dirname(target_path), { recursive: true });
+  writeFileSync(target_path, text);
+}
+
+async function write_bundle(entries: CatalogEntry[]): Promise<void> {
+  const header = { format: 4, namespace: NAMESPACE, components: entries.map(({ export_name }) => ({ name: export_name })) };
+  const license = readFileSync("node_modules/glisse/LICENSE", "utf8");
+  const script = await bundle_text({
+    entryPoints: ["src/index.ts"],
+    globalName: NAMESPACE,
+    banner: { js: `/* @ds-bundle: ${JSON.stringify(header)} */\n/* Contains Glisse.\n${license}*/` },
+  });
+  const styles = await bundle_text({
+    stdin: {
+      contents: '@import "./src/components/window/title_bar/title_bar.css"; @import "./design/example.css";',
+      loader: "css",
+      resolveDir: ".",
+    },
+  });
+  write_file("components/bundle.js", script);
+  write_file("components/bundle.css", styles);
+}
+
+function write_types(): void {
+  const glisse_types = readFileSync("node_modules/glisse/dist/index.d.ts", "utf8");
+  const title_bar_types = "type TitleBarProps = ToolbarProps;\nexport declare function TitleBar(props: TitleBarProps): ReactElement;\n";
+  write_file("components/index.d.ts", `${glisse_types}\n${title_bar_types}`);
+}
+
+async function write_component({ group, name, export_name }: CatalogEntry): Promise<void> {
+  const source_dir = `src/components/${group}/${name}`;
+  const script = await bundle_text({
+    stdin: {
+      contents: `
+        import { createElement } from "react";
+        import { createRoot } from "react-dom";
+        import Example from "./${source_dir}/example";
+        createRoot(document.getElementById("root")).render(createElement(Example, { starts_open: true }));
+      `,
+      loader: "tsx",
+      resolveDir: ".",
+    },
+  });
+  const height_px = PREVIEW_HEIGHTS_PX[name] ?? DEFAULT_HEIGHT_PX;
+  const preview = readFileSync("design/preview.html", "utf8")
+    .replace("{{group}}", capitalize(group))
+    .replace("{{height}}", String(height_px))
+    .replace("{{script}}", () => script.trim());
+  write_file(`components/${export_name}/preview.html`, preview);
+  write_file(`components/${export_name}/README.md`, readFileSync(`${source_dir}/README.md`, "utf8"));
+}
+
+function write_tokens(): void {
+  const commit_id = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+  const meta = { source: "github", repo: "andyqioe/luminance", ref: `main@${commit_id}`, paths: { tokens: ["src/tokens/tokens.json"] } };
+  write_file("tokens.json", JSON.stringify({ ...tokens, meta }, null, 2));
+}
+
+rmSync(PROJECT_DIR, { recursive: true, force: true });
+const entries = sort_entries(globSync("src/components/*/*/example.tsx").map((path) => parse_example(path.replaceAll("\\", "/"))));
+
+write_tokens();
+write_types();
+write_file("README.md", readFileSync("design/brand_book.md", "utf8"));
+write_file("components/Cover/preview.html", readFileSync("design/cover.html", "utf8"));
+await write_bundle(entries);
+await Promise.all(entries.map(write_component));
+cpSync("design/backdrops", join(PROJECT_DIR, "assets/Backdrops"), { recursive: true });
