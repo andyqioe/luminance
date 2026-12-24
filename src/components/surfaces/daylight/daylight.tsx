@@ -8,6 +8,8 @@ export interface DaylightProps extends HTMLAttributes<HTMLDivElement> {
   mood?: DaylightMood;
   /** Changes to the light. The other values keep their defaults. */
   optics?: Partial<DaylightOptics>;
+  /** Makes one picture, and a new one only after a change of the page. Between them, the graphics processor is free. */
+  is_still?: boolean;
 }
 
 /** Changes the light of a stage. Without a scene, the stage has its own light again. */
@@ -16,11 +18,11 @@ type LendScene = (scene: Scene | undefined) => void;
 const StageContext = createContext<LendScene | undefined>(undefined);
 
 /** Lights all the glass in it with one sun. The graphics processor sends the light through water and glass to a painted wall. */
-export function Daylight({ mood = DaylightMood.PEARL, optics, ...div_props }: DaylightProps): ReactElement {
+export function Daylight({ mood = DaylightMood.PEARL, optics, is_still = false, ...div_props }: DaylightProps): ReactElement {
   const scene: Scene = { mood, optics: { ...DEFAULT_OPTICS, ...optics } };
   const lend_scene = useContext(StageContext);
   if (lend_scene) return <LentLight {...div_props} scene={scene} lend_scene={lend_scene} />;
-  return <OwnLight {...div_props} scene={scene} />;
+  return <OwnLight {...div_props} scene={scene} is_still={is_still} />;
 }
 
 interface LightProps extends HTMLAttributes<HTMLDivElement> {
@@ -34,7 +36,7 @@ function LentLight({ scene, lend_scene, ...div_props }: LightProps & { lend_scen
   return <div {...div_props} />;
 }
 
-function OwnLight({ scene, children, className = "", ...div_props }: LightProps): ReactElement {
+function OwnLight({ scene, is_still, children, className = "", ...div_props }: LightProps & { is_still: boolean }): ReactElement {
   const root_ref = useRef<HTMLDivElement>(null);
   const view_ref = useRef<HTMLDivElement>(null);
   const stage_ref = useRef<DaylightStage>(null);
@@ -50,10 +52,10 @@ function OwnLight({ scene, children, className = "", ...div_props }: LightProps)
 
   useEffect(() => {
     if (!root_ref.current || !view_ref.current) return;
-    const stage = new DaylightStage(root_ref.current, view_ref.current, lent_ref.current ?? own_ref.current);
+    const stage = new DaylightStage(root_ref.current, view_ref.current, lent_ref.current ?? own_ref.current, is_still);
     stage_ref.current = stage;
     return () => stage.dispose();
-  }, []);
+  }, [is_still]);
 
   useEffect(() => {
     own_ref.current = scene;

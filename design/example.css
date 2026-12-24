@@ -33,7 +33,7 @@
   gap: var(--space-5);
   box-sizing: border-box;
   width: 100%;
-  min-height: 470px;
+  min-height: 540px;
   padding: var(--space-5);
   border-radius: var(--radius-card);
 }
@@ -52,7 +52,7 @@
   width: 250px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 560px) {
   .lab {
     grid-template-rows: 348px auto auto;
     grid-template-columns: 1fr;

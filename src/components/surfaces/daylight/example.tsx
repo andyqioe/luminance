@@ -65,7 +65,7 @@ export default function DaylightExample(): ReactElement {
 
   return (
     <Daylight mood={mood} optics={find_optics(levels)} className="lab">
-      <LooseGlass left="38%" top={72} style={ORB_STYLE} is_lens />
+      <LooseGlass left="31%" top={72} style={ORB_STYLE} is_lens />
       <LooseGlass left="7%" top={250} style={SLAB_STYLE} />
       <SegmentedControl aria-label="Mood" items={MOODS} value={mood} onValueChange={pick_mood} />
       <div className="row">
@@ -77,7 +77,7 @@ export default function DaylightExample(): ReactElement {
       </div>
       <Glass variant="regular" className="card stack">
         {LEVEL_NAMES.map(({ key, label }) => (
-          <label key={key} style={{ font: "var(--type-control)" }}>
+          <label key={key} style={{ fontSize: 13, lineHeight: "16px" }}>
             {label}
             <Slider aria-label={label} value={levels[key]} onValueChange={(level) => set_levels({ ...levels, [key]: level })} />
           </label>

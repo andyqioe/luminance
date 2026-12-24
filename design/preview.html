@@ -15,17 +15,19 @@
       }
       /* The page keeps only the content of the body, so the root has the classes. */
       #root {
+        color: var(--lg-foreground);
+      }
+      .preview {
         display: grid;
         box-sizing: border-box;
         min-height: 100vh;
         padding: 24px;
         place-items: center;
-        color: var(--lg-foreground);
       }
     </style>
   </head>
   <body>
-    <div id="root" class="body backdrop"></div>
+    <div id="root" class="body"></div>
     <script>
       {{script}}
     </script>

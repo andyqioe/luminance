@@ -14,10 +14,13 @@ const NAMESPACE = "Luminance";
 const PROJECT_DIR = "dist-design/project";
 const DEFAULT_HEIGHT_PX = 220;
 
+/** The example of Daylight moves. The others get one still picture of its light, because the page shows all of them. */
+const LIVE_PREVIEW = "daylight";
+
 /** The components that need more height than the default. */
 const PREVIEW_HEIGHTS_PX: Record<string, number> = {
   aura: 280,
-  daylight: 520,
+  daylight: 470,
   fluid: 320,
   glass: 260,
   combobox: 340,
@@ -144,6 +147,8 @@ interface DaylightProps extends HTMLAttributes<HTMLDivElement> {
   mood?: DaylightMood;
   /** Changes to the light. The other values keep their defaults. */
   optics?: Partial<DaylightOptics>;
+  /** Makes one picture, and a new one only after a change of the page. Between them, the graphics processor is free. */
+  is_still?: boolean;
 }
 export declare function Daylight(props: DaylightProps): ReactElement;
 `;
@@ -157,8 +162,11 @@ async function write_component({ group, name, export_name }: CatalogEntry): Prom
       contents: `
         import { createElement } from "react";
         import { createRoot } from "react-dom";
+        import { Daylight } from "luminance";
         import Example from "./${source_dir}/example";
-        createRoot(document.getElementById("root")).render(createElement(Example, { starts_open: true }));
+        const example = createElement(Example, { starts_open: true });
+        const stage = createElement(Daylight, { className: "preview", is_still: ${name !== LIVE_PREVIEW} }, example);
+        createRoot(document.getElementById("root")).render(stage);
       `,
       loader: "tsx",
       resolveDir: ".",

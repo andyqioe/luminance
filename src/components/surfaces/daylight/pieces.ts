@@ -14,6 +14,7 @@ const LIT_ATTRIBUTE = "data-lit";
 
 const PRESS_SPEED = 24;
 const HOVER_SPEED = 12;
+const SMALL_REST = 0.004;
 /** A press moves the glass nearer to the wall by this share, and the pointer adds this much white. */
 const PRESS_DEPTH = 0.45;
 const HOVER_MILK = 0.14;
@@ -53,7 +54,10 @@ function find_corner(text: string, { width, height }: DOMRect): number {
 }
 
 /** Goes to the target in the same time on a slow screen and on a fast one. */
-const ease = (from: number, to: number, speed: number, elapsed_s: number): number => to + (from - to) * Math.exp(-speed * elapsed_s);
+function ease(from: number, to: number, speed: number, elapsed_s: number): number {
+  const rest = (from - to) * Math.exp(-speed * elapsed_s);
+  return Math.abs(rest) < SMALL_REST ? to : to + rest;
+}
 
 export class PieceList {
   readonly #root: HTMLElement;
@@ -70,7 +74,11 @@ export class PieceList {
     const elements = [...this.#root.querySelectorAll<HTMLElement>(GLASS_SELECTOR)].filter((element) => !element.closest(OTHER_SELECTOR));
     elements.forEach((element) => this.#pieces.set(element, this.#make_piece(element, known.get(element))));
     known.forEach((_, element) => element.toggleAttribute(LIT_ATTRIBUTE, this.#pieces.has(element)));
-    elements.forEach((element) => element.toggleAttribute(LIT_ATTRIBUTE, true));
+  }
+
+  /** Takes the glass of the stylesheet away, after the canvas shows it. */
+  mark(): void {
+    this.#pieces.forEach((_, element) => element.toggleAttribute(LIT_ATTRIBUTE, true));
   }
 
   /** Gives the glass back to the stylesheet. */
