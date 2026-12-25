@@ -1,13 +1,19 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type HTMLAttributes, type ReactElement } from "react";
-import { DaylightMood } from "./mood";
-import { DEFAULT_OPTICS, type DaylightOptics } from "./optics";
+import { DaylightMood, find_pigments, type DaylightLamp, type Pigment } from "./mood";
+import { DEFAULT_OPTICS, DEFAULT_STROKES, type DaylightOptics, type DaylightStrokes } from "./optics";
 import { DaylightStage, type Scene } from "./stage";
 
 export interface DaylightProps extends HTMLAttributes<HTMLDivElement> {
-  /** The colours of the wall. */
+  /** The colours of the wall and of its light. */
   mood?: DaylightMood;
-  /** Changes to the light. The other values keep their defaults. */
+  /** Changes to the light, the water and the film. The other numbers keep their defaults. */
   optics?: Partial<DaylightOptics>;
+  /** Changes to the brush. The other numbers keep their defaults. */
+  strokes?: Partial<DaylightStrokes>;
+  /** Six colours in place of the colours of the mood. */
+  pigments?: Pigment[];
+  /** Colours of the light in place of those of the mood. */
+  lamp?: Partial<DaylightLamp>;
   /** Makes one picture, and a new one only after a change of the size, the theme or the light. Between them, the graphics processor is free. */
   is_still?: boolean;
 }
@@ -18,8 +24,14 @@ type LendScene = (scene: Scene | undefined) => void;
 const StageContext = createContext<LendScene | undefined>(undefined);
 
 /** Puts a painted wall behind its content. The graphics processor sends sunlight through moving water to that wall. */
-export function Daylight({ mood = DaylightMood.SUNSET, optics, is_still = false, ...div_props }: DaylightProps): ReactElement {
-  const scene: Scene = { mood, optics: { ...DEFAULT_OPTICS, ...optics } };
+export function Daylight({ mood = DaylightMood.SUNSET, optics, strokes, pigments, lamp, is_still = false, ...div_props }: DaylightProps): ReactElement {
+  const scene: Scene = {
+    mood,
+    optics: { ...DEFAULT_OPTICS, ...optics },
+    strokes: { ...DEFAULT_STROKES, ...strokes },
+    pigments: pigments ?? find_pigments(mood),
+    lamp: { ...lamp },
+  };
   const lend_scene = useContext(StageContext);
   if (lend_scene) return <LentLight {...div_props} scene={scene} lend_scene={lend_scene} />;
   return <OwnLight {...div_props} scene={scene} is_still={is_still} />;
@@ -54,7 +66,10 @@ function OwnLight({ scene, is_still, children, className = "", ...div_props }: L
     if (!root_ref.current || !view_ref.current) return;
     const stage = new DaylightStage(root_ref.current, view_ref.current, lent_ref.current ?? own_ref.current, is_still);
     stage_ref.current = stage;
-    return () => stage.dispose();
+    return () => {
+      stage.dispose();
+      stage_ref.current = null;
+    };
   }, [is_still]);
 
   useEffect(() => {

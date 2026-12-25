@@ -1,83 +1,131 @@
-/** What a person can change in the light, and the colours of the spectrum. */
-
-export type Rgb = [red: number, green: number, blue: number];
-
-export interface DaylightOptics {
-  /** How much the water separates the colours of the light. 0.7 is real water. */
-  dispersion: number;
-  /** The slope of the sunlight: px to the right and px down, for each px to the wall. */
-  sun: [right: number, down: number];
-  /** The height of the waves on the water. 0 is still water. */
-  flow: number;
-  /** How much the light follows the strokes of the brush, from 0 to 1. */
-  brush: number;
+/** The numbers of the light, the water, the wall and the film. A Daylight can change each one. */
+export const DEFAULT_OPTICS = {
+  /** The slope of the sunlight: px to the right, for each px to the wall. */
+  sun_right: 0.62,
+  /** The slope of the sunlight: px down, for each px to the wall. */
+  sun_down: 0.74,
   /** How much of the sun the window frame stops, from 0 to 1. */
-  shade: number;
-}
+  shade: 0.9,
+  /** The light that stays in the shade, from 0 to 1. */
+  shade_light: 0.14,
+  /** The turn of the window, in degrees. */
+  window_angle: -26.356,
+  window_size: 1,
+  /** How soft the border of the window is. */
+  window_blur: 1,
+  /** How many leaves are in front of the window. 0 is none. */
+  leaf_cover: 1,
+  leaf_size: 1,
 
-export const DEFAULT_OPTICS: DaylightOptics = { dispersion: 9, sun: [0.62, 0.74], flow: 1, brush: 0.66, shade: 0.9 };
+  /** How much the water bends the light. 1 is air, and 1.333 is real water. */
+  water_index: 1.333,
+  /** How much the water separates the colours of the light. 0.7 is real water. */
+  dispersion: 9,
+  /** The space between the water and the wall, in px. */
+  reach_px: 300,
+  /** The strongest that a line of light can be. 1 is the sun without water. */
+  focus_limit: 14,
 
-/** One slice of white light. */
-export interface Band {
-  wave_um: number;
-  /** The colour that this slice adds. All slices together make white. */
-  weight: Rgb;
-}
+  /** The height of the waves. 0 is still water. */
+  flow: 1,
+  /** The speed of the waves. */
+  pace: 1,
+  /** The number of long waves, from 1 to 12. */
+  wave_count: 12,
+  /** The length of the shortest long wave, in px. */
+  wave_px: 165,
+  /** How much longer the longest wave is. 1 is two times, and 2 is four times. */
+  wave_range: 1.8,
+  /** Where the waves go, in degrees. 0 is to the right, and 90 is down. */
+  wind_angle: 54.431,
+  /** How different the directions of the waves are, in degrees. */
+  wind_spread: 97.403,
+  /** Gravity makes long waves faster. */
+  gravity: 34,
+  /** The skin of the water makes short waves faster. */
+  skin: 2600,
+  /** The size of one cell of the water, in px. Small cells make fine lines, but more work. */
+  cell_px: 6,
 
-interface Lobe {
-  height: number;
-  center: number;
-  below: number;
-  above: number;
-}
+  /** The speed of the rings around the pointer, in px for each second. */
+  ripple_speed: 210,
+  /** How soon the rings go away. */
+  ripple_drag: 0.8,
+  finger_px: 26,
+  press_force: 20,
+  trail_force: 0.16,
 
-const FIRST_WAVE_NM = 415;
-const LAST_WAVE_NM = 655;
+  /** How much the light follows the strokes of the brush, from 0 to 1. */
+  brush: 0.66,
+  /** How near the middle of its stroke each pixel takes its light. 1 is the middle. */
+  brush_pull: 0.6,
+  brush_blur: 3.2,
 
-/** How the eye sees each wavelength: the CIE 1931 curves, as sums of bells (Wyman, Sloan and Shirley, 2013). */
-const EYE_CURVES: Lobe[][] = [
-  [
-    { height: 1.056, center: 599.8, below: 37.9, above: 31 },
-    { height: 0.362, center: 442, below: 16, above: 26.7 },
-    { height: -0.065, center: 501.1, below: 20.4, above: 26.2 },
-  ],
-  [
-    { height: 0.821, center: 568.8, below: 46.9, above: 40.5 },
-    { height: 0.286, center: 530.9, below: 16.3, above: 31.1 },
-  ],
-  [
-    { height: 1.217, center: 437, below: 11.8, above: 36 },
-    { height: 0.681, center: 459, below: 26, above: 13.8 },
-  ],
-];
+  /** The blur of the light that does not go into the wall. */
+  near_blur: 0.7,
+  /** How much of the light goes into the wall, from 0 to 1. The wall is like wax. */
+  wax: 0.6,
+  /** How far each colour goes in the wall. 1 more is two times as far. */
+  red_depth: 6,
+  green_depth: 4.4,
+  blue_depth: 3,
+  /** Above this limit, more sun makes the wall only a little brighter. */
+  light_limit: 1.6,
+  light_squeeze: 0.3,
+  /** How much darker the far side of the room is. */
+  room_shade: 0.14,
+  /** The height of the paint. */
+  relief: 0.06,
 
-/** From the CIE curves to the red, green and blue of a screen. */
-const SCREEN_ROWS: Rgb[] = [
-  [3.2406, -1.5372, -0.4986],
-  [-0.9689, 1.8758, 0.0415],
-  [0.0557, -0.204, 1.057],
-];
+  /** The place of a low sun, as a share of the view. 0 is the top, and 1 is the bottom. */
+  glow_height: 0.92,
+  /** How far the light of a low sun goes, as a share of the view. */
+  glow_spread: 0.115,
+  /** How much of the low sun comes through the water, from 0 to 1. */
+  glow_water: 0.2,
 
-const sum_list = (numbers: number[]): number => numbers.reduce((sum, number) => sum + number, 0);
+  exposure: 1,
+  /** The strength of all colours. 0 is grey. */
+  saturation: 1,
+  /** Where bright light starts to go to white slowly, from 0 to 1. */
+  knee: 0.74,
+  /** The cloth of the canvas. */
+  grain: 0.0085,
 
-const measure_lobe = (wave_nm: number, { height, center, below, above }: Lobe): number =>
-  height * Math.exp(-0.5 * ((wave_nm - center) / (wave_nm < center ? below : above)) ** 2);
+  /** The most pictures for each second while the water is calm. */
+  frame_rate: 30,
+  /** The most pixels for each px of the page, in one direction. */
+  pixel_ratio: 2,
+};
 
-const measure_eye = (wave_nm: number): number[] => EYE_CURVES.map((lobes) => sum_list(lobes.map((lobe) => measure_lobe(wave_nm, lobe))));
+export type DaylightOptics = typeof DEFAULT_OPTICS;
 
-function find_color(wave_nm: number): Rgb {
-  const eye = measure_eye(wave_nm);
-  return SCREEN_ROWS.map((row) => sum_list(row.map((share, index) => share * (eye[index] ?? 0)))) as Rgb;
-}
+/** The numbers of the brush, and of the pattern of the paint. */
+export const DEFAULT_STROKES = {
+  /** 1 is the natural size. */
+  length: 1,
+  width: 1,
+  /** How many strokes cover one place. */
+  cover: 1,
+  opacity: 1,
+  /** The direction of the strokes, in degrees. */
+  angle: -41.253,
+  /** How much the direction changes over the wall, in degrees. */
+  swirl: 85.944,
+  /** How different two strokes at one place are, in degrees. */
+  scatter: 40.107,
+  /** The share of the strokes that cross the others, from 0 to 1. */
+  crossing: 0.2,
+  /** How different the colours of two strokes are. */
+  jitter: 1,
+  /** How dry the brush is. A dry brush shows its hairs. */
+  hairs: 1,
+  /** The size of the areas of one colour, in px. */
+  pattern_px: 980,
+  /** How much the areas flow into each other, as marbled paper. */
+  warp: 0.7,
+  /** How sharp the border of an area is. */
+  edge: 7,
+};
 
-/** Cuts white light into slices of equal width, from violet to red. */
-export function list_bands(count: number): Band[] {
-  const step_nm = (LAST_WAVE_NM - FIRST_WAVE_NM) / (count - 1);
-  const waves_nm = Array.from({ length: count }, (_, index) => FIRST_WAVE_NM + index * step_nm);
-  const colors = waves_nm.map(find_color);
-  const totals = [0, 1, 2].map((channel) => sum_list(colors.map((color) => color[channel] ?? 0)));
-  return waves_nm.map((wave_nm, index) => ({
-    wave_um: wave_nm / 1000,
-    weight: (colors[index] ?? [0, 0, 0]).map((share, channel) => share / (totals[channel] ?? 1)) as Rgb,
-  }));
-}
+export type DaylightStrokes = typeof DEFAULT_STROKES;

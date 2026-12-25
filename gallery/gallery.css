@@ -41,4 +41,8 @@
   .title_refraction {
     display: none;
   }
+
+  .title_appearance {
+    --lg-tab-width: 66px;
+  }
 }

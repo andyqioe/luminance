@@ -1,0 +1,18 @@
+/* Glisse gives these surfaces a fixed blur. Here, tokens set it. */
+.lg-glass.lg-glass[data-variant="regular"],
+.lg-glass.lg-glass:is(.lg-sidebar-panel, .lg-sheet-panel) {
+  --lg-blur: var(--card-blur);
+}
+
+/* A modal, and a dialog over another one, are almost opaque and keep their own blur. */
+:not([data-over]) > .lg-dialog-card.lg-glass:not(.lg-modal-card) {
+  --lg-blur: var(--card-blur);
+}
+
+.lg-glass.lg-glass.lg-menu-surface {
+  --lg-blur: var(--menu-blur);
+}
+
+.lg-glass.lg-glass[data-variant="clear"] {
+  --lg-blur: var(--clear-blur);
+}

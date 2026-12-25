@@ -1,7 +1,8 @@
 import { trace_edge } from "./contour";
 import { aim_drop, bud_drop, drop_energy, kick_drop, make_drop, measure_gap, settle_drop, shift_drop, step_drop, type Box, type Drop, type Point } from "./drop";
-import { fill_field, JOIN_GAP_PX, make_field, type Field } from "./field";
+import { fill_field, make_field, type Field } from "./field";
 import { make_paint, paint_water, RIPPLE_LIFE_S, type Color, type Paint, type Palette, type Ripple } from "./light";
+import { FLUID_NUMBERS, type FluidNumbers } from "./numbers";
 import { read_palette, read_tint } from "./palette";
 
 /** The elements that the water uses. React makes them. */
@@ -27,10 +28,9 @@ const LONGEST_FRAME_S = 1 / 24;
 const REST_ENERGY = 0.12;
 const JOIN_KICK = 210;
 const PRESS_KICK = 260;
-const PULL_REACH_PX = 52;
 const DRAG_START_PX = 6;
-const SHADOW_BLUR_PX = 22;
-const SHADOW_DROP_PX = 9;
+/** Red light bends less than green light, and blue light bends more. */
+const COLOR_SHARES = [-1, 0, 1];
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 const list_pairs = (drops: Drop[]): [Drop, Drop][] => drops.flatMap((a, index) => drops.slice(index + 1).map((b): [Drop, Drop] => [a, b]));
@@ -38,10 +38,20 @@ const list_pairs = (drops: Drop[]): [Drop, Drop][] => drops.flatMap((a, index) =
 /** The glass of a child. A wrapper can be between the drop and the glass. */
 const find_surface = (holder: HTMLElement): Element | null => holder.querySelector(".lg-glass") ?? holder.firstElementChild;
 
+/** The stylesheet can change each number of the water. */
+function read_numbers(root: Element): FluidNumbers {
+  const style = getComputedStyle(root);
+  const read_number = ([name, usual]: [string, number]): [string, number] => {
+    const number = parseFloat(style.getPropertyValue(`--fluid_${name}`));
+    return [name, Number.isNaN(number) ? usual : number];
+  };
+  return Object.fromEntries(Object.entries(FLUID_NUMBERS).map(read_number)) as FluidNumbers;
+}
+
 /** A pull gets harder with distance, as a skin of water does. */
-function soften_pull({ x, y }: Point): Point {
+function soften_pull({ x, y }: Point, pull: number): Point {
   const length = Math.hypot(x, y) || 1;
-  const reach = PULL_REACH_PX * (1 - Math.exp(-length / PULL_REACH_PX));
+  const reach = pull * (1 - Math.exp(-length / pull));
   return { x: (x / length) * reach, y: (y / length) * reach };
 }
 
@@ -60,6 +70,7 @@ export class FluidStage {
   #field: Field = make_field(1, 1, PITCH_PX);
   #paint: Paint = make_paint(this.#field);
   #palette: Palette;
+  #numbers: FluidNumbers;
   #place: Point | undefined;
   #pull: Pull | undefined;
   #is_dragged = false;
@@ -71,6 +82,7 @@ export class FluidStage {
   constructor(nodes: StageNodes) {
     this.#nodes = nodes;
     this.#palette = read_palette(nodes.root);
+    this.#numbers = read_numbers(nodes.root);
     this.#resizes.observe(nodes.root);
     this.#themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"], subtree: true });
     nodes.root.addEventListener("pointerdown", this.#press);
@@ -81,7 +93,9 @@ export class FluidStage {
   sync(): void {
     const { root } = this.#nodes;
     this.#palette = read_palette(root);
+    this.#numbers = read_numbers(root);
     this.#fit_canvas();
+    this.#fit_bend();
     this.#hold_place();
     const holders = [...root.querySelectorAll<HTMLElement>(":scope > .fluid_drop")];
     this.#release_drops(holders);
@@ -112,6 +126,13 @@ export class FluidStage {
     shadow.height = height;
     maps.setAttribute("width", String(this.#field.columns * PITCH_PX));
     maps.setAttribute("height", String(this.#field.rows * PITCH_PX));
+  }
+
+  /** Each colour of the light has its own map in the filter. */
+  #fit_bend(): void {
+    const { bend, dispersion } = this.#numbers;
+    const maps = this.#nodes.maps.parentElement?.querySelectorAll("feDisplacementMap") ?? [];
+    maps.forEach((map, index) => map.setAttribute("scale", String(2 * bend * (1 + (COLOR_SHARES[index] ?? 0) * dispersion))));
   }
 
   /** When the element itself moves in its parent, the drops stay where they were on the page, and then flow. */
@@ -181,7 +202,7 @@ export class FluidStage {
     const bounds = this.#nodes.root.getBoundingClientRect();
     const point = { x: event.clientX - bounds.left + SPILL_PX, y: event.clientY - bounds.top + SPILL_PX };
     this.#ripples.push({ ...point, age_s: 0 });
-    kick_drop(drop, Math.atan2(point.y - drop.y.position, point.x - drop.x.position), -PRESS_KICK);
+    kick_drop(drop, Math.atan2(point.y - drop.y.position, point.x - drop.x.position), -PRESS_KICK * this.#numbers.kick);
     this.#pull = { holder, start: { x: event.clientX, y: event.clientY }, offset: { x: 0, y: 0 } };
     this.#is_dragged = false;
     addEventListener("pointermove", this.#move_pull);
@@ -195,7 +216,7 @@ export class FluidStage {
     const { holder, start } = this.#pull;
     this.#pull.offset = { x: event.clientX - start.x, y: event.clientY - start.y };
     this.#is_dragged ||= Math.hypot(this.#pull.offset.x, this.#pull.offset.y) > DRAG_START_PX;
-    if (this.#is_dragged) this.#aim_pull(holder, soften_pull(this.#pull.offset));
+    if (this.#is_dragged) this.#aim_pull(holder, soften_pull(this.#pull.offset, this.#numbers.pull));
   };
 
   readonly #end_pull = (): void => {
@@ -255,7 +276,7 @@ export class FluidStage {
       if (drop.width.position < 8 && drop.height.position < 8) this.#forget_drop(drop);
     }
     const drops = this.#list_drops();
-    for (let left_s = elapsed_s; left_s > 0; left_s -= STEP_S) drops.forEach((drop) => step_drop(drop, STEP_S));
+    for (let left_s = elapsed_s; left_s > 0; left_s -= STEP_S) drops.forEach((drop) => step_drop(drop, STEP_S, this.#numbers));
     list_pairs(drops).forEach(([a, b]) => this.#watch_neck(a, b));
     this.#ripples = this.#ripples.map((ripple) => ({ ...ripple, age_s: ripple.age_s + elapsed_s })).filter(({ age_s }) => age_s < RIPPLE_LIFE_S);
   }
@@ -263,14 +284,14 @@ export class FluidStage {
   /** When a neck breaks or closes, its pull goes into the two drops, and they shake. */
   #watch_neck(a: Drop, b: Drop): void {
     const partners = this.#joined.get(a) ?? new Set<Drop>();
-    const is_joined = measure_gap(a, b) < JOIN_GAP_PX;
+    const is_joined = measure_gap(a, b) < this.#numbers.neck / 2;
     if (is_joined === partners.has(b)) return;
 
     if (is_joined) partners.add(b);
     if (!is_joined) partners.delete(b);
     this.#joined.set(a, partners);
     const angle = Math.atan2(b.y.position - a.y.position, b.x.position - a.x.position);
-    const speed = is_joined ? JOIN_KICK : -JOIN_KICK;
+    const speed = (is_joined ? JOIN_KICK : -JOIN_KICK) * this.#numbers.kick;
     kick_drop(a, angle, speed);
     kick_drop(b, angle + Math.PI, speed);
   }
@@ -278,14 +299,14 @@ export class FluidStage {
   #draw(): void {
     const { body, light, maps } = this.#nodes;
     const drops = this.#list_drops();
-    fill_field(this.#field, drops);
+    fill_field(this.#field, drops, this.#numbers);
     const edge = trace_edge(this.#field);
     body.style.clipPath = `path("${edge}")`;
     this.#move_children();
     this.#draw_shadow(edge);
 
     const tints = drops.map((drop): Color => this.#tints.get(drop) ?? [0, 0, 0, 0]);
-    paint_water(this.#field, this.#paint, tints, this.#ripples, this.#palette);
+    paint_water(this.#field, this.#paint, tints, this.#ripples, this.#palette, this.#numbers);
     const context = light.getContext("2d", { willReadFrequently: true });
     if (!context) return;
     context.putImageData(this.#paint.map, 0, 0);
@@ -311,8 +332,8 @@ export class FluidStage {
     const outline = new Path2D(edge);
     context.clearRect(0, 0, shadow.width, shadow.height);
     context.shadowColor = getComputedStyle(root).getPropertyValue("--lg-shadow");
-    context.shadowBlur = SHADOW_BLUR_PX;
-    context.shadowOffsetY = SHADOW_DROP_PX;
+    context.shadowBlur = this.#numbers.shadow_blur;
+    context.shadowOffsetY = this.#numbers.shadow_drop;
     context.fill(outline);
     context.shadowColor = "transparent";
     context.globalCompositeOperation = "destination-out";

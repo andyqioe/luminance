@@ -2,6 +2,7 @@ import { COVER_VERTEX, HEAD } from "../gl/chunks";
 import type { Pass, Size } from "../gl/pass";
 import { Program, type Inputs } from "../gl/program";
 import { Target } from "../gl/target";
+import type { DaylightOptics } from "../optics";
 
 /** A sheet of water between the sun and the wall. The wave equation moves the ripples, and the wind keeps some long waves. */
 
@@ -13,18 +14,14 @@ export interface Touch {
   force: number;
 }
 
-const WAVE_COUNT = 12;
+const WAVE_LIMIT = 12;
 const STEP_S = 1 / 120;
-const STEP_LIMIT = 4;
-/** The size of one cell of the water, in px. */
-const CELL_PX = 6;
-const RIPPLE_SPEED = 210;
-const RIPPLE_DRAG = 0.8;
+/** In one step, a ring must cross less than one cell. If not, the numbers grow without end. */
+const CELL_LIMIT = 0.7;
 const NO_TOUCH: Touch = { x: 0, y: 0, radius: 1, force: 0 };
 
-/** The gravity and the skin of the water, for waves that are as long as they are on a screen. */
-const GRAVITY = 34;
-const TENSION = 2600;
+const FULL_TURN = 2 * Math.PI;
+const to_radians = (degrees: number): number => (degrees / 360) * FULL_TURN;
 
 const NEIGHBOURS = `
 uniform sampler2D u_water;
@@ -68,7 +65,7 @@ void main() {
 const SLOPE_SHADER = `${HEAD}${NEIGHBOURS}
 uniform float u_cell;
 /** The direction and the wave number, the phase, and the height of each long wave. */
-uniform vec4 u_waves[${WAVE_COUNT}];
+uniform vec4 u_waves[${WAVE_LIMIT}];
 in vec2 v_point;
 out vec4 color;
 
@@ -76,7 +73,7 @@ void main() {
   ivec2 cell = ivec2(gl_FragCoord.xy);
   vec4 around = read_around(cell);
   vec2 rise = (around.yw - around.xz) / (2.0 * u_cell);
-  for (int index = 0; index < ${WAVE_COUNT}; index += 1) {
+  for (int index = 0; index < ${WAVE_LIMIT}; index += 1) {
     vec4 wave = u_waves[index];
     rise += wave.xy * wave.w * cos(dot(wave.xy, v_point) + wave.z);
   }
@@ -90,23 +87,20 @@ interface Wave {
   number: number;
   /** Radians for each second. Long waves are faster, as on real water. */
   turn: number;
-  phase: number;
   height: number;
 }
 
 /** A wind from one side makes waves of many lengths. The golden ratio spreads them evenly. */
-function make_waves(): Wave[] {
-  return Array.from({ length: WAVE_COUNT }, (_, index) => {
+function make_waves({ flow, wave_count, wave_px, wave_range, wind_angle, wind_spread, gravity, skin }: DaylightOptics): Wave[] {
+  return Array.from({ length: WAVE_LIMIT }, (_, index) => {
     const spread = (index * 0.618034) % 1;
-    const length_px = 165 * 2 ** (spread * 1.8);
-    const angle = 0.95 + (((index * 0.754878) % 1) - 0.5) * 1.7;
-    const number = (2 * Math.PI) / length_px;
+    const angle = to_radians(wind_angle + (((index * 0.754878) % 1) - 0.5) * wind_spread);
+    const number = FULL_TURN / (wave_px * 2 ** (spread * wave_range));
     return {
       direction: [Math.cos(angle), Math.sin(angle)],
       number,
-      turn: Math.sqrt(GRAVITY * number + TENSION * number ** 3),
-      phase: index * 2.399963,
-      height: 0.0265 / number / (0.55 + spread),
+      turn: Math.sqrt(gravity * number + skin * number ** 3),
+      height: index < wave_count ? (0.0265 * flow) / number / (0.55 + spread) : 0,
     };
   });
 }
@@ -123,11 +117,14 @@ export class WaterPass implements Pass {
   readonly #format: number;
   readonly #step: Program;
   readonly #slope: Program;
-  readonly #waves = make_waves();
   /** The size of the sheet of water, in px. */
   #size: Size = [1, 1];
+  #cell_px = 1;
   #sheet: Sheet | undefined;
   #rest_s = 0;
+  /** The place of each long wave in its turn, at this time. So a wave does not jump when a number changes. */
+  #phases = Array.from({ length: WAVE_LIMIT }, (_, index) => index * 2.399963);
+  #time_s = 0;
 
   /** The format has two numbers for each cell: the height and the speed. */
   constructor(gl: WebGL2RenderingContext, format: number) {
@@ -143,11 +140,12 @@ export class WaterPass implements Pass {
     return this.#sheet?.slopes;
   }
 
-  resize(size: Size): void {
+  resize(size: Size, cell_px: number): void {
     const gl = this.#gl;
-    const cells = { width: size[0], height: size[1], scale: 1 / CELL_PX };
+    const cells = { width: size[0], height: size[1], scale: 1 / cell_px };
     this.dispose();
     this.#size = size;
+    this.#cell_px = cell_px;
     this.#sheet = {
       now: new Target(gl, { ...cells, formats: [this.#format] }),
       next: new Target(gl, { ...cells, formats: [this.#format] }),
@@ -156,24 +154,27 @@ export class WaterPass implements Pass {
   }
 
   /** Moves the water. A touch pushes it down one time. */
-  move(frame_s: number, touch: Touch | undefined): void {
-    this.#rest_s = Math.min(this.#rest_s + frame_s, STEP_S * STEP_LIMIT);
+  move(frame_s: number, touch: Touch | undefined, optics: DaylightOptics): void {
+    this.#rest_s += frame_s;
     let push = touch;
     while (this.#rest_s >= STEP_S) {
-      this.#take_step(push ?? NO_TOUCH);
+      this.#take_step(push ?? NO_TOUCH, optics);
       push = undefined;
       this.#rest_s -= STEP_S;
     }
   }
 
   /** Works out the slope of the water at each place, with the long waves at this time. */
-  draw(time_s: number, flow: number): void {
+  draw(time_s: number, optics: DaylightOptics): void {
     if (!this.#sheet) return;
     const { now, slopes } = this.#sheet;
-    const waves = this.#waves.flatMap(({ direction: [right, down], number, turn, phase, height }) => {
-      return [right * number, down * number, phase - turn * time_s, height * flow];
-    });
-    this.#paint(this.#slope, slopes, { u_water: now.texture, u_cell: CELL_PX, u_waves: waves });
+    const waves = make_waves(optics);
+    const elapsed_s = time_s - this.#time_s;
+    this.#time_s = time_s;
+    this.#phases = this.#phases.map((phase, index) => (phase - (waves[index]?.turn ?? 0) * elapsed_s) % FULL_TURN);
+
+    const inputs = waves.flatMap(({ direction: [right, down], number, height }, index) => [right * number, down * number, this.#phases[index] ?? 0, height]);
+    this.#paint(this.#slope, slopes, { u_water: now.texture, u_cell: this.#cell_px, u_waves: inputs });
   }
 
   dispose(): void {
@@ -181,11 +182,11 @@ export class WaterPass implements Pass {
     this.#sheet = undefined;
   }
 
-  #take_step({ x, y, radius, force }: Touch): void {
+  #take_step({ x, y, radius, force }: Touch, { ripple_speed, ripple_drag }: DaylightOptics): void {
     if (!this.#sheet) return;
     const { now, next, slopes } = this.#sheet;
-    const pull = (RIPPLE_SPEED / CELL_PX) ** 2;
-    this.#paint(this.#step, next, { u_water: now.texture, u_step_s: STEP_S, u_pull: pull, u_drag: RIPPLE_DRAG, u_touch: [x, y, radius, force] });
+    const cells_s = Math.min(ripple_speed / this.#cell_px, CELL_LIMIT / STEP_S);
+    this.#paint(this.#step, next, { u_water: now.texture, u_step_s: STEP_S, u_pull: cells_s ** 2, u_drag: ripple_drag, u_touch: [x, y, radius, force] });
     this.#sheet = { now: next, next: now, slopes };
   }
 

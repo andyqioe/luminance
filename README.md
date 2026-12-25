@@ -42,6 +42,15 @@ In the main process of Electron, hide the native title bar. `electron/main.js` i
 new BrowserWindow({ titleBarStyle: "hidden", titleBarOverlay: { height: 52 } });
 ```
 
+## Try other numbers
+
+The gallery has a studio: a panel with a slider for each number of the wall, the light, the water, the glass, Fluid and Aura. It is on the right side, and the button in the title bar opens and closes it.
+
+- The changes stay in your browser. **Reset all** shows the usual look, and a second press brings your numbers back.
+- **Copy** gives the numbers that you changed, as text.
+
+To keep them, put them into the code. Numbers of the wall are props of `Daylight`: `optics`, `strokes`, `pigments` and `lamp`. The names that start with `--` are CSS properties.
+
 ## Turn the refraction on or off
 
 The edge of the glass bends and splits the light. This is on by default. The nearest `data-glisse-refraction` attribute controls it.
@@ -66,6 +75,7 @@ src/
     base.css       page defaults
 design/            brand book, pictures, and layout for the examples
 gallery/           the app that shows all components
+  studio/          the sliders for the numbers of the graphics
 electron/          the window for the gallery
 scripts/           builds for the tokens and for the design system page
 ```

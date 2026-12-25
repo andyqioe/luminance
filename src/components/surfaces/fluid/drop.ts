@@ -1,3 +1,4 @@
+import type { FluidNumbers } from "./numbers";
 import { make_spring, settle_spring, spring_energy, step_spring, type Spring, type SpringForce } from "./spring";
 
 export interface Point {
@@ -28,15 +29,9 @@ export interface Drop {
 }
 
 const WAVE_ORDERS = [2, 3, 4];
-const PLACE_FORCE: SpringForce = { stiffness: 190, damping: 15 };
 const SIZE_FORCE: SpringForce = { stiffness: 240, damping: 19 };
-const BASE_RATE = 21;
 const BASE_SIZE_PX = 44;
-const WAVE_DAMPING = 0.13;
 const STRETCH_S = 0.018;
-const STRETCH_SHARE = 0.2;
-/** The largest wave with two crests. Waves with more crests are smaller, so the edge stays round. */
-const WAVE_SHARE = 0.2;
 const BIRTH_SHARE = 0.45;
 
 export const shorter_side = (drop: Drop): number => Math.max(1, Math.min(drop.width.position, drop.height.position));
@@ -83,10 +78,10 @@ export function kick_drop(drop: Drop, angle: number, speed: number): void {
 }
 
 /** The rate of a wave follows the rule for a free drop of water: more crests and a smaller drop are faster. */
-function find_force(order: number, side: number): SpringForce {
+function find_force(order: number, side: number, { wobble, thickness }: FluidNumbers): SpringForce {
   const size_rate = Math.min(1.6, Math.max(0.55, (BASE_SIZE_PX / side) ** 0.75));
-  const rate = BASE_RATE * size_rate * Math.sqrt((order * (order - 1) * (order + 2)) / 8);
-  return { stiffness: rate * rate, damping: 2 * WAVE_DAMPING * rate };
+  const rate = wobble * size_rate * Math.sqrt((order * (order - 1) * (order + 2)) / 8);
+  return { stiffness: rate * rate, damping: 2 * thickness * rate };
 }
 
 function aim_stretch(drop: Drop, limit: number): void {
@@ -104,19 +99,20 @@ function limit_spring(spring: Spring, limit: number): void {
   spring.position = Math.max(-limit, Math.min(limit, spring.position));
 }
 
-export function step_drop(drop: Drop, delta_s: number): void {
-  step_spring(drop.x, PLACE_FORCE, delta_s);
-  step_spring(drop.y, PLACE_FORCE, delta_s);
+export function step_drop(drop: Drop, delta_s: number, numbers: FluidNumbers): void {
+  step_spring(drop.x, numbers, delta_s);
+  step_spring(drop.y, numbers, delta_s);
   step_spring(drop.width, SIZE_FORCE, delta_s);
   step_spring(drop.height, SIZE_FORCE, delta_s);
 
   const side = shorter_side(drop);
-  aim_stretch(drop, side * STRETCH_SHARE);
+  aim_stretch(drop, side * numbers.stretch);
   for (const { order, cosine, sine } of drop.waves) {
-    const force = find_force(order, side);
+    const force = find_force(order, side, numbers);
     step_spring(cosine, force, delta_s);
     step_spring(sine, force, delta_s);
-    const limit = (side * WAVE_SHARE) / (order - 1) ** 1.8;
+    // Waves with more crests are smaller, so the edge stays round.
+    const limit = (side * numbers.stretch) / (order - 1) ** 1.8;
     limit_spring(cosine, limit);
     limit_spring(sine, limit);
   }

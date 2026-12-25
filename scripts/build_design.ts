@@ -98,58 +98,23 @@ async function write_bundle(entries: CatalogEntry[]): Promise<void> {
   write_file("components/bundle.css", styles);
 }
 
+/** The components that Glisse does not have. `npm run build` makes these files. */
+const OWN_TYPES = [
+  "window/title_bar/title_bar",
+  "status/aura/aura",
+  "surfaces/fluid/fluid",
+  "surfaces/fluid/numbers",
+  "surfaces/daylight/mood",
+  "surfaces/daylight/optics",
+  "surfaces/daylight/daylight",
+];
+
+/** All types are in one file, so the imports go away. */
+const read_types = (path: string): string => readFileSync(`dist/types/components/${path}.d.ts`, "utf8").replace(/^import .*\n/gm, "");
+
 function write_types(): void {
   const glisse_types = readFileSync("node_modules/glisse/dist/index.d.ts", "utf8");
-  const own_types = `
-type TitleBarProps = ToolbarProps;
-export declare function TitleBar(props: TitleBarProps): ReactElement;
-
-export declare enum AuraState {
-  IDLE = "idle",
-  LISTENING = "listening",
-  THINKING = "thinking",
-}
-interface AuraProps extends HTMLAttributes<HTMLDivElement> {
-  /** The corner of the glass in px. The light follows it. */
-  radius: number;
-  state?: AuraState;
-  /** The loudness of the voice, from 0 to 1. */
-  level?: number;
-}
-export declare function Aura(props: AuraProps): ReactElement;
-
-type FluidProps = HTMLAttributes<HTMLDivElement>;
-export declare function Fluid(props: FluidProps): ReactElement;
-
-export declare enum DaylightMood {
-  PEARL = "pearl",
-  BLOSSOM = "blossom",
-  CITRUS = "citrus",
-  SUNSET = "sunset",
-}
-interface DaylightOptics {
-  /** The colour split. 0.7 is real water. */
-  dispersion: number;
-  /** The slope of the light: px to the right and px down, for each px to the wall. */
-  sun: [right: number, down: number];
-  /** The height of the waves on the water. 0 is still water. */
-  flow: number;
-  /** How much the light follows the strokes of the brush, from 0 to 1. */
-  brush: number;
-  /** How much of the sun the window frame stops, from 0 to 1. */
-  shade: number;
-}
-interface DaylightProps extends HTMLAttributes<HTMLDivElement> {
-  /** The colours of the wall. */
-  mood?: DaylightMood;
-  /** Changes to the light. The other values keep their defaults. */
-  optics?: Partial<DaylightOptics>;
-  /** Makes one picture, and a new one only after a change of the size, the theme or the light. */
-  is_still?: boolean;
-}
-export declare function Daylight(props: DaylightProps): ReactElement;
-`;
-  write_file("components/index.d.ts", `${glisse_types}\n${own_types}`);
+  write_file("components/index.d.ts", [glisse_types, ...OWN_TYPES.map(read_types)].join("\n"));
 }
 
 async function write_component({ group, name, export_name }: CatalogEntry): Promise<void> {

@@ -8,15 +8,16 @@ import { Target } from "../gl/target";
 const BRUSH_SHADER = `${HEAD}${SOFT_READ}
 uniform sampler2D u_sheet;
 uniform sampler2D u_strokes;
-/** How much the light follows the strokes, from 0 to 1. */
 uniform float u_brush;
+uniform float u_brush_pull;
+uniform float u_brush_blur;
 in vec2 v_point;
 out vec4 color;
 
 void main() {
   // A stroke has the light of a place near its middle.
-  vec2 middle = v_point - texture(u_strokes, v_point / u_size).xy * 0.6;
-  vec3 painted = read_soft(u_sheet, middle / u_size, 3.2).rgb;
+  vec2 middle = v_point - texture(u_strokes, v_point / u_size).xy * u_brush_pull;
+  vec3 painted = read_soft(u_sheet, middle / u_size, u_brush_blur).rgb;
   vec3 sharp = texture(u_sheet, v_point / u_size).rgb;
   color = vec4(max(mix(sharp, painted, u_brush), 0.0), 1.0);
 }

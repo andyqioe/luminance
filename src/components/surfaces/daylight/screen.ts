@@ -1,5 +1,4 @@
 import type { Size } from "./gl/pass";
-import type { DaylightMood } from "./mood";
 import { Renderer, type Picture } from "./renderer";
 
 /** Holds the renderer and the canvas that the page shows. */
@@ -9,8 +8,7 @@ const CANVAS_CLASS = "daylight_light";
 const STILL_LIMIT = 4;
 let still_count = 0;
 
-/** The number of pixels for each px of the page. A slow computer goes down one step at a time. */
-const BEST_RATIO = 2;
+/** A slow computer gets fewer pixels for each px of the page, one step at a time. */
 const RATIO_STEPS = [1.5, 1, 0.7];
 /** A very high page gets fewer pixels for each px, because of the memory. */
 const MOST_PIXELS = 9_000_000;
@@ -24,9 +22,13 @@ export class Screen {
   /** The canvas in the page: the one of the renderer, or a copy of it. */
   #shown: HTMLCanvasElement | undefined;
   #renderer: Renderer | undefined;
-  #size: Size = [0, 0];
-  #ratio_limit = BEST_RATIO;
-  #mood: DaylightMood | undefined;
+  #ratio = 0;
+  #ratio_limit = Infinity;
+  /** The numbers that decide how much work a picture is. */
+  #work_key = "";
+  /** What the textures and the strokes were made for. */
+  #frame_key = "";
+  #paint_key = "";
 
   /** Calls `lose` when the computer takes the graphics away, for example after sleep. */
   constructor(holder: HTMLElement, is_still: boolean, lose: () => void) {
@@ -55,25 +57,22 @@ export class Screen {
     this.#renderer = Renderer.open(this.#canvas);
     if (!this.#renderer) return false;
     still_count += Number(this.#is_still);
-    this.#size = [0, 0];
+    this.#frame_key = "";
     this.#canvas.addEventListener("webglcontextlost", this.#lose);
     return true;
   }
 
   show(picture: Picture, size: Size): void {
     if (!this.#renderer) return;
-    this.#fit(size);
-    if (this.#mood !== picture.mood) this.#renderer.paint(picture.mood);
-    this.#mood = picture.mood;
+    this.#fit(this.#renderer, size, picture);
+    this.#paint(this.#renderer, picture);
     this.#renderer.draw(picture);
     this.#put_on_page(this.#is_still ? this.#copy_canvas() : this.#canvas);
   }
 
   /** Makes the picture smaller. */
   lower_quality(): void {
-    const ratio = this.#find_ratio(this.#size);
-    this.#ratio_limit = RATIO_STEPS.find((step) => step < ratio) ?? ratio;
-    this.#size = [0, 0];
+    this.#ratio_limit = RATIO_STEPS.find((step) => step < this.#ratio) ?? this.#ratio;
   }
 
   /** Frees the graphics processor. A still picture stays on the page. */
@@ -91,15 +90,25 @@ export class Screen {
     this.#shown = undefined;
   }
 
-  #fit(size: Size): void {
-    if (size.join() === this.#size.join()) return;
-    this.#size = size;
-    this.#mood = undefined;
-    this.#renderer?.resize(size, this.#find_ratio(size));
+  #fit(renderer: Renderer, [width, height]: Size, { optics }: Picture): void {
+    const { pixel_ratio, cell_px, frame_rate } = optics;
+    const work_key = [pixel_ratio, cell_px, frame_rate].join();
+    // The computer can be fast enough for the new numbers.
+    if (work_key !== this.#work_key) this.#ratio_limit = Infinity;
+    this.#work_key = work_key;
+    this.#ratio = Math.min(devicePixelRatio, pixel_ratio, this.#ratio_limit, Math.sqrt(MOST_PIXELS / (width * height)));
+    const frame_key = [width, height, this.#ratio, cell_px].join();
+    if (frame_key === this.#frame_key) return;
+    this.#frame_key = frame_key;
+    this.#paint_key = "";
+    renderer.resize([width, height], this.#ratio, cell_px);
   }
 
-  #find_ratio([width, height]: Size): number {
-    return Math.min(devicePixelRatio, this.#ratio_limit, Math.sqrt(MOST_PIXELS / Math.max(1, width * height)));
+  #paint(renderer: Renderer, picture: Picture): void {
+    const paint_key = JSON.stringify([picture.strokes, picture.pigments]);
+    if (paint_key === this.#paint_key) return;
+    this.#paint_key = paint_key;
+    renderer.paint(picture);
   }
 
   #copy_canvas(): HTMLCanvasElement {

@@ -1,0 +1,230 @@
+import { fluid, lamp, list_parts, optics, pigment, Scope, solidity, strokes, style, type Control } from "./control";
+
+/** All numbers of the graphics, in the order of the panel. */
+
+export interface ControlGroup {
+  name: string;
+  about: string;
+  controls: Control[];
+}
+
+export const GROUPS: ControlGroup[] = [
+  {
+    name: "Picture",
+    about: "The full wall, as a camera sees it.",
+    controls: [
+      optics("exposure", "Exposure", [0, 3, 0.01]),
+      optics("saturation", "Strength of all colours", [0, 3, 0.01]),
+      optics("knee", "Soft highlights start at", [0.05, 0.99, 0.01]),
+      optics("grain", "Grain of the canvas", [0, 0.1, 0.0005]),
+    ],
+  },
+  {
+    name: "Light",
+    about: "The colours are separate for light and dark.",
+    controls: [
+      ...lamp("sky", "Sky", 1.5),
+      ...lamp("glow", "Low sun", 3),
+      optics("glow_height", "Low sun: place, from the top", [-0.2, 1.2, 0.001]),
+      optics("glow_spread", "Low sun: size", [0.01, 1, 0.001]),
+      optics("glow_water", "Low sun: part through the water", [0, 1, 0.01]),
+      ...lamp("sun", "Sun on the water", 1.5),
+      ...lamp("halo", "Light in the wall", 1.5),
+    ],
+  },
+  {
+    name: "Water",
+    about: "The waves between the sun and the wall.",
+    controls: [
+      optics("flow", "Height of the waves", [0, 4, 0.01]),
+      optics("pace", "Speed", [0, 6, 0.01]),
+      optics("wave_count", "Number of waves", [1, 12, 1]),
+      optics("wave_px", "Length of the waves", [40, 600, 1]),
+      optics("wave_range", "Different lengths", [0, 4, 0.01]),
+      optics("wind_angle", "Direction of the wind", [-180, 180, 0.1]),
+      optics("wind_spread", "Different directions", [0, 360, 0.1]),
+      optics("gravity", "Gravity (speed of long waves)", [0, 300, 1]),
+      optics("skin", "Skin (speed of short waves)", [0, 30000, 10]),
+      optics("cell_px", "Size of one cell", [4, 16, 1]),
+    ],
+  },
+  {
+    name: "Refraction",
+    about: "How the water bends the sunlight and splits its colours.",
+    controls: [
+      optics("water_index", "Index of refraction", [1, 2, 0.001]),
+      optics("dispersion", "Colour split", [0, 40, 0.1]),
+      optics("reach_px", "From the water to the wall", [0, 1200, 1]),
+      optics("focus_limit", "Strongest line of light", [1, 40, 0.1]),
+    ],
+  },
+  {
+    name: "Rings",
+    about: "What your pointer does to the water.",
+    controls: [
+      optics("press_force", "Force of a press", [0, 80, 0.5]),
+      optics("trail_force", "Force of a movement", [0, 1.5, 0.01]),
+      optics("finger_px", "Size of the finger", [6, 120, 1]),
+      optics("ripple_speed", "Speed of a ring", [20, 480, 1]),
+      optics("ripple_drag", "How soon it goes away", [0, 8, 0.05]),
+    ],
+  },
+  {
+    name: "Window",
+    about: "The sun comes through a window with three panes, and through some leaves.",
+    controls: [
+      optics("sun_right", "Sun, to the right", [-2, 2, 0.01]),
+      optics("sun_down", "Sun, down", [-2, 2, 0.01]),
+      optics("shade", "Shade of the window", [0, 1, 0.01]),
+      optics("shade_light", "Light in the shade", [0, 1, 0.01]),
+      optics("window_angle", "Turn", [-180, 180, 0.1]),
+      optics("window_size", "Size", [0.2, 4, 0.01]),
+      optics("window_blur", "Soft border", [0, 10, 0.05]),
+      optics("leaf_cover", "Leaves", [0, 2, 0.01]),
+      optics("leaf_size", "Size of the leaves", [0.2, 4, 0.01]),
+    ],
+  },
+  {
+    name: "Brush",
+    about: "The strokes that cover the wall.",
+    controls: [
+      optics("brush", "Light follows the strokes", [0, 1, 0.01]),
+      optics("brush_pull", "Light from the middle of a stroke", [0, 2, 0.01]),
+      optics("brush_blur", "Soft light in a stroke", [0, 7, 0.05]),
+      strokes("length", "Length", [0.25, 3, 0.01]),
+      strokes("width", "Width", [0.25, 4, 0.01]),
+      strokes("cover", "Number of strokes", [0.2, 3, 0.01]),
+      strokes("opacity", "Thick paint", [0, 1.6, 0.01]),
+      strokes("angle", "Direction", [-180, 180, 0.1]),
+      strokes("swirl", "Swirl", [0, 720, 0.1]),
+      strokes("scatter", "Disorder", [0, 360, 0.1]),
+      strokes("crossing", "Strokes that cross", [0, 1, 0.01]),
+      strokes("hairs", "Dry brush", [0, 5, 0.01]),
+      strokes("jitter", "Different colours", [0, 8, 0.01]),
+      optics("relief", "Height of the paint", [0, 0.6, 0.001]),
+    ],
+  },
+  {
+    name: "Paint",
+    about: "The six colours of the wall, and how they mix. The colours are separate for each wall.",
+    controls: [
+      ...[0, 1, 2, 3, 4, 5].map(pigment),
+      strokes("pattern_px", "Size of an area", [150, 4000, 10]),
+      strokes("warp", "Areas flow into each other", [0, 3, 0.01]),
+      strokes("edge", "Sharp borders", [0.5, 40, 0.1]),
+    ],
+  },
+  {
+    name: "Wall",
+    about: "The wall is like wax. Some light goes in, and comes out farther away.",
+    controls: [
+      optics("wax", "Light that goes in", [0, 1, 0.01]),
+      optics("red_depth", "How far red goes", [0, 8, 0.05]),
+      optics("green_depth", "How far green goes", [0, 8, 0.05]),
+      optics("blue_depth", "How far blue goes", [0, 8, 0.05]),
+      optics("near_blur", "Blur of the lines", [0, 6, 0.05]),
+      optics("light_limit", "Limit for the sun", [0.1, 8, 0.05]),
+      optics("light_squeeze", "How hard the limit is", [0, 3, 0.01]),
+      optics("room_shade", "Darker to the far side", [0, 1.06, 0.01]),
+    ],
+  },
+  {
+    name: "Glass",
+    about: "How the glass bends and blurs the wall behind it. The brightness is separate for light and dark.",
+    controls: [
+      style("--lg-glass-bend", "Bend at the edge", [0, 10, 0.05]),
+      style("--lg-glass-dispersion", "Colour split at the edge", [0, 12, 0.05]),
+      style("--lg-blur", "Blur below controls", [0, 30, 0.1]),
+      style("--card-blur", "Blur below cards and dialogs", [0, 60, 0.1]),
+      style("--menu-blur", "Blur below menus", [0, 60, 0.1]),
+      style("--clear-blur", "Blur below clear glass", [0, 20, 0.1]),
+      style("--lg-saturate", "Colour below cards", [0, 4, 0.01]),
+      style("--lg-field-saturate", "Colour below controls", [0, 4, 0.01]),
+      style("--lg-gain", "Brightness below cards", [0.3, 2, 0.01], Scope.THEME),
+      style("--lg-field-gain", "Brightness below controls", [0.3, 2, 0.01], Scope.THEME),
+    ],
+  },
+  {
+    name: "Edge of the glass",
+    about: "The split light on the edge, and the orange line in the corner.",
+    controls: [
+      style("--edge_strength", "Strength", [0, 2, 0.01], Scope.THEME),
+      style("--edge_filled", "Strength on the primary button", [0, 2, 0.01]),
+      style("--edge_width", "Width", [0, 5, 0.01]),
+      style("--edge_sun", "Orange in the corner", [0, 100, 1]),
+      style("--lg-rim-shine", "White line on cards", [0, 1, 0.01]),
+      style("--lg-field-shine", "White line on controls", [0, 1, 0.01]),
+    ],
+  },
+  {
+    name: "Lens of a control",
+    about: "The thumb of a slider, a switch or a tab becomes a lens while you hold it.",
+    controls: [
+      style("--lg-slider-line", "Slider: thickness of the track", [1, 24, 0.1]),
+      style("--lg-switch-bend", "Switch: bend", [0, 2, 0.01]),
+      style("--lg-thumb-frost", "Switch: blur", [0, 8, 0.05]),
+      style("--lg-segment-bend", "Segmented control: bend", [0, 1.5, 0.01]),
+      style("--lg-tab-bend", "Tab bar: bend", [0, 1.5, 0.01]),
+      style("--lg-tab-dispersion", "Tab bar: colour split", [0, 12, 0.05]),
+    ],
+  },
+  {
+    name: "Tint of the glass",
+    about: "How solid the glass is. The numbers are separate for light and dark.",
+    controls: [
+      solidity("--lg-glass", "Cards"),
+      solidity("--lg-field-glass", "Buttons and fields"),
+      solidity("--lg-glass-clear", "Clear glass"),
+      solidity("--lg-sidebar-glass", "Sidebar"),
+      solidity("--button-fill", "Primary button"),
+      solidity("--lg-surface", "Dialogs"),
+      solidity("--lg-scrim", "Haze behind a dialog"),
+      solidity("--lg-shadow", "Wide shadow"),
+      solidity("--lg-drop", "Small shadow"),
+    ],
+  },
+  {
+    name: "Fluid",
+    about: "The drops of glass. Pull one to see a change.",
+    controls: [
+      fluid("neck", "Drops join at", [2, 120, 1]),
+      fluid("mix", "Colours mix over", [1, 150, 1]),
+      fluid("bevel", "Width of the edge", [2, 40, 0.5]),
+      fluid("bend", "Bend", [0, 120, 1]),
+      fluid("dispersion", "Colour split", [0, 1, 0.01]),
+      fluid("stiffness", "Force back to its place", [20, 900, 5]),
+      fluid("damping", "How soon it stops", [1, 60, 0.5]),
+      fluid("wobble", "Speed of the wobble", [2, 60, 0.5]),
+      fluid("thickness", "Thick water", [0.02, 1.2, 0.01]),
+      fluid("stretch", "Stretch", [0, 0.6, 0.01]),
+      fluid("kick", "Shake", [0, 4, 0.05]),
+      fluid("pull", "Reach of a pull", [5, 75, 1]),
+      fluid("ripple_height", "Height of a ring", [0, 2, 0.01]),
+      fluid("ripple_speed", "Speed of a ring", [20, 800, 5]),
+      fluid("ripple_width", "Width of a ring", [4, 80, 1]),
+      fluid("shadow_blur", "Blur of the shadow", [0, 60, 1]),
+      fluid("shadow_drop", "Drop of the shadow", [-10, 40, 1]),
+    ],
+  },
+  {
+    name: "Aura",
+    about: "The light around the field that listens.",
+    controls: [
+      style("--aura_edge_width", "Width at the edge", [0, 60, 0.5]),
+      style("--aura_edge_blur", "Blur at the edge", [0, 40, 0.5]),
+      style("--aura_halo_width", "Width of the wide light", [0, 80, 0.5]),
+      style("--aura_halo_blur", "Blur of the wide light", [0, 80, 0.5]),
+      style("--aura_halo_reach", "Reach of the wide light", [0, 60, 0.5]),
+      style("--aura_voice", "What a voice adds", [0, 80, 0.5]),
+      style("--aura_turn_time", "Time of one turn", [0.5, 60, 0.5]),
+      style("--aura_think_time", "The same, while it thinks", [0.5, 60, 0.5]),
+    ],
+  },
+  {
+    name: "Speed",
+    about: "More pictures and more pixels are more work for the graphics processor.",
+    controls: [optics("frame_rate", "Pictures each second", [4, 120, 1]), optics("pixel_ratio", "Pixels for each px", [0.25, 3, 0.05])],
+  },
+];
+
+export const CONTROLS: Control[] = GROUPS.flatMap(({ controls }) => controls.flatMap(list_parts));

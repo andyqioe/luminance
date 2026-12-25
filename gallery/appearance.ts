@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { read_time, type DayTime } from "luminance";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 export enum Appearance {
   SYSTEM = "system",
@@ -38,3 +39,17 @@ export function useAppearance(): [Appearance, (text: string) => void] {
   useEffect(() => apply_appearance(appearance), [appearance]);
   return [appearance, (text) => set_appearance(parse_appearance(text))];
 }
+
+function watch_theme(on_change: () => void): () => void {
+  const themes = new MutationObserver(on_change);
+  themes.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  dark.addEventListener("change", on_change);
+  return () => {
+    themes.disconnect();
+    dark.removeEventListener("change", on_change);
+  };
+}
+
+/** The time of the day that belongs to the theme that the page shows. */
+export const useDayTime = (): DayTime => useSyncExternalStore(watch_theme, () => read_time(document.documentElement));

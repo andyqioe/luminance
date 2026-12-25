@@ -45,13 +45,23 @@ It accepts all props of a `<div>`, and these:
 | Prop | Type | Default |
 | --- | --- | --- |
 | `mood` | `DaylightMood.SUNSET \| PEARL \| BLOSSOM \| CITRUS` | `SUNSET` |
-| `optics` | `Partial<DaylightOptics>` | |
+| `optics` | `Partial<DaylightOptics>`: the light, the water, the wall and the film | `DEFAULT_OPTICS` |
+| `strokes` | `Partial<DaylightStrokes>`: the brush and the pattern of the paint | `DEFAULT_STROKES` |
+| `pigments` | `Pigment[]`: six colours for the wall | `find_pigments(mood)` |
+| `lamp` | `Partial<DaylightLamp>`: the colours of the light | `find_lamp(mood, day_time)` |
 | `is_still` | `boolean` | `false` |
 
-| Value in `optics` | Default | What it changes |
+Each number has a comment in `optics.ts`. These are the most important ones:
+
+| Number in `optics` | Default | What it changes |
 | --- | --- | --- |
-| `dispersion` | `9` | The colour split. 0.7 is real water |
-| `sun` | `[0.62, 0.74]` | The slope of the light: px to the right and px down, for each px to the wall |
 | `flow` | `1` | The height of the waves. 0 is still water |
-| `brush` | `0.66` | How much the light follows the strokes, from 0 to 1 |
+| `dispersion` | `9` | The colour split. 0.7 is real water |
+| `reach_px` | `300` | The space between the water and the wall. More space gives stronger lines of light |
+| `sun_right`, `sun_down` | `0.62`, `0.74` | The slope of the sunlight, in px for each px to the wall |
 | `shade` | `0.9` | How much of the sun the window frame stops, from 0 to 1 |
+| `glow_height`, `glow_spread` | `0.92`, `0.115` | The place and the size of a low sun, as a share of the view |
+| `brush` | `0.66` | How much the light follows the strokes, from 0 to 1 |
+| `exposure` | `1` | The brightness of the full picture |
+
+The studio in the gallery has a slider for each number.

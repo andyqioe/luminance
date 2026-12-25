@@ -1,5 +1,5 @@
-import { read_time, type DaylightMood } from "./mood";
-import type { DaylightOptics } from "./optics";
+import { find_lamp, read_time, type DaylightLamp, type DaylightMood, type Pigment } from "./mood";
+import type { DaylightOptics, DaylightStrokes } from "./optics";
 import type { Touch } from "./passes/water";
 import { Screen } from "./screen";
 
@@ -8,28 +8,36 @@ import { Screen } from "./screen";
 export interface Scene {
   mood: DaylightMood;
   optics: DaylightOptics;
+  strokes: DaylightStrokes;
+  pigments: Pigment[];
+  /** Changes to the light that the mood has at this time of the day. */
+  lamp: Partial<DaylightLamp>;
 }
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-/** Above the first limit, movement is not smooth. Above the second, a still picture is better. */
-const SLOW_FRAME_MS = 45;
-const LOST_FRAME_MS = 150;
+/** A picture can come later than planned. After the first limit, movement is not smooth. After the second, a still picture is better. */
+const SLOW_DELAY_MS = 15;
+const LOST_DELAY_MS = 120;
 const WATCH_FRAMES = 24;
 
-const LONGEST_FRAME_S = 1 / 20;
-/** Slow waves need only every second frame. A still page needs only a short look from time to time. */
-const CALM_FRAME_MS = 30;
+/** A screen is a little faster or slower than its number, so a picture can come this much earlier. */
+const EARLY_SHARE = 0.9;
+/** After a pause, the water goes on from where it was. So one picture moves it by this time at most, or by this many planned times. */
+const LONGEST_FRAME_MS = 50;
+const LONGEST_SHARE = 1.5;
+/** A still page needs only a short look from time to time. */
 const REST_FRAME_MS = 250;
 /** A still picture frees the graphics processor after this time without a change. */
 const REST_AFTER_MS = 3000;
 const SHORT_LIFE_MS = 10_000;
 
+/** After a touch, the water moves at the full speed of the screen for this time. */
 const RIPPLE_LIFE_MS = 2600;
-const FINGER_PX = 26;
-const DROP_FORCE = -20;
-const TRAIL_FORCE = -0.16;
-const TRAIL_LIMIT = -6;
+/** With a drag of 1, no person can see a ring after this time. */
+const RIPPLE_END_MS = 4000;
+/** A fast pointer has the force of this many px of movement, and not more. */
+const TRAIL_LIMIT_PX = 37.5;
 
 export class DaylightStage {
   readonly #root: HTMLElement;
@@ -48,9 +56,10 @@ export class DaylightStage {
   #opened_ms = 0;
   #last_ms = 0;
   #changed_ms = 0;
-  #calm_after_ms = 0;
-  #frames_ms: number[] = [];
+  #touched_ms = -Infinity;
+  #delays_ms: number[] = [];
   #frame = 0;
+  #is_stopped = false;
 
   constructor(root: HTMLElement, holder: HTMLElement, scene: Scene, is_still: boolean) {
     this.#root = root;
@@ -64,9 +73,12 @@ export class DaylightStage {
     this.#start();
   }
 
-  /** Changes the colours of the wall and the light. */
+  /** Changes the wall and its light. */
   set_scene(scene: Scene): void {
+    const is_new = JSON.stringify(scene) !== JSON.stringify(this.#scene);
     this.#scene = scene;
+    // A computer that was too slow can be fast enough for the new scene.
+    if (is_new && this.#is_stopped) this.#start();
   }
 
   dispose(): void {
@@ -77,6 +89,7 @@ export class DaylightStage {
   }
 
   #start(): void {
+    this.#is_stopped = false;
     this.#opened_ms = performance.now();
     this.#last_picture = "";
     this.#frame = requestAnimationFrame(this.#tick);
@@ -84,6 +97,7 @@ export class DaylightStage {
 
   /** The stylesheet shows its still picture again. */
   #stop(): void {
+    this.#is_stopped = true;
     cancelAnimationFrame(this.#frame);
     this.#screen.close();
   }
@@ -100,60 +114,71 @@ export class DaylightStage {
   }
 
   readonly #trail_finger = ({ clientX, clientY, movementX, movementY }: PointerEvent): void => {
-    this.#push_water(clientX, clientY, Math.max(TRAIL_LIMIT, TRAIL_FORCE * Math.hypot(movementX, movementY)));
+    const speed_px = Math.min(TRAIL_LIMIT_PX, Math.hypot(movementX, movementY));
+    this.#push_water(clientX, clientY, speed_px * this.#scene.optics.trail_force);
   };
 
-  readonly #drop_finger = ({ clientX, clientY }: PointerEvent): void => this.#push_water(clientX, clientY, DROP_FORCE);
+  readonly #drop_finger = ({ clientX, clientY }: PointerEvent): void => this.#push_water(clientX, clientY, this.#scene.optics.press_force);
 
   #push_water(x: number, y: number, force: number): void {
-    if (!this.#has_waves()) return;
+    if (!this.#can_move()) return;
     const box = this.#holder.getBoundingClientRect();
-    this.#touch = { x: x - box.left, y: y - box.top, radius: FINGER_PX, force };
-    this.#calm_after_ms = performance.now() + RIPPLE_LIFE_MS;
+    this.#touch = { x: x - box.left, y: y - box.top, radius: this.#scene.optics.finger_px, force: -force };
+    this.#touched_ms = performance.now();
   }
 
-  #has_waves(): boolean {
-    const has_wind = !this.#is_still && this.#scene.optics.flow > 0;
-    return has_wind && !this.#reduced.matches;
+  #can_move(): boolean {
+    return !this.#is_still && !this.#reduced.matches;
+  }
+
+  /** Waves do not stop. Water without waves moves only while it has rings. */
+  #is_moving(now_ms: number): boolean {
+    if (!this.#can_move()) return false;
+    const { flow, pace, ripple_drag } = this.#scene.optics;
+    return flow * pace > 0 || now_ms - this.#touched_ms < RIPPLE_END_MS / ripple_drag;
   }
 
   readonly #tick = (now_ms: number): void => {
     this.#frame = requestAnimationFrame(this.#tick);
     const elapsed_ms = now_ms - this.#last_ms;
-    const can_wait = now_ms > this.#calm_after_ms && elapsed_ms < this.#find_wait();
-    if (!this.#is_visible || can_wait) return;
+    const plan_ms = (1000 / this.#scene.optics.frame_rate) * EARLY_SHARE;
+    if (!this.#is_visible || elapsed_ms < this.#find_wait(now_ms, plan_ms)) return;
     this.#last_ms = now_ms;
-    this.#draw(now_ms, Math.min(elapsed_ms / 1000, LONGEST_FRAME_S));
-    if (this.#has_waves()) this.#watch_speed(elapsed_ms);
+    this.#draw(now_ms, Math.min(elapsed_ms, Math.max(LONGEST_FRAME_MS, plan_ms * LONGEST_SHARE)) / 1000);
+    if (this.#is_moving(now_ms)) this.#watch_speed(elapsed_ms - plan_ms);
   };
 
-  #find_wait(): number {
+  #find_wait(now_ms: number, plan_ms: number): number {
+    if (now_ms - this.#touched_ms < RIPPLE_LIFE_MS) return 0;
     const is_resting = this.#is_still && !this.#screen.is_open;
-    return is_resting ? REST_FRAME_MS : CALM_FRAME_MS;
+    return is_resting ? REST_FRAME_MS : plan_ms;
   }
 
   /** Makes the picture smaller when the computer is too slow for it, and stops when that cannot help. */
-  #watch_speed(elapsed_ms: number): void {
-    this.#frames_ms.push(elapsed_ms);
-    if (this.#frames_ms.length < WATCH_FRAMES) return;
-    const [middle_ms = 0] = this.#frames_ms.toSorted((a, b) => a - b).slice(WATCH_FRAMES / 2);
-    this.#frames_ms = [];
-    if (middle_ms > LOST_FRAME_MS) this.#stop();
-    if (middle_ms > SLOW_FRAME_MS) this.#screen.lower_quality();
+  #watch_speed(delay_ms: number): void {
+    this.#delays_ms.push(delay_ms);
+    if (this.#delays_ms.length < WATCH_FRAMES) return;
+    const [middle_ms = 0] = this.#delays_ms.toSorted((a, b) => a - b).slice(WATCH_FRAMES / 2);
+    this.#delays_ms = [];
+    if (middle_ms > LOST_DELAY_MS) this.#stop();
+    if (middle_ms > SLOW_DELAY_MS) this.#screen.lower_quality();
   }
 
   #draw(now_ms: number, elapsed_s: number): void {
     const box = this.#holder.getBoundingClientRect();
     if (box.width < 1 || box.height < 1) return;
 
+    const { mood, lamp, ...scene } = this.#scene;
     const day_time = read_time(this.#root);
-    const picture = this.#has_waves() ? "" : JSON.stringify([box.width, box.height, day_time, this.#scene]);
-    // Without waves, a new picture is necessary only when the size, the theme or the scene changed.
+    const is_moving = this.#is_moving(now_ms);
+    const picture = is_moving ? "" : JSON.stringify([box.width, box.height, day_time, this.#scene]);
+    // On still water, a new picture is necessary only when the size, the theme or the scene changed.
     if (picture && picture === this.#last_picture) return this.#rest_screen(now_ms);
     if (!this.#open_screen()) return;
 
-    this.#time_s += this.#has_waves() ? elapsed_s : 0;
-    const view = { ...this.#scene, time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch, day_time };
+    this.#time_s += is_moving ? elapsed_s * scene.optics.pace : 0;
+    const light = { ...find_lamp(mood, day_time), ...lamp };
+    const view = { ...scene, lamp: light, time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch };
     this.#screen.show(view, [Math.round(box.width), Math.round(box.height)]);
     this.#touch = undefined;
     // After the first picture, the screen can rest immediately, because no person uses the page yet.

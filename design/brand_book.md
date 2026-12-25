@@ -94,7 +94,7 @@ These tokens set the light in the glass.
 
 | Token | What it does here |
 | --- | --- |
-| `lg-blur` | Makes the bent light soft |
+| `lg-blur`, `card-blur`, `menu-blur`, `clear-blur` | Make the bent light soft: below a control, below a card or a dialog, below a menu, and below clear glass |
 | `lg-glass-bend` | Bends the content at the edge more than Glisse does |
 | `lg-glass-dispersion` | Separates the colours of the light more than Glisse does |
 | `lg-saturate`, `lg-field-saturate` | Keep those colours pale |
@@ -116,8 +116,8 @@ These Glisse properties have no token yet.
 
 | Property | What it changes |
 | --- | --- |
-| `--lg-glass-depth` | The width of the bent edge |
-| `--lg-glass-zoom` | How much the glass magnifies |
+| `--lg-glass-depth` | The width of the bent edge, on glass above a picture with `data-glisse-backdrop` |
+| `--lg-glass-zoom` | How much that glass magnifies |
 | `--lg-press-stretch` | `normal` stretches the glass when a person drags it. `none` keeps its shape |
 | `--lg-corner-shape` | `round` or `squircle` |
 

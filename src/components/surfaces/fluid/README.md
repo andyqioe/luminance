@@ -30,3 +30,16 @@ This component is an addition to Glisse. The drops bend and split the light behi
 ## Props
 
 It accepts all props of a `<div>`. The default layout is a row that wraps.
+
+## Change the water
+
+The water has numbers for its shape, its movement and its light. `FLUID_NUMBERS` in `numbers.ts` has all of them, with their defaults. To change one, set `--fluid_<name>` in the stylesheet:
+
+```css
+.actions {
+  --fluid_neck: 44;
+  --fluid_bend: 50;
+}
+```
+
+The studio in the gallery has a slider for each number.

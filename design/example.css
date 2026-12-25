@@ -74,6 +74,8 @@
 
 .stack {
   display: grid;
+  /* The column is never wider than the stack, so `max-width: 100%` works for the content. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 

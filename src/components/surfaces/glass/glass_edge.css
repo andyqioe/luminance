@@ -5,11 +5,21 @@
   --edge_opacity: 1;
 }
 
+:root {
+  /* The size of the light. 1 is the usual size. */
+  --edge_width: 1;
+  /* The strength of the sun in the corner. */
+  --edge_sun: 62%;
+  /* Glass with a fill is almost opaque, so less light comes through its edge. */
+  --edge_filled: 0.26;
+}
+
 [data-glisse-refraction="off"] {
   --edge_opacity: 0;
 }
 
 /* A light edge is strong on a dark surface, so the dark theme uses less of it. */
+:root,
 [data-theme="light"] {
   --edge_strength: 0.9;
 }
@@ -24,27 +34,30 @@
   }
 }
 
-/* Glass with a fill is almost opaque, so less light comes through its edge. */
 .lg-button:is([data-variant="filled"], [data-destructive], [data-tint]) {
-  --edge_strength: 0.26;
+  --edge_strength: var(--edge_filled);
 }
 
 /* The bar and the thumb of a tab control use this layer for their own light. */
 .lg-glass:not(.lg-tab-bar-glass, .lg-tab-lens)::before {
+  /* All sizes of the light follow this one. */
+  --edge_px: calc(var(--edge_width) * 1px);
+
   position: absolute;
   inset: 0;
   border-radius: inherit;
   /* The spread of the first shadow removes it from the straight sides, so only the corner has it. */
   box-shadow:
-    inset -5px -5px 2px -5px color-mix(in srgb, var(--light-sun) 62%, transparent),
+    inset calc(-5 * var(--edge_px)) calc(-5 * var(--edge_px)) calc(2 * var(--edge_px)) calc(-5 * var(--edge_px))
+      color-mix(in srgb, var(--light-sun) var(--edge_sun), transparent),
     inset 0 0 1px 0.5px color-mix(in srgb, var(--light-butter) 45%, transparent),
-    inset 1.5px 1.5px 2.5px -1px var(--light-peach),
-    inset 4px 4px 6px -3.5px var(--light-rose),
-    inset 7px 7px 11px -7px var(--light-lilac),
-    inset -1.5px -1.5px 2.5px -1px var(--light-sky),
-    inset -4px -4px 6px -3.5px var(--light-aqua),
-    inset -7px -7px 11px -7px var(--light-butter);
-  opacity: calc(var(--edge_opacity, 1) * var(--edge_strength, 0.9));
+    inset calc(1.5 * var(--edge_px)) calc(1.5 * var(--edge_px)) calc(2.5 * var(--edge_px)) calc(-1 * var(--edge_px)) var(--light-peach),
+    inset calc(4 * var(--edge_px)) calc(4 * var(--edge_px)) calc(6 * var(--edge_px)) calc(-3.5 * var(--edge_px)) var(--light-rose),
+    inset calc(7 * var(--edge_px)) calc(7 * var(--edge_px)) calc(11 * var(--edge_px)) calc(-7 * var(--edge_px)) var(--light-lilac),
+    inset calc(-1.5 * var(--edge_px)) calc(-1.5 * var(--edge_px)) calc(2.5 * var(--edge_px)) calc(-1 * var(--edge_px)) var(--light-sky),
+    inset calc(-4 * var(--edge_px)) calc(-4 * var(--edge_px)) calc(6 * var(--edge_px)) calc(-3.5 * var(--edge_px)) var(--light-aqua),
+    inset calc(-7 * var(--edge_px)) calc(-7 * var(--edge_px)) calc(11 * var(--edge_px)) calc(-7 * var(--edge_px)) var(--light-butter);
+  opacity: calc(var(--edge_opacity, 1) * var(--edge_strength));
   pointer-events: none;
   transition: opacity 300ms var(--lg-ease);
   content: "";

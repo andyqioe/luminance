@@ -4,11 +4,26 @@
   initial-value: 0deg;
 }
 
+/* A stylesheet can change each number of the light. */
+:root {
+  /* The ring at the edge of the glass, and the wide light behind it. */
+  --aura_edge_width: 14px;
+  --aura_edge_blur: 9px;
+  --aura_halo_width: 20px;
+  --aura_halo_blur: 24px;
+  /* How far the wide light goes, and how much a loud voice adds. */
+  --aura_halo_reach: 8px;
+  --aura_voice: 14px;
+  /* One turn while the app listens, and while it thinks. */
+  --aura_turn_time: 14s;
+  --aura_think_time: 5s;
+}
+
 .aura {
   position: relative;
   isolation: isolate;
   border-radius: var(--aura_radius);
-  animation: aura_turn 14s linear infinite paused;
+  animation: aura_turn var(--aura_turn_time) linear infinite paused;
 }
 
 .aura[data-state="listening"] {
@@ -16,7 +31,7 @@
 }
 
 .aura[data-state="thinking"] {
-  animation-duration: 5s;
+  animation-duration: var(--aura_think_time);
   animation-play-state: running;
 }
 
@@ -58,16 +73,17 @@
 /* The glass bends this ring at its edge. */
 .aura_edge {
   --aura_spread: 4px;
-  --aura_width: 14px;
+  --aura_width: var(--aura_edge_width);
 
-  filter: blur(9px);
+  filter: blur(var(--aura_edge_blur));
 }
 
 .aura_halo {
-  --aura_spread: calc(8px + 14px * var(--aura_level));
-  --aura_width: calc(20px + 14px * var(--aura_level));
+  --aura_growth: calc(var(--aura_voice) * var(--aura_level));
+  --aura_spread: calc(var(--aura_halo_reach) + var(--aura_growth));
+  --aura_width: calc(var(--aura_halo_width) + var(--aura_growth));
 
-  filter: blur(24px);
+  filter: blur(var(--aura_halo_blur));
 }
 
 .aura:not([data-state="idle"]) > .aura_light {

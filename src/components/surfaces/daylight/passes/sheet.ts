@@ -15,9 +15,9 @@ const VERTEX = `${HEAD}${PLACE}${OPTICS}
 uniform sampler2D u_slopes;
 /** The place and the size of the sheet of water. */
 uniform vec4 u_frame;
-uniform vec2 u_sun;
-/** The space between the water and the wall, in px. */
-uniform float u_reach;
+uniform float u_sun_right;
+uniform float u_sun_down;
+uniform float u_reach_px;
 uniform float u_waves_um[${SHEET_BANDS}];
 out vec2 v_source;
 flat out int v_band;
@@ -27,10 +27,11 @@ void main() {
   ivec2 cell = ivec2(gl_VertexID % cells.x, gl_VertexID / cells.x);
   vec2 share = (vec2(cell) + 0.5) / vec2(cells);
   vec2 rise = texelFetch(u_slopes, cell, 0).xy;
-  vec2 slope = bend_ray(u_sun, rise, find_index(u_waves_um[gl_InstanceID]));
+  vec2 sun = vec2(u_sun_right, u_sun_down);
+  vec2 slope = bend_ray(sun, rise, find_index(u_waves_um[gl_InstanceID]));
   v_source = u_frame.xy + share * u_frame.zw;
   v_band = gl_InstanceID;
-  gl_Position = place(v_source + (slope - u_sun) * u_reach);
+  gl_Position = place(v_source + (slope - sun) * u_reach_px);
 }
 `;
 
@@ -39,8 +40,14 @@ uniform vec3 u_weights[${SHEET_BANDS}];
 /** The area of one pixel of the target, in px of the stage. */
 uniform float u_grain;
 uniform float u_time;
-/** How much of the wall is in the shade of the window: from 0 to 1. */
+uniform float u_focus_limit;
 uniform float u_shade;
+uniform float u_shade_light;
+uniform float u_window_angle;
+uniform float u_window_size;
+uniform float u_window_blur;
+uniform float u_leaf_cover;
+uniform float u_leaf_size;
 in vec2 v_source;
 flat in int v_band;
 out vec4 color;
@@ -53,12 +60,14 @@ float find_pane(vec2 spot, float first, float last, float soft) {
 /** The sun comes through a window with three panes, and through some leaves in front of it. */
 float find_window(vec2 point) {
   vec2 spot = (point - u_size * 0.5) / max(u_size.x, u_size.y);
-  const float TURN = -0.46;
-  spot = mat2(cos(TURN), sin(TURN), -sin(TURN), cos(TURN)) * spot;
-  float soft = mix(0.012, 0.05, smoothstep(-0.6, 0.6, spot.x));
+  float turn = radians(u_window_angle);
+  spot = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * spot;
+  float leaves = find_cloud(spot / u_leaf_size * vec2(3.4, 5.2) + vec2(u_time * 0.01, 4.0), 71);
+  spot /= u_window_size;
+  float soft = max(mix(0.012, 0.05, smoothstep(-0.6, 0.6, spot.x)) * u_window_blur, 0.0005);
   float panes = find_pane(spot, -0.5, -0.27, soft) + find_pane(spot, -0.235, 0.05, soft) + find_pane(spot, 0.19, 0.37, soft);
-  float leaves = find_cloud(spot * vec2(3.4, 5.2) + vec2(u_time * 0.01, 4.0), 71);
-  return mix(0.14, 1.0, panes * smoothstep(-0.48, -0.1, leaves));
+  float more = (u_leaf_cover - 1.0) * 0.6;
+  return mix(u_shade_light, 1.0, panes * smoothstep(-0.48 + more, -0.1 + more, leaves));
 }
 
 void main() {
@@ -66,7 +75,7 @@ void main() {
   vec2 down = dFdy(v_source);
   float focus = abs(across.x * down.y - across.y * down.x) / u_grain;
   float window = mix(1.0, find_window(v_source), u_shade);
-  color = vec4(u_weights[v_band] * min(focus, 14.0) * window, 0.0);
+  color = vec4(u_weights[v_band] * min(focus, u_focus_limit) * window, 0.0);
 }
 `;
 

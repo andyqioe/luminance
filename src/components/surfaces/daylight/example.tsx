@@ -29,7 +29,7 @@ const FIRST_LEVELS: Levels = { water: 50, colors: 45, sun: 50, shade: 90 };
 /** Changes the levels to physical values. The first levels give the defaults. */
 function find_optics({ water, colors, sun, shade }: Levels) {
   const angle = 0.87 + ((sun - 50) / 50) * 1.1;
-  return { flow: water / 50, dispersion: colors / 5, shade: shade / 100, sun: [Math.cos(angle) * 0.96, Math.sin(angle) * 0.96] as [number, number] };
+  return { flow: water / 50, dispersion: colors / 5, shade: shade / 100, sun_right: Math.cos(angle) * 0.96, sun_down: Math.sin(angle) * 0.96 };
 }
 
 export default function DaylightExample(): ReactElement {

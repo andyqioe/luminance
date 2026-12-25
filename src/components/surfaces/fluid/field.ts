@@ -1,4 +1,5 @@
 import type { Drop } from "./drop";
+import type { FluidNumbers } from "./numbers";
 
 /** The distance to the edge of the water at each point of a grid, in px. It is negative inside. */
 export interface Field {
@@ -14,13 +15,7 @@ export interface Field {
   mixes: Float32Array;
 }
 
-/** Two drops join when the space between them is less than half of this, in px. */
-export const TENSION_PX = 30;
-export const JOIN_GAP_PX = TENSION_PX / 2;
-
 const FAR_PX = 1e4;
-/** The colours of two joined drops mix over this distance, in px. */
-const MIX_PX = 34;
 
 export function make_field(width: number, height: number, pitch: number): Field {
   const columns = Math.ceil(width / pitch) + 1;
@@ -38,13 +33,13 @@ export function make_field(width: number, height: number, pitch: number): Field 
 }
 
 /** Joins two distances with a smooth neck, as surface tension does. */
-function join_distances(a: number, b: number): number {
-  const overlap = Math.max(TENSION_PX - Math.abs(a - b), 0) / TENSION_PX;
-  return Math.min(a, b) - (overlap * overlap * TENSION_PX) / 4;
+function join_distances(a: number, b: number, neck: number): number {
+  const overlap = Math.max(neck - Math.abs(a - b), 0) / neck;
+  return Math.min(a, b) - (overlap * overlap * neck) / 4;
 }
 
 /** Returns a function that gives the distance from a point to the edge of one drop. */
-function shape_drop({ x, y, width, height, corner, waves }: Drop): (point_x: number, point_y: number) => number {
+function shape_drop({ x, y, width, height, corner, waves }: Drop, neck: number): (point_x: number, point_y: number) => number {
   const half_width = Math.max(1, width.position / 2);
   const half_height = Math.max(1, height.position / 2);
   const radius = Math.min(corner, half_width, half_height);
@@ -65,7 +60,7 @@ function shape_drop({ x, y, width, height, corner, waves }: Drop): (point_x: num
     const side_y = Math.abs(down) - half_height + radius;
     const outside = Math.hypot(Math.max(side_x, 0), Math.max(side_y, 0));
     const distance = outside + Math.min(Math.max(side_x, side_y), 0) - radius;
-    if (distance > TENSION_PX * 2) return distance;
+    if (distance > neck * 2) return distance;
     return distance - find_swell(across, down);
   };
 }
@@ -80,14 +75,14 @@ function close_border({ columns, rows, pitch, distances }: Field): void {
 }
 
 /** Two distances that are almost the same mix almost equally. */
-function find_mix(nearest: number, next: number): number {
-  const share = Math.max(0, 1 - (next - nearest) / MIX_PX);
+function find_mix(nearest: number, next: number, mix: number): number {
+  const share = Math.max(0, 1 - (next - nearest) / mix);
   return (share * share * (3 - 2 * share)) / 2;
 }
 
-export function fill_field(field: Field, drops: Drop[]): void {
+export function fill_field(field: Field, drops: Drop[], { neck, mix }: FluidNumbers): void {
   const { columns, pitch, distances, owners, neighbors, mixes } = field;
-  const shapes = drops.map(shape_drop);
+  const shapes = drops.map((drop) => shape_drop(drop, neck));
   for (let index = 0; index < distances.length; index += 1) {
     const point_x = (index % columns) * pitch;
     const point_y = Math.floor(index / columns) * pitch;
@@ -96,7 +91,7 @@ export function fill_field(field: Field, drops: Drop[]): void {
     let next = FAR_PX;
     shapes.forEach((measure_shape, drop_index) => {
       const distance = measure_shape(point_x, point_y);
-      joined = join_distances(joined, distance);
+      joined = join_distances(joined, distance, neck);
       if (distance >= next) return;
       const is_nearest = distance < nearest;
       neighbors[index] = is_nearest ? (owners[index] ?? 0) : drop_index;
@@ -106,7 +101,7 @@ export function fill_field(field: Field, drops: Drop[]): void {
       nearest = distance;
     });
     distances[index] = joined;
-    mixes[index] = find_mix(nearest, next);
+    mixes[index] = find_mix(nearest, next, mix);
   }
   close_border(field);
 }

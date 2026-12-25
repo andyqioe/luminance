@@ -3,14 +3,11 @@ import { FluidStage, SPILL_PX, type StageNodes } from "./stage";
 
 export type FluidProps = HTMLAttributes<HTMLDivElement>;
 
-const BEND_PX = 34;
-const DISPERSION = 0.22;
-
-/** Each colour of light bends by a different amount. The matrix keeps one colour. */
+/** Each colour of the light bends by a different amount. The stage gives each map its scale, and the matrix keeps one colour. */
 const COLOR_PASSES = [
-  { name: "red", bend_px: BEND_PX * (1 - DISPERSION), matrix: "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" },
-  { name: "green", bend_px: BEND_PX, matrix: "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" },
-  { name: "blue", bend_px: BEND_PX * (1 + DISPERSION), matrix: "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" },
+  { name: "red", matrix: "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" },
+  { name: "green", matrix: "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" },
+  { name: "blue", matrix: "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" },
 ];
 
 function BendFilter({ filter_id, maps_ref }: { filter_id: string; maps_ref: RefObject<SVGFEImageElement | null> }): ReactElement {
@@ -18,8 +15,8 @@ function BendFilter({ filter_id, maps_ref }: { filter_id: string; maps_ref: RefO
     <svg className="fluid_filter" width="0" height="0" aria-hidden="true">
       <filter id={filter_id} filterUnits="userSpaceOnUse" x="0" y="0" width="9999" height="9999" colorInterpolationFilters="sRGB">
         <feImage ref={maps_ref} x="0" y="0" preserveAspectRatio="none" result="map" />
-        {COLOR_PASSES.map(({ name, bend_px }) => (
-          <feDisplacementMap key={name} in="SourceGraphic" in2="map" scale={bend_px * 2} xChannelSelector="R" yChannelSelector="G" result={`${name}_bent`} />
+        {COLOR_PASSES.map(({ name }) => (
+          <feDisplacementMap key={name} in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result={`${name}_bent`} />
         ))}
         {COLOR_PASSES.map(({ name, matrix }) => (
           <feColorMatrix key={name} in={`${name}_bent`} values={matrix} result={name} />

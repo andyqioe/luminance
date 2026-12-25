@@ -1,5 +1,6 @@
 import type { Point } from "./drop";
 import type { Field } from "./field";
+import type { FluidNumbers } from "./numbers";
 
 /** Paints how the water bends the page (the map) and how it holds the light. Each has one pixel for each point of the grid. */
 
@@ -28,13 +29,9 @@ export interface Paint {
   light: ImageData;
 }
 
-const BEVEL_PX = 17;
 const LIGHT_DIRECTION: Point = { x: -0.55, y: -0.835 };
-const RIPPLE_SPEED = 210;
-const RIPPLE_WIDTH_PX = 26;
 const RIPPLE_WAVE = 0.3;
 const RIPPLE_FADE = 2.6;
-const RIPPLE_SLOPE = 0.5;
 export const RIPPLE_LIFE_S = 1.6;
 /** A drop with a fill lets less light through, and its label stays easy to read. */
 const FILL_LOSS = 0.6;
@@ -48,20 +45,20 @@ export const make_paint = ({ columns, rows }: Field): Paint => ({
 });
 
 /** The slope of a round drop: steep at its edge and flat in its middle. */
-function find_slope(depth: number): number {
-  const rise = 1 - clamp_unit(depth / BEVEL_PX);
+function find_slope(depth: number, bevel: number): number {
+  const rise = 1 - clamp_unit(depth / bevel);
   return clamp_unit((rise * rise) / Math.sqrt(1.08 - rise * rise) / 1.9 + rise * rise * 0.4);
 }
 
-function find_ripple(ripples: Ripple[], point: Point): Point {
+function find_ripple(ripples: Ripple[], point: Point, { ripple_height, ripple_speed, ripple_width }: FluidNumbers): Point {
   const slope: Point = { x: 0, y: 0 };
   for (const { x, y, age_s } of ripples) {
     const across = point.x - x;
     const down = point.y - y;
     const reach = Math.hypot(across, down) || 1;
-    const lead = reach - age_s * RIPPLE_SPEED;
-    const envelope = Math.exp(-((lead / RIPPLE_WIDTH_PX) ** 2) - age_s * RIPPLE_FADE);
-    const height = Math.cos(lead * RIPPLE_WAVE) * envelope * RIPPLE_SLOPE;
+    const lead = reach - age_s * ripple_speed;
+    const envelope = Math.exp(-((lead / ripple_width) ** 2) - age_s * RIPPLE_FADE);
+    const height = Math.cos(lead * RIPPLE_WAVE) * envelope * ripple_height;
     slope.x += (across / reach) * height;
     slope.y += (down / reach) * height;
   }
@@ -110,7 +107,7 @@ function paint_light(image: ImageData, offset: number, depth: number, normal: Po
   add_layer(image, offset, glint, clamp_unit((lit - 0.42) * 2.4) ** 2 * strength);
 }
 
-export function paint_water(field: Field, paint: Paint, tints: Color[], ripples: Ripple[], palette: Palette): void {
+export function paint_water(field: Field, paint: Paint, tints: Color[], ripples: Ripple[], palette: Palette, numbers: FluidNumbers): void {
   const { columns, pitch, distances, owners, neighbors, mixes } = field;
   const { map, light } = paint;
   light.data.fill(0);
@@ -123,8 +120,8 @@ export function paint_water(field: Field, paint: Paint, tints: Color[], ripples:
     const across = (distances[index + 1] ?? 0) - (distances[index - 1] ?? 0);
     const down = (distances[index + columns] ?? 0) - (distances[index - columns] ?? 0);
     const length = Math.hypot(across, down) || 1;
-    const slope = find_slope(depth);
-    const ripple = find_ripple(ripples, { x: (index % columns) * pitch, y: Math.floor(index / columns) * pitch });
+    const slope = find_slope(depth, numbers.bevel);
+    const ripple = find_ripple(ripples, { x: (index % columns) * pitch, y: Math.floor(index / columns) * pitch }, numbers);
     const normal = { x: (across / length) * slope + ripple.x, y: (down / length) * slope + ripple.y };
 
     map.data[offset] = 128 - normal.x * 127;

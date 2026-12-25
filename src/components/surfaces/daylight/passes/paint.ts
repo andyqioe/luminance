@@ -1,7 +1,10 @@
 import { COVER_VERTEX, HEAD, NOISE, PLACE } from "../gl/chunks";
 import type { Pass, Size } from "../gl/pass";
-import { Program, type Inputs } from "../gl/program";
+import { name_numbers, name_pigments } from "../gl/inputs";
+import { Program } from "../gl/program";
 import { Target } from "../gl/target";
+import type { Pigment } from "../mood";
+import type { DaylightStrokes } from "../optics";
 
 /**
  * Paints the wall one time, with many strokes of a brush.
@@ -9,7 +12,7 @@ import { Target } from "../gl/target";
  * The wall then takes the light of the middle for the full stroke, so the light also looks painted.
  */
 
-export const PIGMENT_COUNT = 6;
+const PIGMENT_COUNT = 6;
 
 interface Coat {
   /** The length of a stroke, in px. */
@@ -35,16 +38,19 @@ const PIGMENT = `
 uniform vec3 u_pigments[${PIGMENT_COUNT}];
 /** How much of the wall each pigment takes. */
 uniform float u_shares[${PIGMENT_COUNT}];
+uniform float u_pattern_px;
+uniform float u_warp;
+uniform float u_edge;
 
 vec3 find_pigment(vec2 point) {
-  vec2 spot = point / 980.0;
+  vec2 spot = point / u_pattern_px;
   vec2 warp = vec2(find_cloud(spot * 1.1, 11), find_cloud(spot * 1.1 + 7.0, 23));
-  spot += warp * 0.7;
+  spot += warp * u_warp;
   vec3 mixture = vec3(0.0);
   float total = 0.0;
   for (int index = 0; index < ${PIGMENT_COUNT}; index += 1) {
     float lead = find_noise(spot * 1.15 + float(index) * 5.3, 40 + index) + u_shares[index];
-    float share = exp(lead * 7.0);
+    float share = exp(lead * u_edge);
     mixture += u_pigments[index] * share;
     total += share;
   }
@@ -85,7 +91,13 @@ const VERTEX = `${HEAD}${PLACE}${NOISE}${PIGMENT}
 const int LAYERS = ${LAYER_COUNT};
 /** The number of columns, the space between strokes, the length of a stroke, and its width. */
 uniform vec4 u_coat;
+/** Each coat has its own chance. */
+uniform float u_seed;
 uniform float u_jitter;
+uniform float u_angle;
+uniform float u_swirl;
+uniform float u_scatter;
+uniform float u_crossing;
 /** Each layer shows some of the strokes. Together they mix the order, so the strokes do not lie like tiles on a roof. */
 uniform float u_layer;
 out vec2 v_brush;
@@ -97,15 +109,15 @@ void main() {
   // The place of a stroke does not depend on the size of the stage, so the wall stays the same when a window grows.
   int columns = int(u_coat.x);
   ivec2 cell = ivec2(gl_InstanceID % columns, gl_InstanceID / columns);
-  vec3 chance = pick_random(ivec3(cell, int(u_coat.z)));
-  vec3 change = pick_random(ivec3(cell, int(u_coat.z) + 1)) - 0.5;
-  vec3 order = pick_random(ivec3(cell, int(u_coat.z) + 2));
+  vec3 chance = pick_random(ivec3(cell, int(u_seed)));
+  vec3 change = pick_random(ivec3(cell, int(u_seed) + 1)) - 0.5;
+  vec3 order = pick_random(ivec3(cell, int(u_seed) + 2));
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   if (int(order.x * float(LAYERS)) != int(u_layer)) return;
   vec2 center = (vec2(cell) + chance.xy) * u_coat.y - u_coat.z;
 
-  float turn = -0.72 + find_noise(center / 430.0, 5) * 1.5 + change.x * 0.7;
-  turn += step(0.8, chance.z) * 1.35;
+  float turn = radians(u_angle + find_noise(center / 430.0, 5) * u_swirl + change.x * u_scatter);
+  turn += step(1.0 - u_crossing, chance.z) * 1.35;
   vec2 along = vec2(cos(turn), sin(turn));
   vec2 half_size = u_coat.z * 0.5 * vec2(1.0 + change.y * 0.6, u_coat.w * (1.0 + change.z * 0.8));
   v_brush = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
@@ -120,6 +132,7 @@ void main() {
 const FRAGMENT = `${HEAD}${NOISE}${LEAVE_OKLAB}${OUTPUTS}
 uniform float u_jitter;
 uniform float u_opacity;
+uniform float u_hairs;
 in vec2 v_brush;
 in vec2 v_away;
 flat in vec3 v_pigment;
@@ -130,7 +143,7 @@ void main() {
   // Hairs run along the stroke, and the paint is dry at the end.
   float wide_hairs = find_noise(vec2(v_brush.y * 7.0 + seed, v_brush.x * 0.8), 3);
   float thin_hairs = find_noise(vec2(v_brush.y * 17.0 + seed, v_brush.x * 1.4 + 5.0), 4);
-  float hairs = wide_hairs * 0.6 + thin_hairs * 0.4;
+  float hairs = (wide_hairs * 0.6 + thin_hairs * 0.4) * u_hairs;
   float side = 1.0 - smoothstep(0.6, 1.0, abs(v_brush.y) + hairs * 0.16);
   float ends = 1.0 - smoothstep(0.4, 1.0, abs(v_brush.x) + hairs * 0.26);
   float cover = side * ends * u_opacity;
@@ -167,10 +180,10 @@ export class PaintPass implements Pass {
     this.#paint = new Target(gl, { width: size[0], height: size[1], formats: [gl.SRGB8_ALPHA8, gl.RGBA16F] });
   }
 
-  draw(pigments: Inputs): void {
+  draw(strokes: DaylightStrokes, pigments: Pigment[]): void {
     const gl = this.#gl;
     if (!this.#paint) return;
-    const inputs = { ...pigments, u_size: this.#size, u_flip: 1 };
+    const inputs = { ...name_numbers(strokes), ...name_pigments(pigments), u_size: this.#size, u_flip: 1 };
     this.#paint.open();
     gl.disable(gl.BLEND);
     this.#ground.use(inputs);
@@ -179,7 +192,7 @@ export class PaintPass implements Pass {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     this.#strokes.use(inputs);
-    COATS.forEach((coat) => this.#draw_coat(coat));
+    COATS.forEach((coat) => this.#draw_coat(coat, strokes));
     this.#paint.close();
   }
 
@@ -188,10 +201,17 @@ export class PaintPass implements Pass {
     this.#paint = undefined;
   }
 
-  #draw_coat({ length_px, width, cover, jitter, opacity }: Coat): void {
-    const step_px = length_px * Math.sqrt(width / cover);
-    const [columns, rows] = this.#size.map((length) => Math.ceil((length + 2 * length_px) / step_px)) as Size;
-    this.#strokes.set({ u_coat: [columns, step_px, length_px, width], u_jitter: jitter, u_opacity: opacity });
+  #draw_coat(coat: Coat, strokes: DaylightStrokes): void {
+    const length_px = coat.length_px * strokes.length;
+    const width = coat.width * strokes.width;
+    const step_px = length_px * Math.sqrt(width / (coat.cover * strokes.cover));
+    const [columns, rows] = this.#size.map((side_px) => Math.ceil((side_px + 2 * length_px) / step_px)) as Size;
+    this.#strokes.set({
+      u_coat: [columns, step_px, length_px, width],
+      u_seed: coat.length_px,
+      u_jitter: coat.jitter * strokes.jitter,
+      u_opacity: Math.min(1, coat.opacity * strokes.opacity),
+    });
     for (let layer = 0; layer < LAYER_COUNT; layer += 1) {
       this.#strokes.set({ u_layer: layer });
       this.#gl.drawArraysInstanced(this.#gl.TRIANGLE_STRIP, 0, 4, columns * rows);

@@ -77,12 +77,12 @@ float find_cloud(vec2 point, int seed) {
 
 /** How water bends a ray. A slope is in px to the side for each px down to the wall. */
 export const OPTICS = `
-uniform float u_index;
+uniform float u_water_index;
 uniform float u_dispersion;
 
 /** Cauchy's equation: the index of refraction for one wavelength, in micrometres. */
 float find_index(float wave_um) {
-  return u_index + u_dispersion * 0.0042 * (1.0 / (wave_um * wave_um) - 2.897);
+  return u_water_index + u_dispersion * 0.0042 * (1.0 / (wave_um * wave_um) - 2.897);
 }
 
 /** Snell's law: the slope of a ray below a sheet of water with waves on its front and a flat back. */

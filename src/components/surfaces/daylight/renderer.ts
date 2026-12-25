@@ -1,7 +1,9 @@
+import { name_lamp, name_numbers } from "./gl/inputs";
 import type { Pass, Size } from "./gl/pass";
 import type { Inputs } from "./gl/program";
-import { list_lamps, list_pigments, type DaylightMood, type DayTime } from "./mood";
-import { list_bands, type DaylightOptics } from "./optics";
+import { list_bands } from "./gl/spectrum";
+import type { DaylightLamp, Pigment } from "./mood";
+import type { DaylightOptics, DaylightStrokes } from "./optics";
 import { BrushPass } from "./passes/brush";
 import { PaintPass } from "./passes/paint";
 import { SHEET_BANDS, SheetPass } from "./passes/sheet";
@@ -14,21 +16,17 @@ export interface Picture {
   time_s: number;
   frame_s: number;
   touch: Touch | undefined;
-  mood: DaylightMood;
   optics: DaylightOptics;
-  day_time: DayTime;
+  strokes: DaylightStrokes;
+  pigments: Pigment[];
+  lamp: DaylightLamp;
 }
 
-const WATER_INDEX = 1.333;
 /** The water is larger than the stage, because the light comes from the side. */
 const MARGIN_PX = 150;
-/** The space between the water and the wall, in px. */
-const REACH_PX = 300;
 
 const BANDS = list_bands(SHEET_BANDS);
-const WATER_LIGHT: Inputs = {
-  u_index: WATER_INDEX,
-  u_reach: REACH_PX,
+const WHITE_LIGHT: Inputs = {
   u_waves_um: BANDS.map(({ wave_um }) => wave_um),
   u_weights: BANDS.flatMap(({ weight }) => weight),
 };
@@ -80,42 +78,36 @@ export class Renderer {
   }
 
   /** Makes the textures again for a new size of the stage. */
-  resize([width, height]: Size, pixel_ratio: number): void {
+  resize([width, height]: Size, pixel_ratio: number, cell_px: number): void {
     this.#size = [width, height];
     this.#canvas.width = Math.round(width * pixel_ratio);
     this.#canvas.height = Math.round(height * pixel_ratio);
-    this.#water.resize([width + 2 * MARGIN_PX, height + 2 * MARGIN_PX]);
+    this.#water.resize([width + 2 * MARGIN_PX, height + 2 * MARGIN_PX], cell_px);
     [this.#sheet, this.#paint, this.#brush].forEach((pass) => pass.resize(this.#size));
   }
 
-  /** Paints the wall with the colours of a mood. The strokes stay until the next call. */
-  paint(mood: DaylightMood): void {
-    this.#paint.draw(list_pigments(mood));
+  /** Paints the strokes. They stay until the next call. */
+  paint({ strokes, pigments }: Picture): void {
+    this.#paint.draw(strokes, pigments);
   }
 
-  draw({ time_s, frame_s, touch, mood, optics, day_time }: Picture): void {
+  draw({ time_s, frame_s, touch, optics, lamp }: Picture): void {
     const [width, height] = this.#size;
-    this.#water.move(frame_s, touch && { ...touch, x: touch.x + MARGIN_PX, y: touch.y + MARGIN_PX });
-    this.#water.draw(time_s, optics.flow);
+    const inputs = { ...name_numbers(optics), u_size: this.#size, u_time: time_s };
+    this.#water.move(frame_s, touch && { ...touch, x: touch.x + MARGIN_PX, y: touch.y + MARGIN_PX }, optics);
+    this.#water.draw(time_s, optics);
 
     const { slopes } = this.#water;
     const { light: sheet } = this.#sheet;
     if (!slopes || !sheet) return;
-    this.#sheet.draw(slopes, {
-      ...WATER_LIGHT,
-      u_size: this.#size,
-      u_frame: [-MARGIN_PX, -MARGIN_PX, width + 2 * MARGIN_PX, height + 2 * MARGIN_PX],
-      u_time: time_s,
-      u_sun: optics.sun,
-      u_dispersion: optics.dispersion,
-      u_shade: optics.shade,
-    });
+    const frame = [-MARGIN_PX, -MARGIN_PX, width + 2 * MARGIN_PX, height + 2 * MARGIN_PX];
+    this.#sheet.draw(slopes, { ...inputs, ...WHITE_LIGHT, u_frame: frame });
 
     const [colors, strokes] = this.#paint.textures;
     const { light } = this.#brush;
     if (!colors || !strokes || !light) return;
-    this.#brush.draw({ u_size: this.#size, u_sheet: sheet.texture, u_strokes: strokes, u_brush: optics.brush });
-    this.#wall.draw({ ...list_lamps(mood, day_time), u_size: this.#size, u_light: light.texture, u_paint: colors, u_strokes: strokes });
+    this.#brush.draw({ ...inputs, u_sheet: sheet.texture, u_strokes: strokes });
+    this.#wall.draw({ ...inputs, ...name_lamp(lamp), u_light: light.texture, u_paint: colors, u_strokes: strokes });
   }
 
   dispose(): void {
