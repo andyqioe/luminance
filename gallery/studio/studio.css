@@ -264,7 +264,7 @@
 }
 
 /* In a narrow window, the panel lies over the lower half, so the wall stays in view. */
-@media (max-width: 899px) {
+@media (max-width: 999px) {
   .studio {
     position: fixed;
     z-index: 2;
