@@ -1,10 +1,5 @@
-import type { CSSProperties, HTMLAttributes, ReactElement } from "react";
-
-export enum AuraState {
-  IDLE = "idle",
-  LISTENING = "listening",
-  THINKING = "thinking",
-}
+import { useEffect, useRef, type HTMLAttributes, type ReactElement } from "react";
+import { AuraStage, AuraState } from "./stage";
 
 export interface AuraProps extends HTMLAttributes<HTMLDivElement> {
   state?: AuraState;
@@ -14,21 +9,24 @@ export interface AuraProps extends HTMLAttributes<HTMLDivElement> {
   radius: number;
 }
 
-/** Puts split light behind the edge of a glass surface. The glass bends the light. */
-export function Aura({
-  state = AuraState.IDLE,
-  level = 0,
-  radius,
-  className = "",
-  style,
-  children,
-  ...div_props
-}: AuraProps): ReactElement {
-  const aura_style = { ...style, "--aura_level": level, "--aura_radius": `${radius}px` } as CSSProperties;
+/** Puts light behind the edge of a glass surface. The voice moves a warm light, and a thin cool line runs around while the app thinks. */
+export function Aura({ state = AuraState.IDLE, level = 0, radius, className = "", style, children, ...div_props }: AuraProps): ReactElement {
+  const root_ref = useRef<HTMLDivElement>(null);
+  const canvas_ref = useRef<HTMLCanvasElement>(null);
+  const stage_ref = useRef<AuraStage>(null);
+
+  useEffect(() => {
+    if (!root_ref.current || !canvas_ref.current) return;
+    const stage = new AuraStage(root_ref.current, canvas_ref.current);
+    stage_ref.current = stage;
+    return () => stage.dispose();
+  }, []);
+
+  useEffect(() => stage_ref.current?.show(state, level, radius), [state, level, radius]);
+
   return (
-    <div {...div_props} className={`aura ${className}`.trimEnd()} data-state={state} style={aura_style}>
-      <span className="aura_light aura_halo" aria-hidden="true" />
-      <span className="aura_light aura_edge" aria-hidden="true" />
+    <div {...div_props} ref={root_ref} className={`aura ${className}`.trimEnd()} data-state={state} style={{ ...style, borderRadius: radius }}>
+      <canvas ref={canvas_ref} className="aura_light" width="0" height="0" aria-hidden="true" />
       {children}
     </div>
   );

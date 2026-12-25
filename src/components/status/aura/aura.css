@@ -1,103 +1,70 @@
-@property --aura_turn {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-
-/* A stylesheet can change each number of the light. */
 :root {
-  /* The ring at the edge of the glass, and the wide light behind it. */
-  --aura_edge_width: 14px;
-  --aura_edge_blur: 9px;
-  --aura_halo_width: 20px;
-  --aura_halo_blur: 24px;
-  /* How far the wide light goes, and how much a loud voice adds. */
-  --aura_halo_reach: 8px;
-  --aura_voice: 14px;
-  /* One turn while the app listens, and while it thinks. */
-  --aura_turn_time: 14s;
-  --aura_think_time: 5s;
+  --aura-voice-1: #ff8a3d;
+  --aura-voice-2: #ffd2a8;
+  --aura-voice-3: #fff0d2;
+  --aura-voice-4: #ffc4ae;
+  --aura-thought-1: #fffdf6;
+  --aura-thought-2: #eef6ee;
+  --aura-thought-3: #cfe2f7;
+  --aura-thought-4: #d8cff2;
+  --aura_voice_size: 44;
+  --aura_voice_growth: 54;
+  --aura_voice_reach: 12;
+  --aura_voice_strength: 1.05;
+  --aura_voice_waves: 2;
+  --aura_voice_speed: 0.45;
+  --aura_voice_turn: 14;
+  --aura_think_size: 12;
+  --aura_think_halo: 58;
+  --aura_think_glow: 1.2;
+  --aura_think_tail: 0.2;
+  --aura_think_strength: 3.4;
+  --aura_think_time: 3.2;
+  --aura_fade_time: 0.6;
+}
+[data-theme="dark"] {
+  --aura-voice-1: #ff7a2c;
+  --aura-voice-2: #ffba85;
+  --aura-voice-3: #ffdcae;
+  --aura-voice-4: #f5a68c;
+  --aura-thought-1: #fffaf0;
+  --aura-thought-2: #dcece6;
+  --aura-thought-3: #a9c6e6;
+  --aura-thought-4: #a596cf;
 }
 
 .aura {
   position: relative;
   isolation: isolate;
-  border-radius: var(--aura_radius);
-  animation: aura_turn var(--aura_turn_time) linear infinite paused;
-}
-
-.aura[data-state="listening"] {
-  animation-play-state: running;
-}
-
-.aura[data-state="thinking"] {
-  animation-duration: var(--aura_think_time);
-  animation-play-state: running;
 }
 
 .aura_light {
   position: absolute;
   z-index: -1;
-  inset: calc(-1 * var(--aura_spread));
-  opacity: 0;
+  max-width: none;
   pointer-events: none;
-  transition: opacity 900ms var(--lg-ease);
 }
 
-/* A ring of light. The mask removes the centre, so the text on the glass stays clear.
-   The blur is on the parent, because a mask cuts a blur on the same element. */
-.aura_light::before {
-  position: absolute;
-  box-sizing: border-box;
-  inset: 0;
-  padding: var(--aura_width);
-  border-radius: calc(var(--aura_radius) + var(--aura_spread));
-  background: conic-gradient(
-    from var(--aura_turn),
-    var(--light-peach),
-    var(--light-sun) 5%,
-    var(--light-rose) 13%,
-    var(--light-lilac) 30%,
-    var(--lg-segment-thumb) 40%,
-    var(--light-sky) 52%,
-    var(--light-aqua) 68%,
-    var(--light-butter) 84%,
-    var(--light-peach)
-  );
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  content: "";
+/* While the app thinks, a light also goes over the text of the state. */
+.aura[data-state="thinking"] [role="status"] {
+  background: linear-gradient(100deg, transparent 40%, currentColor 50%, transparent 60%) 100% 0 / 300% 100% no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 66%, transparent) 0 0);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: aura_shimmer calc(var(--aura_think_time) * 1s) linear infinite;
 }
 
-/* The glass bends this ring at its edge. */
-.aura_edge {
-  --aura_spread: 4px;
-  --aura_width: var(--aura_edge_width);
-
-  filter: blur(var(--aura_edge_blur));
-}
-
-.aura_halo {
-  --aura_growth: calc(var(--aura_voice) * var(--aura_level));
-  --aura_spread: calc(var(--aura_halo_reach) + var(--aura_growth));
-  --aura_width: calc(var(--aura_halo_width) + var(--aura_growth));
-
-  filter: blur(var(--aura_halo_blur));
-}
-
-.aura:not([data-state="idle"]) > .aura_light {
-  opacity: 1;
-}
-
-@keyframes aura_turn {
+@keyframes aura_shimmer {
   to {
-    --aura_turn: 360deg;
+    background-position:
+      0 0,
+      0 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aura {
+  .aura[data-state="thinking"] [role="status"] {
     animation: none;
   }
 }
