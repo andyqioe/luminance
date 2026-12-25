@@ -1,6 +1,5 @@
 import {
   Daylight,
-  SegmentedControl,
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -11,21 +10,16 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
-  Switch,
-  TitleBar,
-  ToolbarTitle,
 } from "luminance";
-import { SlidersHorizontal } from "lucide-react";
 import { useLayoutEffect, useMemo, useState, type ReactElement } from "react";
-import { APPEARANCE_ITEMS, useAppearance, useTheme } from "./appearance";
-import type { FoundationProps } from "./pages/foundations";
+import { useAppearance, useTheme } from "./appearance";
 import { PAGE_GROUPS, PAGES, type GalleryPage } from "./pages/pages";
 import { useRefraction } from "./refraction";
 import { list_properties } from "./studio/design";
 import { Studio } from "./studio/studio";
 import { apply_design } from "./studio/styles";
 import { useDesign } from "./studio/use_design";
+import { GalleryTitle } from "./title";
 
 const FIRST_NAME = "overview";
 
@@ -64,54 +58,33 @@ function PageSidebar({ open_name, on_open }: { open_name: string; on_open: (name
   );
 }
 
-function Page({ page: { name, Content }, ...content_props }: FoundationProps & { page: GalleryPage }): ReactElement {
-  return (
-    <SidebarInset key={name} className="stage">
-      <SidebarTrigger className="stage_menu" />
-      <Content {...content_props} />
-    </SidebarInset>
-  );
-}
-
 export function Gallery(): ReactElement {
   const [open_name, set_open_name] = useState(FIRST_NAME);
+  const [is_scrolled, set_scrolled] = useState(false);
   const [has_studio, set_studio] = useState(true);
   const [appearance, set_appearance] = useAppearance();
   const [is_refracted, set_refracted] = useRefraction();
   const [design, set_design] = useDesign();
   const theme = useTheme();
-  const page = find_page(open_name);
+  const { title, group, control_group, Content } = find_page(open_name);
 
   // The glass reads its tokens when it renders. So it renders again in the same step as the page gets them.
   const properties = useMemo(() => list_properties(design, theme), [design, theme]);
   useLayoutEffect(() => apply_design(design.look, properties), [design.look, properties]);
 
+  const open_page = (name: string): void => {
+    set_open_name(name);
+    set_scrolled(false);
+  };
   return (
-    <Daylight className="window">
-      <TitleBar
-        aria-label="Gallery"
-        items={[
-          <ToolbarTitle key="title" title={page.title} subtitle={page.group} />,
-          "spacer",
-          <label key="refraction" className="row title_refraction">
-            Refraction
-            <Switch checked={is_refracted} onCheckedChange={set_refracted} />
-          </label>,
-          [{ label: "Studio", icon: <SlidersHorizontal />, pressed: has_studio, onSelect: () => set_studio(!has_studio) }],
-          <SegmentedControl
-            key="appearance"
-            className="title_appearance"
-            aria-label="Appearance"
-            items={APPEARANCE_ITEMS}
-            value={appearance}
-            onValueChange={set_appearance}
-          />,
-        ]}
-      />
-      <SidebarProvider className="window_body">
-        <PageSidebar open_name={open_name} on_open={set_open_name} />
-        <Page page={page} design={design} theme={theme} />
-        {has_studio && <Studio design={design} theme={theme} set_design={set_design} page_group={page.control_group} />}
+    <Daylight>
+      <SidebarProvider className="window">
+        <GalleryTitle {...{ title, group, is_scrolled, has_studio, set_studio, is_refracted, set_refracted, appearance, set_appearance }} />
+        <PageSidebar open_name={open_name} on_open={open_page} />
+        <SidebarInset key={open_name} className="stage" onScroll={({ currentTarget }) => set_scrolled(currentTarget.scrollTop > 0)}>
+          <Content design={design} theme={theme} />
+        </SidebarInset>
+        {has_studio && <Studio design={design} theme={theme} set_design={set_design} page_group={control_group} />}
       </SidebarProvider>
     </Daylight>
   );

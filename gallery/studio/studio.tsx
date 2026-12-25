@@ -69,7 +69,7 @@ async function copy_field(field: HTMLTextAreaElement): Promise<boolean> {
 }
 
 /** Moves the panel, so the group is at its top. */
-function show_group(body: HTMLElement | null, name: string): void {
+function show_group(body: HTMLElement | null, name?: string): void {
   const group = body?.querySelector<HTMLElement>(`[data-group="${name}"]`);
   if (!body || !group) return;
   body.scrollTop += group.getBoundingClientRect().top - body.getBoundingClientRect().top;
@@ -109,18 +109,18 @@ export interface StudioProps {
 export function Studio({ design, theme, set_design, page_group }: StudioProps): ReactElement {
   const [search_text, set_search] = useState("");
   const [open_names, set_open_names] = useState(ALL_NAMES.slice(0, 1));
+  const [last_group, set_last_group] = useState<string>();
   const [last_design, set_last_design] = useState<Design>();
   const [is_copied, set_copied] = useState(false);
   const text_ref = useRef<HTMLTextAreaElement>(null);
   const body_ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!page_group) return;
-    set_open_names((names) => [...new Set([...names, page_group])]);
-    // In the next frame the group is open, so the panel can move to it.
-    const frame = requestAnimationFrame(() => show_group(body_ref.current, page_group));
-    return () => cancelAnimationFrame(frame);
-  }, [page_group]);
+  // A new page opens its group in the same step, so the group has its full height when the panel moves to it.
+  if (page_group !== last_group) {
+    set_last_group(page_group);
+    if (page_group) set_open_names([...new Set([...open_names, page_group])]);
+  }
+  useEffect(() => show_group(body_ref.current, page_group), [page_group]);
 
   const change_number = useCallback(
     (control: Control, number: number): void => {

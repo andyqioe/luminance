@@ -1,44 +1,53 @@
-.window {
-  display: flex;
-  flex-direction: column;
+/* The window: a sidebar, the page and the studio in a row, and the title bar above them. */
+.window.window {
+  --bar_height: 52px;
+
   height: 100vh;
+  min-height: 0;
   overflow: hidden;
   /* Some computers always show the scrollbars. Then there is only a thumb on the wall, and no white track. */
   scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
 }
 
-.window_body.window_body {
-  flex: 1;
-  min-height: 0;
+.window > .title_bar {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+}
+
+/* The page scrolls below the title bar, and its content becomes soft there. */
+.window > .title_bar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -14px;
+  -webkit-backdrop-filter: blur(var(--menu-blur));
+  backdrop-filter: blur(var(--menu-blur));
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--lg-ease);
+  content: "";
+}
+
+.window > .title_bar[data-scrolled="true"]::before {
+  opacity: 1;
+}
+
+.window > .lg-sidebar:not([data-mobile]) {
+  top: var(--bar_height);
 }
 
 .stage {
-  position: relative;
+  /* The parts of a control have an order of their own. All of them stay below the title bar. */
+  z-index: 0;
   align-items: center;
   /* Content that is too high starts at the top, so a person can scroll to all of it. */
   justify-content: safe center;
-  padding: var(--space-5);
+  padding: calc(var(--bar_height) + var(--space-5)) var(--space-5) var(--space-5);
   /* The light around an Aura can go over the side, so there is no scrollbar for that. */
   overflow: hidden auto;
   scrollbar-width: thin;
-}
-
-/* A narrow window hides the sidebar, so a button opens it. */
-.stage_menu {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .stage {
-    padding-top: 60px;
-  }
-
-  .stage_menu {
-    position: absolute;
-    top: var(--space-2);
-    left: var(--space-3);
-    display: inline-flex;
-  }
 }
 
 @media (max-width: 600px) {
@@ -52,6 +61,6 @@
   }
 
   .title_appearance {
-    --lg-tab-width: 66px;
+    --lg-tab-width: 56px;
   }
 }

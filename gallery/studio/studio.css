@@ -7,7 +7,7 @@
   flex-direction: column;
   box-sizing: border-box;
   width: 312px;
-  margin: var(--space-2) var(--space-2) var(--space-2) 0;
+  margin: calc(var(--bar_height) + var(--space-2)) var(--space-2) var(--space-2) 0;
   border-radius: var(--lg-sidebar-radius);
   font: var(--type-control);
 }
