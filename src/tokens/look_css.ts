@@ -14,6 +14,8 @@ function write_rule(selector: string, values: Values): string {
   return lines.length > 0 ? `${selector} {\n${lines.join("")}}\n` : "";
 }
 
+const indent = (rule: string): string => rule.replace(/^(?=.)/gm, "  ");
+
 /** The selectors of a look for the full page, in the order of the values: all, light, dark, and dark because of the system. */
 const PAGE_SELECTORS = [
   // Glisse gives each element with a theme its own values, so the tokens must be there too.
@@ -39,7 +41,7 @@ export function write_look({ all, light, dark }: Look, name?: string): string {
     write_rule(all_selector, all),
     write_rule(light_selector, light),
     write_rule(dark_selector, dark),
-    system_rule && `@media (prefers-color-scheme: dark) {\n${system_rule}}\n`,
+    system_rule && `@media (prefers-color-scheme: dark) {\n${indent(system_rule)}}\n`,
   ]
     .filter(Boolean)
     .join("\n");

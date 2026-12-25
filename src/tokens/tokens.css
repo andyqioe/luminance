@@ -305,70 +305,70 @@
 }
 
 @media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"]) {
-  --lg-fill: #79716e;
-  --button-fill: rgb(112 104 101 / 0.72);
-  --light-sun: #ff6f14;
-  --light-peach: #a99a90;
-  --light-rose: #a5979a;
-  --light-lilac: #9a97a5;
-  --light-sky: #929ea8;
-  --light-aqua: #92a29d;
-  --light-butter: #a8a499;
-  --lg-on: #b6aeaa;
-  --lg-destructive: #c9756b;
-  --lg-foreground: #f8f5f0;
-  --lg-muted: rgb(246 243 238 / 0.88);
-  --lg-placeholder: rgb(246 243 238 / 0.88);
-  --lg-segment-label: #f8f5f0;
-  --lg-input-clear: rgb(239 235 229 / 0.6);
-  --lg-glass: rgb(101 100 97 / 0.32);
-  --lg-glass-active: rgb(136 134 131 / 0.42);
-  --lg-glass-clear: rgb(239 235 229 / 0.08);
-  --lg-glass-clear-active: rgb(239 235 229 / 0.16);
-  --lg-sidebar-glass: rgb(71 70 68 / 0.48);
-  --lg-field-glass: rgb(80 75 75 / 0.34);
-  --lg-field-glass-active: rgb(116 109 109 / 0.46);
-  --lg-surface: rgb(58 55 54 / 0.93);
-  --lg-scrim: rgb(35 35 34 / 0.4);
-  --lg-edge: rgb(239 235 229 / 0.05);
-  --lg-field-outline: rgb(21 21 20 / 0.1);
-  --lg-field-shade: rgb(21 21 20 / 0.1);
-  --lg-field-inner: rgb(0 0 0 / 0);
-  --lg-separator: rgb(239 235 229 / 0.1);
-  --lg-ring: #c8c4c0;
-  --lg-hover: rgb(239 235 229 / 0.08);
-  --lg-highlight: rgb(239 235 229 / 0.1);
-  --lg-selection: rgb(239 235 229 / 0.12);
-  --lg-tab-selection: rgb(0 0 0 / 0);
-  --lg-sidebar-icon: var(--lg-muted);
-  --lg-tab-well: rgb(21 21 20 / 0.1);
-  --lg-segment-track: rgb(21 21 20 / 0.12);
-  --lg-segment-thumb: rgb(160 153 153 / 0.32);
-  --lg-segment-lens: rgb(0 0 0 / 0);
-  --lg-lens: rgb(255 255 255 / 0.055);
-  --lg-track: rgb(239 235 229 / 0.12);
-  --lg-rail: rgb(20 17 17 / 0.32);
-  --lg-within: rgb(239 235 229 / 0.08);
-  --lg-within-active: rgb(239 235 229 / 0.14);
-  --lg-dialog-action: rgb(239 235 229 / 0.11);
-  --lg-dialog-action-active: rgb(239 235 229 / 0.18);
-  --lg-shadow: rgb(21 21 20 / 0.24);
-  --lg-drop: rgb(17 17 16 / 0.08);
-  --lg-lens-drop: rgb(0 0 0 / 0);
-  --daylight_sky: hsl(211.3 100% 74.2%);
-  --daylight_glow: hsl(31.6 100% 59.9%);
-  --daylight_sun: hsl(22.4 100% 95%);
-  --daylight_halo: hsl(21.1 100% 71.2%);
-  --aura_voice_1: #ff7a2c;
-  --aura_voice_2: #ffba85;
-  --aura_voice_3: #ffdcae;
-  --aura_voice_4: #f5a68c;
-  --aura_thought_1: #fffaf0;
-  --aura_thought_2: #dcece6;
-  --aura_thought_3: #a9c6e6;
-  --aura_thought_4: #a596cf;
-}
+  :root:not([data-theme="light"]) {
+    --lg-fill: #79716e;
+    --button-fill: rgb(112 104 101 / 0.72);
+    --light-sun: #ff6f14;
+    --light-peach: #a99a90;
+    --light-rose: #a5979a;
+    --light-lilac: #9a97a5;
+    --light-sky: #929ea8;
+    --light-aqua: #92a29d;
+    --light-butter: #a8a499;
+    --lg-on: #b6aeaa;
+    --lg-destructive: #c9756b;
+    --lg-foreground: #f8f5f0;
+    --lg-muted: rgb(246 243 238 / 0.88);
+    --lg-placeholder: rgb(246 243 238 / 0.88);
+    --lg-segment-label: #f8f5f0;
+    --lg-input-clear: rgb(239 235 229 / 0.6);
+    --lg-glass: rgb(101 100 97 / 0.32);
+    --lg-glass-active: rgb(136 134 131 / 0.42);
+    --lg-glass-clear: rgb(239 235 229 / 0.08);
+    --lg-glass-clear-active: rgb(239 235 229 / 0.16);
+    --lg-sidebar-glass: rgb(71 70 68 / 0.48);
+    --lg-field-glass: rgb(80 75 75 / 0.34);
+    --lg-field-glass-active: rgb(116 109 109 / 0.46);
+    --lg-surface: rgb(58 55 54 / 0.93);
+    --lg-scrim: rgb(35 35 34 / 0.4);
+    --lg-edge: rgb(239 235 229 / 0.05);
+    --lg-field-outline: rgb(21 21 20 / 0.1);
+    --lg-field-shade: rgb(21 21 20 / 0.1);
+    --lg-field-inner: rgb(0 0 0 / 0);
+    --lg-separator: rgb(239 235 229 / 0.1);
+    --lg-ring: #c8c4c0;
+    --lg-hover: rgb(239 235 229 / 0.08);
+    --lg-highlight: rgb(239 235 229 / 0.1);
+    --lg-selection: rgb(239 235 229 / 0.12);
+    --lg-tab-selection: rgb(0 0 0 / 0);
+    --lg-sidebar-icon: var(--lg-muted);
+    --lg-tab-well: rgb(21 21 20 / 0.1);
+    --lg-segment-track: rgb(21 21 20 / 0.12);
+    --lg-segment-thumb: rgb(160 153 153 / 0.32);
+    --lg-segment-lens: rgb(0 0 0 / 0);
+    --lg-lens: rgb(255 255 255 / 0.055);
+    --lg-track: rgb(239 235 229 / 0.12);
+    --lg-rail: rgb(20 17 17 / 0.32);
+    --lg-within: rgb(239 235 229 / 0.08);
+    --lg-within-active: rgb(239 235 229 / 0.14);
+    --lg-dialog-action: rgb(239 235 229 / 0.11);
+    --lg-dialog-action-active: rgb(239 235 229 / 0.18);
+    --lg-shadow: rgb(21 21 20 / 0.24);
+    --lg-drop: rgb(17 17 16 / 0.08);
+    --lg-lens-drop: rgb(0 0 0 / 0);
+    --daylight_sky: hsl(211.3 100% 74.2%);
+    --daylight_glow: hsl(31.6 100% 59.9%);
+    --daylight_sun: hsl(22.4 100% 95%);
+    --daylight_halo: hsl(21.1 100% 71.2%);
+    --aura_voice_1: #ff7a2c;
+    --aura_voice_2: #ffba85;
+    --aura_voice_3: #ffdcae;
+    --aura_voice_4: #f5a68c;
+    --aura_thought_1: #fffaf0;
+    --aura_thought_2: #dcece6;
+    --aura_thought_3: #a9c6e6;
+    --aura_thought_4: #a596cf;
+  }
 }
 
 /* Grey lilac with rose, peach and mint, as the inside of a shell. */
@@ -409,12 +409,12 @@
 }
 
 @media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"])[data-look="pearl"],
-:root:not([data-theme="light"]) [data-look="pearl"] {
-  --daylight_sky: hsl(235.3 100% 85.3%);
-  --daylight_sun: hsl(10.3 100% 88.3%);
-  --daylight_halo: hsl(337.1 100% 81.7%);
-}
+  :root:not([data-theme="light"])[data-look="pearl"],
+  :root:not([data-theme="light"]) [data-look="pearl"] {
+    --daylight_sky: hsl(235.3 100% 85.3%);
+    --daylight_sun: hsl(10.3 100% 88.3%);
+    --daylight_halo: hsl(337.1 100% 81.7%);
+  }
 }
 
 /* Rose on a light sky. */
@@ -455,12 +455,12 @@
 }
 
 @media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"])[data-look="blossom"],
-:root:not([data-theme="light"]) [data-look="blossom"] {
-  --daylight_sky: hsl(231.6 100% 82.6%);
-  --daylight_sun: hsl(347.5 100% 88%);
-  --daylight_halo: hsl(337.1 100% 81.7%);
-}
+  :root:not([data-theme="light"])[data-look="blossom"],
+  :root:not([data-theme="light"]) [data-look="blossom"] {
+    --daylight_sky: hsl(231.6 100% 82.6%);
+    --daylight_sun: hsl(347.5 100% 88%);
+    --daylight_halo: hsl(337.1 100% 81.7%);
+  }
 }
 
 /* Mint and cream, with butter and orange. */
@@ -501,10 +501,10 @@
 }
 
 @media (prefers-color-scheme: dark) {
-:root:not([data-theme="light"])[data-look="citrus"],
-:root:not([data-theme="light"]) [data-look="citrus"] {
-  --daylight_sky: hsl(223.3 100% 79.6%);
-  --daylight_sun: hsl(14.4 100% 85.6%);
-  --daylight_halo: hsl(337.1 100% 81.7%);
-}
+  :root:not([data-theme="light"])[data-look="citrus"],
+  :root:not([data-theme="light"]) [data-look="citrus"] {
+    --daylight_sky: hsl(223.3 100% 79.6%);
+    --daylight_sun: hsl(14.4 100% 85.6%);
+    --daylight_halo: hsl(337.1 100% 81.7%);
+  }
 }
