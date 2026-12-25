@@ -5,9 +5,9 @@
   <img alt="The overview: grey glass controls on a painted wall at sunset, and the studio with its sliders." src="design/gallery/day.webp">
 </picture>
 
-Luminance is a design system of glass controls for Electron apps and web apps. It uses React. Each number of it is a token, so you can adjust all of it: the light, the water, the glass, the colours, the type and the space.
+Luminance is a design system of glass controls. It has two kits: one in React, for Electron apps and web apps, and one in [SwiftUI](swift/README.md), for iPhone, iPad and Mac. Each number of it is a token, so you can adjust all of it: the light, the water, the glass, the colours, the type and the space.
 
-The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Daylight`, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
+The React components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Daylight`, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
 
 The controls are quiet: clear glass, warm greys, soft edges and flat type. The colour is behind them, on a painted wall in the last sun: dusty blue, mauve, peach and gold. The light reaches it through moving water. `Daylight` calculates that light on the graphics processor, from the laws of optics.
 
@@ -42,6 +42,20 @@ In the main process of Electron, hide the native title bar. `electron/main.js` i
 new BrowserWindow({ titleBarStyle: "hidden", titleBarOverlay: { height: 52 } });
 ```
 
+## Use it in a SwiftUI app
+
+In Xcode, add the package `https://github.com/andyqioe/luminance` with the branch `main`.
+
+```swift
+import luminance
+
+NotesView()
+    .background { Daylight() }
+    .use_luminance()
+```
+
+The SwiftUI kit has the same tokens and the same wall. Its glass is the Liquid Glass of the system. The [documentation of the kit](swift/README.md) has all of its components. To see them, open `swift/gallery/gallery.xcodeproj` and run it.
+
 ## Make it yours
 
 A look is a set of values for the tokens. The usual one is the sunset. `pearl`, `blossom` and `citrus` are ready too:
@@ -54,7 +68,7 @@ The gallery has a studio for a look of your own. It has a slider or a colour for
 
 1. Select a look, and move the sliders. The colours, and the numbers of the light, are separate for the light theme and the dark theme.
 2. Press **Copy styles**. You get the look as one stylesheet, with only the tokens that differ.
-3. Save it in your app as `look.css`, and import it after `luminance/styles.css`.
+3. Save it in your app as `look.css`, and import it after `luminance/styles.css`. The SwiftUI kit reads the same file.
 
 The studio keeps your numbers in the browser. **Reset** shows the look without them, and a second press brings them back.
 
@@ -96,6 +110,8 @@ gallery/           the app that shows the design system
   studio/          a slider or a colour for each token
 electron/          the window for the gallery
 scripts/           builds for the tokens and for the design system page
+swift/             the SwiftUI kit, its tests and its gallery
+Package.swift      lets Xcode find the SwiftUI kit
 ```
 
 | Group | Components |
@@ -115,7 +131,7 @@ scripts/           builds for the tokens and for the design system page
 To change it for one app, use a look. To change it in the system:
 
 1. Edit `src/tokens/tokens.json`, or `src/tokens/looks.json` for one of the other looks.
-2. Run `npm run tokens`.
+2. Run `npm run tokens`. It changes both kits.
 
 `npm run tokens` stops if a token sets a Glisse property that does not exist, or if a look changes a token that does not exist.
 
@@ -132,8 +148,8 @@ The gallery and the design system page find the component from its folder.
 
 | Command | Result |
 | --- | --- |
-| `npm run tokens` | Makes `tokens.css` |
-| `npm run typecheck` | Makes `tokens.css` and checks the types |
+| `npm run tokens` | Makes `tokens.css`, and the Swift files with the same values |
+| `npm run typecheck` | Makes the tokens and checks the types |
 | `npm run build` | Makes the package in `dist` |
 | `npm run design` | Makes the files of the design system page in `dist-design` |
 

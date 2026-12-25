@@ -16,7 +16,7 @@
   "scripts": {
     "dev": "vite",
     "app": "vite build && electron electron/main.js",
-    "tokens": "node scripts/build_tokens.ts",
+    "tokens": "node scripts/build_tokens.ts && node scripts/build_swift.ts",
     "typecheck": "npm run tokens && tsc --noEmit",
     "build": "npm run tokens && vite build --config vite.package.ts && tsc -p tsconfig.package.json",
     "design": "npm run build && node scripts/build_design.ts",

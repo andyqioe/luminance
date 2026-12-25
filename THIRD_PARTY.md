@@ -2,7 +2,7 @@
 
 ## Glisse 1.0.2
 
-Luminance gets its components from [Glisse](https://github.com/0kzh/glisse). The examples in `src/components` start from the examples in the Glisse documentation.
+Luminance gets its components from [Glisse](https://github.com/0kzh/glisse). The examples in `src/components` start from the examples in the Glisse documentation. The SwiftUI kit has no code of Glisse, but its controls have the same sizes and shapes.
 
 ```text
 MIT License
