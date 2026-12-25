@@ -40,6 +40,7 @@
         width: 84px;
         height: 40px;
         background: var(--lg-fill);
+        --edge_strength: 0.26;
       }
       .field {
         top: 184px;
@@ -69,14 +70,14 @@
   </head>
   <body>
     <!--
-      The scene is the system itself: grey water, and a low sun on the waves. The panes are the four shapes
-      of the controls: card, capsule, filled button and field. Only lg-fill is opaque.
+      The scene is the system itself: a painted wall, and sunlight through water. The panes are the four shapes
+      of the controls: card, capsule, filled button and field. The class lg-glass gives them the light at the edge.
     -->
     <div class="cover backdrop">
-      <div class="pane card"></div>
-      <div class="pane capsule"></div>
-      <div class="pane fill"></div>
-      <div class="pane field"></div>
+      <div class="pane lg-glass card"></div>
+      <div class="pane lg-glass capsule"></div>
+      <div class="pane lg-glass fill"></div>
+      <div class="pane lg-glass field"></div>
       <div class="name">
         <h1>Luminance</h1>
         <p>Glass controls for desktop windows and daily tools.</p>
