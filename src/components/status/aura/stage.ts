@@ -1,6 +1,6 @@
 import { read_color, read_numbers, type Color } from "../../../tokens/read_tokens";
 import { LightField } from "./field";
-import { add_light, AURA_NAMES, hold_line, listen, run_halo, run_line, type AuraLook, type Box, type FindLight } from "./light";
+import { add_light, AURA_NAMES, hold_line, listen, run_halo, run_line, type AuraLook, type Box, type Light } from "./light";
 
 /** Paints the light of an Aura while there is some. It uses nothing when the app is idle. */
 
@@ -24,9 +24,7 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 /** Goes to a target, fast at first. After this time, about a third of the way remains. */
 const approach = (from: number, to: number, frame_s: number, time_s: number): number => to + (from - to) * Math.exp(-frame_s / time_s);
 
-interface ShownLight {
-  find_light: FindLight;
-  size: number;
+interface ShownLight extends Light {
   /** How far the light can go from the glass, in px. */
   extent: number;
   presence: number;
@@ -107,12 +105,13 @@ export class AuraStage {
   }
 
   #list_lights({ numbers }: AuraLook): ShownLight[] {
-    const { voice_size, voice_growth, voice_reach, think_size, think_halo } = numbers;
+    const { voice_size, voice_growth, voice_reach, think_size, think_halo, think_time } = numbers;
     const has_motion = !this.#reduced.matches;
+    const head = this.#time_s / think_time;
     return [
-      { find_light: listen, size: voice_size, extent: voice_size + voice_growth + voice_reach, presence: this.#voice },
-      { find_light: has_motion ? run_line : hold_line, size: think_size, extent: think_size, presence: this.#thought },
-      { find_light: run_halo, size: think_halo, extent: think_halo, presence: has_motion ? this.#thought : 0 },
+      { find_spot: listen, size: voice_size, start: 0, extent: voice_size + voice_growth + voice_reach, presence: this.#voice },
+      { find_spot: has_motion ? run_line : hold_line, size: think_size, start: head, extent: think_size, presence: this.#thought },
+      { find_spot: run_halo, size: think_halo, start: head, extent: think_halo, presence: has_motion ? this.#thought : 0 },
     ];
   }
 
@@ -123,8 +122,8 @@ export class AuraStage {
     const box = { width: this.#root.offsetWidth, height: this.#root.offsetHeight, corner: this.#corner, margin };
     const field = this.#fit(box);
     field.clear();
-    lights.forEach(({ find_light, size, presence }) => {
-      add_light(field, box, find_light, size, { time_s: this.#time_s, level: this.#level, presence }, look);
+    lights.forEach((light) => {
+      add_light(field, box, light, { time_s: this.#time_s, level: this.#level, presence: light.presence }, look);
     });
     this.#canvas.getContext("2d")?.putImageData(field.paint(), 0, 0);
   }

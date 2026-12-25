@@ -7,10 +7,10 @@ This component is an addition to Glisse. It paints light on the page behind a gl
 | State | Light | Movement |
 | --- | --- | --- |
 | `AuraState.IDLE` | None | None |
-| `AuraState.LISTENING` | Wide and warm, as the last sun | It grows with the voice, and waves go around the glass |
-| `AuraState.THINKING` | One thin, cool line, as light in water | The line runs around the edge, and a light goes over the text |
+| `AuraState.LISTENING` | Warm, as the last sun, and near the glass | It grows with the voice, and waves go around the glass |
+| `AuraState.THINKING` | One thin, cool line around the full edge, as light in water | A bright part runs through the line, and a light goes over the text |
 
-The two active states differ in colour, in size and in movement. So a person can tell them apart without the text, and also when the screen is small.
+The two active states differ in colour, in width and in movement. So a person can tell them apart without the text, and also when the screen is small.
 
 ## Use
 
@@ -19,7 +19,7 @@ The two active states differ in colour, in size and in movement. So a person can
 - Set `THINKING` while the app prepares an answer.
 - Set `IDLE` at all other times. The light goes away.
 - Do not use it as a decoration.
-- Keep about 60 px free around the glass. The light can go over that space.
+- Keep about 35 px free around the glass. The light can go over that space.
 
 ## Supply
 
@@ -30,7 +30,7 @@ The two active states differ in colour, in size and in movement. So a person can
 ## Behaviour
 
 - It works in all current browsers, also on a phone.
-- When a person asks the system for less motion, both lights are still. The wide light still follows the voice, and the line goes around the full edge.
+- When a person asks the system for less motion, both lights are still. The warm light still follows the voice, and the line has the same strength at each place.
 - When the app is idle, it uses nothing.
 
 ## Props

@@ -14,6 +14,9 @@ const BELL = Float32Array.from({ length: BELL_STEPS + 1 }, (_, index) => {
   return (1 - square) ** 2 * Math.exp(-2.2 * square);
 });
 
+/** A weaker glow does not show. */
+const LEAST_STRENGTH = 0.001;
+
 export interface Glow {
   x: number;
   y: number;
@@ -40,6 +43,7 @@ export class LightField {
   }
 
   add({ x, y, size, color, strength }: Glow): void {
+    if (strength < LEAST_STRENGTH) return;
     const { width, height } = this.image;
     const reach = size / PITCH_PX;
     const [middle_column, middle_row] = [x / PITCH_PX - 0.5, y / PITCH_PX - 0.5];

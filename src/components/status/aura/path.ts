@@ -1,4 +1,4 @@
-/** Walks around the edge of the glass. */
+/** Finds places on the edge of the glass. */
 
 export interface Place {
   x: number;
@@ -35,12 +35,20 @@ const make_corner = (x: number, y: number, angle: number, radius: number): Piece
   },
 });
 
-/** Returns places at equal distances around a box with round corners. The first one is at the left end of the top edge. */
-export function trace_box(width: number, height: number, corner: number, count: number): Place[] {
+/** The edge of a box with round corners. */
+export interface Edge {
+  /** In px. */
+  length: number;
+  /** Takes the share of the way around, from 0 to 1. The way starts at the left end of the top edge, and goes to the right. */
+  find_place: (share: number) => Place;
+}
+
+export function trace_box(width: number, height: number, corner: number): Edge {
   const radius = Math.min(corner, width / 2, height / 2);
   const [right, bottom] = [width - radius, height - radius];
+  const first_piece = make_line(radius, 0, 0, right - radius);
   const pieces = [
-    make_line(radius, 0, 0, right - radius),
+    first_piece,
     make_corner(right, radius, 0, radius),
     make_line(width, radius, QUARTER_TURN, bottom - radius),
     make_corner(right, bottom, QUARTER_TURN, radius),
@@ -49,12 +57,14 @@ export function trace_box(width: number, height: number, corner: number, count: 
     make_line(0, bottom, 3 * QUARTER_TURN, bottom - radius),
     make_corner(radius, radius, 3 * QUARTER_TURN, radius),
   ];
-  const step = pieces.reduce((sum, { length }) => sum + length, 0) / count;
-  const places: Place[] = [];
-  let start = 0;
-  for (const { length, find_place } of pieces) {
-    for (let at = places.length * step - start; at < length; at += step) places.push(find_place(at / length));
-    start += length;
-  }
-  return places.slice(0, count);
+  const length = pieces.reduce((sum, piece) => sum + piece.length, 0);
+  const find_place = (share: number): Place => {
+    let rest = share * length;
+    for (const piece of pieces) {
+      if (rest < piece.length) return piece.find_place(rest / piece.length);
+      rest -= piece.length;
+    }
+    return first_piece.find_place(0);
+  };
+  return { length, find_place };
 }

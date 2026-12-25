@@ -17,6 +17,7 @@ export const AURA_NAMES = [
   "think_glow",
   "think_tail",
   "think_strength",
+  "think_rest",
   "think_time",
   "fade_time",
 ] as const;
@@ -47,15 +48,17 @@ export interface Moment {
   presence: number;
 }
 
-interface Light {
+/** One small glow on the edge. */
+interface Spot {
   color: Color;
   size: number;
-  /** How far the light is from the edge of the glass. */
+  /** How far the glow is from the edge of the glass. */
   reach: number;
   strength: number;
 }
 
-export type FindLight = (share: number, moment: Moment, look: AuraLook) => Light;
+/** Takes the share of the edge between the start of the light and the glow, against the direction of the movement. */
+export type FindSpot = (lag: number, moment: Moment, look: AuraLook) => Spot;
 
 const FULL_TURN = 2 * Math.PI;
 /** The line becomes bright over this share of the edge, and the light on the wall stays near its head. */
@@ -76,42 +79,41 @@ function mix_row(colors: Color[], place: number): Color {
 }
 
 /** The voice moves the full edge: waves of warm light go out from the glass and come back. */
-export const listen: FindLight = (share, { time_s, level }, { numbers, voice }) => {
+export const listen: FindSpot = (lag, { time_s, level }, { numbers, voice }) => {
   const { voice_size, voice_growth, voice_reach, voice_strength, voice_waves, voice_speed, voice_turn } = numbers;
-  const forward = Math.sin(FULL_TURN * (voice_waves * share + voice_speed * time_s));
-  const back = Math.sin(FULL_TURN * ((voice_waves + 1) * share - voice_speed * 0.7 * time_s) + 1.3);
+  const forward = Math.sin(FULL_TURN * (voice_waves * lag + voice_speed * time_s));
+  const back = Math.sin(FULL_TURN * ((voice_waves + 1) * lag - voice_speed * 0.7 * time_s) + 1.3);
   const loud = level * (0.5 + 0.25 * (forward + back) + 0.25);
   return {
-    color: mix_row(voice, wrap(share + time_s / voice_turn) * voice.length),
+    color: mix_row(voice, wrap(lag + time_s / voice_turn) * voice.length),
     size: voice_size + voice_growth * loud,
     reach: voice_reach * loud,
     strength: voice_strength * (0.35 + 0.65 * loud),
   };
 };
 
-/** The share of the edge between this place and the head of the light that runs around it. */
-const find_lag = (share: number, { time_s }: Moment, { think_time }: AuraNumbers): number => wrap(time_s / think_time - share);
+/** A light that runs starts soft, so its head has no hard border. */
+const find_rise = (lag: number): number => 1 - Math.exp(-lag / HEAD_RISE);
 
-/** One thin line of cool light runs around the edge. It is thin at its head, and its tail goes to nothing. */
-export const run_line: FindLight = (share, moment, { numbers, thought }) => {
-  const { think_size, think_tail, think_strength } = numbers;
-  const lag = find_lag(share, moment, numbers);
-  const head = 1 - Math.exp(-lag / HEAD_RISE);
-  const tail = Math.exp(-lag / think_tail) * (1 - lag);
+/** One thin line of cool light is around the full edge. A bright part runs through it, and becomes weaker to its tail. */
+export const run_line: FindSpot = (lag, _, { numbers, thought }) => {
+  const { think_size, think_tail, think_strength, think_rest } = numbers;
+  const bright = find_rise(lag) * Math.exp(-lag / think_tail) * (1 - lag);
   const place = Math.min(lag / (2 * think_tail), 1) * (thought.length - 1.001);
-  return { color: mix_row(thought, place), size: think_size, reach: 0, strength: think_strength * head * tail };
+  return { color: mix_row(thought, place), size: think_size, reach: 0, strength: think_strength * mix(think_rest, 1, bright) };
 };
 
 /** The head of the line also lights the wall around it. */
-export const run_halo: FindLight = (share, moment, { numbers, thought }) => {
-  const { think_halo, think_glow } = numbers;
-  const lag = find_lag(share, moment, numbers);
-  return { color: thought[0] ?? [0, 0, 0, 0], size: think_halo, reach: 0, strength: think_glow * Math.exp(-lag / HALO_TAIL) };
-};
+export const run_halo: FindSpot = (lag, _, { numbers: { think_halo, think_glow }, thought }) => ({
+  color: thought[0] ?? [0, 0, 0, 0],
+  size: think_halo,
+  reach: 0,
+  strength: think_glow * find_rise(lag) * Math.exp(-lag / HALO_TAIL),
+});
 
 /** For a person who wants less motion: the same line, around the full edge. */
-export const hold_line: FindLight = (share, _, { numbers, thought }) => ({
-  color: mix_row(thought, share * thought.length),
+export const hold_line: FindSpot = (lag, _, { numbers, thought }) => ({
+  color: mix_row(thought, lag * thought.length),
   size: numbers.think_size,
   reach: 0,
   strength: numbers.think_strength * STILL_SHARE,
@@ -120,14 +122,24 @@ export const hold_line: FindLight = (share, _, { numbers, thought }) => ({
 /** Glows that are this share of their size apart look like one light. */
 const SPACING = 0.4;
 
-/** Adds one light to the field. The size is that of its smallest glow. */
-export function add_light(field: LightField, { width, height, corner, margin }: Box, find_light: FindLight, size: number, moment: Moment, look: AuraLook): void {
-  const spacing = Math.max(2, size * SPACING);
-  const count = Math.ceil((2 * (width + height)) / spacing);
-  trace_box(width, height, corner, count).forEach(({ x, y, right, down }, index) => {
-    const light = find_light(index / count, moment, look);
-    const strength = (light.strength * moment.presence * spacing) / light.size;
-    if (strength < 0.001) return;
-    field.add({ x: margin + x + right * light.reach, y: margin + y + down * light.reach, size: light.size, color: light.color, strength });
-  });
+export interface Light {
+  find_spot: FindSpot;
+  /** The size of its smallest glow. */
+  size: number;
+  /** The share of the edge where the light starts. A light that moves takes all its glows with it, so it does not flicker. */
+  start: number;
+}
+
+/** Adds one light to the field. */
+export function add_light(field: LightField, { width, height, corner, margin }: Box, { find_spot, size, start }: Light, moment: Moment, look: AuraLook): void {
+  const edge = trace_box(width, height, corner);
+  const count = Math.ceil(edge.length / Math.max(2, size * SPACING));
+  const spacing = edge.length / count;
+  for (let index = 0; index < count; index += 1) {
+    const lag = index / count;
+    const spot = find_spot(lag, moment, look);
+    const { x, y, right, down } = edge.find_place(wrap(start - lag));
+    const strength = (spot.strength * moment.presence * spacing) / spot.size;
+    field.add({ x: margin + x + right * spot.reach, y: margin + y + down * spot.reach, size: spot.size, color: spot.color, strength });
+  }
 }

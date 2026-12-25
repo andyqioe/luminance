@@ -1,25 +1,26 @@
 :root {
-  --aura-voice-1: #ff8a3d;
-  --aura-voice-2: #ffd2a8;
-  --aura-voice-3: #fff0d2;
-  --aura-voice-4: #ffc4ae;
+  --aura-voice-1: #ff6200;
+  --aura-voice-2: #ff8b3a;
+  --aura-voice-3: #ffb05c;
+  --aura-voice-4: #ff7657;
   --aura-thought-1: #fffdf6;
   --aura-thought-2: #eef6ee;
   --aura-thought-3: #cfe2f7;
   --aura-thought-4: #d8cff2;
-  --aura_voice_size: 44;
-  --aura_voice_growth: 54;
-  --aura_voice_reach: 12;
-  --aura_voice_strength: 1.05;
+  --aura_voice_size: 14;
+  --aura_voice_growth: 16;
+  --aura_voice_reach: 2;
+  --aura_voice_strength: 1.4;
   --aura_voice_waves: 2;
   --aura_voice_speed: 0.45;
   --aura_voice_turn: 14;
   --aura_think_size: 12;
-  --aura_think_halo: 58;
-  --aura_think_glow: 1.2;
-  --aura_think_tail: 0.2;
+  --aura_think_halo: 34;
+  --aura_think_glow: 0.9;
+  --aura_think_tail: 0.34;
   --aura_think_strength: 3.4;
-  --aura_think_time: 3.2;
+  --aura_think_rest: 0.12;
+  --aura_think_time: 3.6;
   --aura_fade_time: 0.6;
 }
 [data-theme="dark"] {
