@@ -75,78 +75,23 @@ float find_cloud(vec2 point, int seed) {
 }
 `;
 
-/** Snell and Fresnel. A slope is in px to the side for each px down to the wall. */
+/** How water bends a ray. A slope is in px to the side for each px down to the wall. */
 export const OPTICS = `
 uniform float u_index;
 uniform float u_dispersion;
 
-/** Cauchy's equation: the index of refraction of glass for one wavelength, in micrometres. */
+/** Cauchy's equation: the index of refraction for one wavelength, in micrometres. */
 float find_index(float wave_um) {
   return u_index + u_dispersion * 0.0042 * (1.0 / (wave_um * wave_um) - 2.897);
 }
 
-/** Fresnel: the share of the light that a surface of glass sends back. */
-float reflect_share(float cos_air, float index) {
-  float cos_glass = sqrt(1.0 - (1.0 - cos_air * cos_air) / (index * index));
-  float across = (cos_air - index * cos_glass) / (cos_air + index * cos_glass);
-  float along = (index * cos_air - cos_glass) / (index * cos_air + cos_glass);
-  return 0.5 * (across * across + along * along);
-}
-
-struct Passage {
-  /** How far the ray goes to the side in the glass, in px. */
-  vec2 shift;
-  /** The slope of the ray below the glass. */
-  vec2 slope;
-  /** The share of the light that goes through, from 0 to 1. */
-  float share;
-  /** The length of the way in the glass, in px. */
-  float path;
-};
-
-/** Sends a ray through a piece of glass with a curved front and a flat back. */
-Passage pass_glass(vec2 slope, vec2 rise, float depth, float index) {
-  Passage passage = Passage(vec2(0.0), slope, 0.0, depth);
+/** Snell's law: the slope of a ray below a sheet of water with waves on its front and a flat back. */
+vec2 bend_ray(vec2 slope, vec2 rise, float index) {
   vec3 ray = normalize(vec3(slope, -1.0));
   vec3 normal = normalize(vec3(-rise, 1.0));
-  float cos_front = -dot(ray, normal);
-  if (cos_front <= 0.0) return passage;
-
-  vec3 inside = refract(ray, normal, 1.0 / index);
-  vec2 side = inside.xy * index;
-  passage.shift = inside.xy / -inside.z * depth;
-  passage.path = depth / -inside.z;
-  // The back sends all the light back into the glass when the ray meets it at a low angle.
-  if (dot(side, side) >= 1.0) return passage;
-
-  float cos_back = sqrt(1.0 - dot(side, side));
-  passage.slope = side / cos_back;
-  passage.share = (1.0 - reflect_share(cos_front, index)) * (1.0 - reflect_share(cos_back, index));
-  return passage;
-}
-`;
-
-/** The form of one piece of glass: a box with round corners and a round edge. */
-export const BODY = `
-/** The centre and half of the size. */
-uniform vec4 u_box;
-/** The corner, the width of the round edge, the height and the space to the wall. */
-uniform vec4 u_form;
-uniform vec4 u_clip;
-
-/** The height of the glass, and its rise for each px from the edge to the middle. */
-vec2 find_height(float inset) {
-  const float ROUND = 2.2;
-  float share = clamp(inset / u_form.y, 0.0, 1.0);
-  float arc = 1.0 - pow(1.0 - share, ROUND);
-  float height = pow(arc, 1.0 / ROUND);
-  float rise = pow(1.0 - share, ROUND - 1.0) * pow(max(arc, 1e-3), 1.0 / ROUND - 1.0);
-  return u_form.z * vec2(height, min(rise / u_form.y, 2.4 / u_form.z));
-}
-
-float find_clip(vec2 point) {
-  vec2 inside = step(u_clip.xy, point) * step(point, u_clip.zw);
-  return inside.x * inside.y;
+  vec2 side = refract(ray, normal, 1.0 / index).xy * index;
+  // At a very low angle, no light comes out of the back. Such a ray goes far away.
+  return side / sqrt(max(1.0 - dot(side, side), 1e-4));
 }
 `;
 

@@ -1,14 +1,16 @@
-Luminance is a set of glass controls for Electron apps and web apps. It looks like opal glass on a painted wall, in the sun of the late morning: pale colours, soft strokes, and light that bends. Use this book to select a component and a token before you write a style of your own.
+Luminance is a set of glass controls for Electron apps and web apps. The controls are quiet: clear glass, warm greys, soft edges and flat type. The colour is behind them, on a painted wall that the sun reaches through moving water. Use this book to select a component and a token before you write a style of your own.
 
 ## Principles
 
 - **Content first.** Glass is for controls and navigation. Put them above the content, not in the content.
-- **One sun.** Put one `Daylight` around the window. It lights all the glass in it from the same side, and each control throws light and shadow on the wall. Do not draw a highlight, a glow or a shadow of your own.
-- **Light makes the colour.** Glass is white or clear. The pinks, the mints and the oranges come from light that splits in it, and from the wall behind it. Do not give a pane a colour of its own.
-- **Pale and light.** Large areas are pale and almost grey: a lilac grey in the shade, and a cream in the sun. Strong colour is only where light turns into shade, and there it is coral or orange.
-- **No burnt white.** The brightest line of light stays below pure white, and the paint shows through it.
-- **One warm action.** Apricot is the colour of the sun. Fill one button in a view with `lg-fill`. All other buttons stay clear.
-- **Soft edges.** Separate surfaces with light, blur and tone. Do not add an outline.
+- **Grey controls, coloured light.** The controls are grey, with a small warm tint of about 4%. Do not mix them with a neutral or a blue grey. Colour comes only from the wall, from the content of the app, and from `lg-destructive`.
+- **Flat type.** Letters have one solid colour. Do not give them a shadow, a glow, a gradient, an outline or a texture. Size, weight and space show what is important.
+- **One hint of sun.** `light-sun` is the only saturated colour. It is a thin line or a small crescent where sunlight bends, on less than about 1% of a view.
+- **Greys do the work.** The contrast is between greys, from almost black to a soft light grey. Do not use pure black or pure white for a surface or for text. White is only for labels on a filled button and for the thumb of a switch or a slider.
+- **A calm wall.** The brightest line of light stays below pure white, and the paint shows through it. Do not add a lamp, a hard ray or a white highlight.
+- **Soft edges.** Separate surfaces with blur, tone and a wide shadow. Do not add an outline.
+- **Glass needs a scene.** Put `Daylight`, a picture or content that scrolls behind the glass. On a flat page, the glass has nothing to bend.
+- **One primary action.** Fill one button in a view with `lg-fill`. All other buttons stay clear.
 - **Tokens before styles.** Change a token to change the look. Do not write a rule that overrides a component.
 
 ## Text
@@ -22,14 +24,15 @@ Luminance is a set of glass controls for Electron apps and web apps. It looks li
 
 ## Colour
 
-- Set text and icons in `lg-foreground`. It is a plum ink, not black. Set secondary text in `lg-muted`.
-- Use `lg-fill` only for the primary action, the slider and the progress bar. It is too light for text. The label on it is `fill-ink`.
+- Set text and icons in `lg-foreground`. Set secondary text in `lg-muted`.
+- Use `lg-fill` only for the primary action, the slider and the selected tab. It is a grey, not a hue.
 - Use `lg-destructive` only for an action that deletes data. Always add a verb, because colour alone is not sufficient.
-- Use `lg-on` only for a switch, a checkbox or a radio button that is on. The thumb or the mark also shows the state.
+- Use `lg-on` only for a switch that is on. The position of the thumb also shows the state.
 - Use the six `light-` colours only for light, as in an `Aura` or at the edge of the glass. Do not use them for text, a fill, an icon or a chart.
 - Use `light-sun` only where the glass brings sunlight together: the bottom right corner of a pane, or one short part of an `Aura`. Do not use it for text, a fill, an icon, a chart or a warning.
 - Use `lg-surface` for a panel that holds a form. It is almost opaque, so text stays clear on it.
 - Each colour has a light value and a dark value. The system appearance selects the value. To force one, set `data-theme="light"` or `data-theme="dark"` on an element.
+- In the dark theme, the opaque greys lean a little to red. The wall is plum at dusk, and a grey with a yellow tint looks green on it.
 
 Tokens with the note "Internal to Glisse" can change when Glisse changes. Change them only when a token without the note is not sufficient.
 
@@ -39,18 +42,18 @@ Text stays dark on light and light on dark. The limit for small text is 4.5:1. T
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| `lg-foreground` on a control | 10.1:1 | 4.6:1 |
-| `lg-foreground` on a card | 9.5:1 | 6.0:1 |
-| `lg-foreground` directly on the wall | 5.6:1 | 4.2:1 |
-| `lg-muted` on a card | 6.2:1 | 5.2:1 |
-| `lg-muted` on a control | 6.4:1 | 4.1:1 |
-| `lg-muted` directly on the wall | 4.1:1 | 3.7:1 |
-| `lg-placeholder` in a field | 5.5:1 | 4.0:1 |
-| `fill-ink` on `lg-fill` | 7.1:1 | 4.9:1 |
-| `destructive-ink` on `lg-destructive` | 5.7:1 | 7.1:1 |
-| `lg-destructive` as text on `lg-surface` | 5.4:1 | 4.8:1 |
+| `lg-foreground` on a control | 11.2:1 | 4.0:1 |
+| `lg-foreground` on a card | 11.8:1 | 5.1:1 |
+| `lg-foreground` directly on the wall | 8.5:1 | 4.0:1 |
+| `lg-muted` on a card | 8.1:1 | 4.3:1 |
+| `lg-muted` in a sidebar | 7.3:1 | 4.2:1 |
+| `lg-muted` directly on the wall | 6.3:1 | 3.5:1 |
+| `lg-placeholder` in a field | 7.3:1 | 3.7:1 |
+| White text on `lg-fill` | 9.7:1 | 4.8:1 |
+| White text on `lg-destructive` | 4.6:1 | 3.5:1 |
+| `lg-destructive` as text on `lg-surface` | 5.4:1 | 3.4:1 |
 
-On the brightest lines of light, some pairs fall below the limit in dark, and secondary text on the bare wall falls below it in light too. Put secondary text on glass, and always write the verb on an action that deletes.
+In light, all pairs are above the limit. In dark, some pairs fall below it where a bright line of light is directly behind the text. The middle value on a control is 5.5:1. Put secondary text on a card, and always write the verb on an action that deletes.
 
 ## Type
 
@@ -70,14 +73,12 @@ On the brightest lines of light, some pairs fall below the limit in dark, and se
 
 ## Light
 
-`Daylight` is the base of the look. The graphics processor calculates each picture from the laws of optics: the water moves, the glass bends and splits the light, and the light falls on the wall.
+`Daylight` is the background of a window. The graphics processor calculates its light from the laws of optics. It does not change the components on it.
 
 - Put the full window in one `Daylight`. The theme decides the time of the day: light is day, and dark is dusk.
 - Select one mood for the app. `PEARL` is a grey lilac, for an app that a person uses all day. `BLOSSOM` is rose on a light sky. `CITRUS` is mint and cream.
-- At dusk, a button with a colour has a lamp in it. This is the only thing in Luminance that makes its own light.
-- Keep a space of 12 px or more between controls. The light of each one falls on the wall, 30 to 45 px below it and to the right.
-- Do not put a picture between the glass and the wall. The glass bends only the wall, so it does not show the picture.
-- A computer without a graphics processor shows a still picture, with the glass of the stylesheet. Check both.
+- Put small text on glass. The water moves, so a bright line can come behind each part of the page.
+- A computer without a graphics processor shows a still picture. Check both.
 
 ## Glass
 
@@ -89,7 +90,7 @@ There are three kinds of glass. The controls select theirs. For a `Glass` card, 
 | Regular | Cards that hold text |
 | Clear | Pictures and video, with short bold text |
 
-In a `Daylight`, the glass bends the wall and throws light on it. Without one, and in a menu, a sheet or a dialog, the stylesheet draws the glass. These tokens set its light.
+These tokens set the light in the glass.
 
 | Token | What it does here |
 | --- | --- |
@@ -101,9 +102,9 @@ In a `Daylight`, the glass bends the wall and throws light on it. Without one, a
 
 ### Refraction at the edge
 
-The edge of the glass bends and splits the light. It is on by default. One attribute, `data-glisse-refraction`, controls it, in a `Daylight` and in the stylesheet.
+The edge of the glass bends and splits the light: warm at the top left and cool at the bottom right, with a small crescent of `light-sun` in the bottom right corner. It is on by default. One attribute, `data-glisse-refraction`, controls it.
 
-- Set `data-glisse-refraction="off"` on `<html>` to turn it off in the whole app, or on one element to turn it off there. The glass becomes flat, and keeps its blur.
+- Set `data-glisse-refraction="off"` on `<html>` to turn it off in the whole app, or on one element to turn it off there. The glass keeps its blur.
 - Set `data-glisse-refraction="on"` on an element to turn it on again inside a part where it is off. The nearest attribute wins.
 - In an app, give the person a `Switch` for it, with the label "Refraction".
 - Buttons with a fill show less of it, and so does the dark theme.
@@ -125,8 +126,9 @@ These Glisse properties have no token yet.
 - Movement uses springs. A pressed control becomes larger, and a thumb becomes a lens.
 - In a `Fluid`, the glass moves as water: it stretches, pinches off, joins and wobbles. Use it for one group of actions in a view, not for each button.
 - Colour and opacity changes use `lg-ease`.
+- The water on the wall moves slowly. The pointer makes small ripples on it.
 - The light in an `Aura` moves slowly. It takes 14 seconds for one turn while the app listens, and 5 seconds while it thinks.
-- When a person asks the system for less motion, the springs stop immediately. When a person asks for less transparency or more contrast, the glass becomes opaque. Do not write media queries for this.
+- When a person asks the system for less motion, the springs and the water stop immediately. When a person asks for less transparency or more contrast, the glass becomes opaque. Do not write media queries for this.
 
 ## Icons
 
@@ -140,7 +142,8 @@ These Glisse properties have no token yet.
 - Use one `TitleBar` in each window, across the full width. It moves the window and keeps clear of the native buttons.
 - Set `titleBarStyle: "hidden"` and `titleBarOverlay` on the `BrowserWindow`. Without `titleBarOverlay`, the bar cannot find the native buttons.
 - Put a `Sidebar` below the title bar for the primary navigation.
-- `Daylight` uses the graphics processor all the time, at 30 pictures a second. On a laptop that uses its battery, set `flow` to 0: then it works only when something moves.
+- Large glass surfaces use the graphics processor. If a window is slow, turn the refraction off.
+- `Daylight` makes 30 pictures a second, and the browser draws the glass above it again for each one. On a laptop that uses its battery, set `flow` to 0. Then the wall is still.
 
 ## Components by group
 
@@ -148,7 +151,7 @@ The Components section shows the components in this order.
 
 | Group | Component | Use it for |
 | --- | --- | --- |
-| Surfaces | `Daylight` | The light and the wall of a window |
+| Surfaces | `Daylight` | The wall and the light behind a window |
 | | `Fluid` | Actions that split and join as drops of water |
 | | `Glass` | A card or a pane |
 | Actions | `Button` | An action |

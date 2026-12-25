@@ -14,7 +14,7 @@ const NAMESPACE = "Luminance";
 const PROJECT_DIR = "dist-design/project";
 const DEFAULT_HEIGHT_PX = 220;
 
-/** The example of Daylight moves. The others get one still picture of its light, because the page shows all of them. */
+/** The wall moves only in the preview of Daylight. The others get one still picture of it, because the page shows all of them. */
 const LIVE_PREVIEW = "daylight";
 
 /** The components that need more height than the default. */
@@ -127,14 +127,10 @@ export declare enum DaylightMood {
   CITRUS = "citrus",
 }
 interface DaylightOptics {
-  /** The index of refraction of the glass. */
-  index: number;
-  /** The colour split. 1 is window glass. */
+  /** The colour split. 0.7 is real water. */
   dispersion: number;
   /** The slope of the light: px to the right and px down, for each px to the wall. */
   sun: [right: number, down: number];
-  /** The strength of the pearl layer on the glass. */
-  pearl: number;
   /** The height of the waves on the water. 0 is still water. */
   flow: number;
   /** How much the light follows the strokes of the brush, from 0 to 1. */
@@ -143,11 +139,11 @@ interface DaylightOptics {
   shade: number;
 }
 interface DaylightProps extends HTMLAttributes<HTMLDivElement> {
-  /** The colours of the wall behind the glass. */
+  /** The colours of the wall. */
   mood?: DaylightMood;
   /** Changes to the light. The other values keep their defaults. */
   optics?: Partial<DaylightOptics>;
-  /** Makes one picture, and a new one only after a change of the page. Between them, the graphics processor is free. */
+  /** Makes one picture, and a new one only after a change of the size, the theme or the light. */
   is_still?: boolean;
 }
 export declare function Daylight(props: DaylightProps): ReactElement;
@@ -181,13 +177,6 @@ async function write_component({ group, name, export_name }: CatalogEntry): Prom
   write_file(`components/${export_name}/README.md`, readFileSync(`${source_dir}/README.md`, "utf8"));
 }
 
-/** The cover shows two pictures. The page needs them in the file itself. */
-function write_cover(): void {
-  const read_picture = (theme: string): string => `data:image/webp;base64,${readFileSync(`design/cover/${theme}.webp`, "base64")}`;
-  const cover = readFileSync("design/cover.html", "utf8").replace("{{day}}", read_picture("day")).replace("{{night}}", read_picture("night"));
-  write_file("components/Cover/preview.html", cover);
-}
-
 function write_tokens(): void {
   const commit_id = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
   const meta = { source: "github", repo: "andyqioe/luminance", ref: `main@${commit_id}`, paths: { tokens: ["src/tokens/tokens.json"] } };
@@ -200,7 +189,7 @@ const entries = sort_entries(globSync("src/components/*/*/example.tsx").map((pat
 write_tokens();
 write_types();
 write_file("README.md", readFileSync("design/brand_book.md", "utf8"));
-write_cover();
+write_file("components/Cover/preview.html", readFileSync("design/cover.html", "utf8"));
 await write_bundle(entries);
 await Promise.all(entries.map(write_component));
 cpSync("design/backdrops", join(PROJECT_DIR, "assets/Backdrops"), { recursive: true });

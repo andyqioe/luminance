@@ -12,12 +12,40 @@
         position: relative;
         width: 960px;
         height: 288px;
-        background: url("{{day}}") center / cover;
         color: var(--lg-foreground);
         font-family: var(--font-sans);
       }
-      [data-theme="dark"] .cover {
-        background-image: url("{{night}}");
+      .pane {
+        position: absolute;
+        border-radius: var(--radius-card);
+        background: var(--lg-glass);
+        box-shadow: 0 16px 48px var(--lg-shadow);
+        backdrop-filter: blur(14px);
+      }
+      .card {
+        top: 48px;
+        left: 556px;
+        width: 180px;
+        height: 192px;
+      }
+      .capsule {
+        top: 48px;
+        left: 756px;
+        width: 148px;
+        height: 56px;
+      }
+      .fill {
+        top: 124px;
+        left: 756px;
+        width: 84px;
+        height: 40px;
+        background: var(--lg-fill);
+      }
+      .field {
+        top: 184px;
+        left: 756px;
+        width: 148px;
+        height: 56px;
       }
       .name {
         position: absolute;
@@ -40,8 +68,15 @@
     </style>
   </head>
   <body>
-    <!-- The two pictures are a Daylight: a ball of glass, a card, a filled button and a plain button. -->
-    <div class="cover">
+    <!--
+      The scene is the system itself: grey water, and a low sun on the waves. The panes are the four shapes
+      of the controls: card, capsule, filled button and field. Only lg-fill is opaque.
+    -->
+    <div class="cover backdrop">
+      <div class="pane card"></div>
+      <div class="pane capsule"></div>
+      <div class="pane fill"></div>
+      <div class="pane field"></div>
       <div class="name">
         <h1>Luminance</h1>
         <p>Glass controls for desktop windows and daily tools.</p>

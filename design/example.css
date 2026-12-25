@@ -18,12 +18,12 @@
   background: var(--backdrop) center / cover;
 }
 
-/* The still picture of a Daylight on a computer that cannot make a live one. */
+/* The wall of a Daylight on a computer that cannot make a live one. */
 .daylight {
   --daylight_still: var(--backdrop) center / cover;
 }
 
-/* The lab of the Daylight example: a control at the top, room for loose glass, and two groups at the bottom. */
+/* The example of Daylight: a control at the top, the wall in the middle, and two groups at the bottom. */
 .lab {
   position: relative;
   display: grid;
@@ -54,7 +54,7 @@
 
 @media (max-width: 560px) {
   .lab {
-    grid-template-rows: 348px auto auto;
+    grid-template-rows: 280px auto auto;
     grid-template-columns: 1fr;
   }
 

@@ -4,11 +4,11 @@ import { DEFAULT_OPTICS, type DaylightOptics } from "./optics";
 import { DaylightStage, type Scene } from "./stage";
 
 export interface DaylightProps extends HTMLAttributes<HTMLDivElement> {
-  /** The colours of the wall behind the glass. */
+  /** The colours of the wall. */
   mood?: DaylightMood;
   /** Changes to the light. The other values keep their defaults. */
   optics?: Partial<DaylightOptics>;
-  /** Makes one picture, and a new one only after a change of the page. Between them, the graphics processor is free. */
+  /** Makes one picture, and a new one only after a change of the size, the theme or the light. Between them, the graphics processor is free. */
   is_still?: boolean;
 }
 
@@ -17,7 +17,7 @@ type LendScene = (scene: Scene | undefined) => void;
 
 const StageContext = createContext<LendScene | undefined>(undefined);
 
-/** Lights all the glass in it with one sun. The graphics processor sends the light through water and glass to a painted wall. */
+/** Puts a painted wall behind its content. The graphics processor sends sunlight through moving water to that wall. */
 export function Daylight({ mood = DaylightMood.PEARL, optics, is_still = false, ...div_props }: DaylightProps): ReactElement {
   const scene: Scene = { mood, optics: { ...DEFAULT_OPTICS, ...optics } };
   const lend_scene = useContext(StageContext);

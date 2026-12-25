@@ -1,6 +1,6 @@
 import { Button, Daylight, DaylightMood, Glass, SegmentedControl, Slider } from "luminance";
 import { Plus } from "lucide-react";
-import { useState, type CSSProperties, type PointerEvent, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 const MOODS = [
   { value: DaylightMood.PEARL, label: "Pearl" },
@@ -10,52 +10,25 @@ const MOODS = [
 
 /** The part of the optics that the sliders change, each from 0 to 100. */
 interface Levels {
-  colors: number;
-  pearl: number;
   water: number;
+  colors: number;
   sun: number;
+  shade: number;
 }
 
 const LEVEL_NAMES: { key: keyof Levels; label: string }[] = [
-  { key: "colors", label: "Colour split" },
-  { key: "pearl", label: "Pearl" },
   { key: "water", label: "Water" },
+  { key: "colors", label: "Colour split" },
   { key: "sun", label: "Sun" },
+  { key: "shade", label: "Shade" },
 ];
 
-const FIRST_LEVELS: Levels = { colors: 45, pearl: 45, water: 45, sun: 50 };
-const ORB_STYLE: CSSProperties = { width: 168, height: 168, borderRadius: "50%" };
-const SLAB_STYLE: CSSProperties = { width: 190, height: 116, borderRadius: 36 };
+const FIRST_LEVELS: Levels = { water: 50, colors: 45, sun: 50, shade: 90 };
 
-/** Changes the levels to physical values. The middle of each slider is near the default. */
-function find_optics({ colors, pearl, water, sun }: Levels) {
-  const angle = ((sun - 50) / 50) * 1.1 + 0.87;
-  return { dispersion: colors / 5, pearl: pearl / 45, flow: water / 45, sun: [Math.cos(angle) * 0.96, Math.sin(angle) * 0.96] as [number, number] };
-}
-
-/** A person can move this glass, and see how its light moves. */
-function LooseGlass({ left, top, style, is_lens }: { left: string; top: number; style: CSSProperties; is_lens?: boolean }): ReactElement {
-  const [place, set_place] = useState({ x: 0, y: 0 });
-  const [grip, set_grip] = useState({ x: 0, y: 0 });
-
-  const take = (event: PointerEvent<HTMLDivElement>): void => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    set_grip({ x: event.clientX - place.x, y: event.clientY - place.y });
-  };
-  const move = (event: PointerEvent<HTMLDivElement>): void => {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    set_place({ x: event.clientX - grip.x, y: event.clientY - grip.y });
-  };
-
-  return (
-    <div
-      style={{ position: "absolute", left, top, translate: `${place.x}px ${place.y}px`, cursor: "grab", touchAction: "none" }}
-      onPointerDown={take}
-      onPointerMove={move}
-    >
-      <Glass variant="clear" data-lens={is_lens || undefined} style={style} />
-    </div>
-  );
+/** Changes the levels to physical values. The first levels give the defaults. */
+function find_optics({ water, colors, sun, shade }: Levels) {
+  const angle = 0.87 + ((sun - 50) / 50) * 1.1;
+  return { flow: water / 50, dispersion: colors / 5, shade: shade / 100, sun: [Math.cos(angle) * 0.96, Math.sin(angle) * 0.96] as [number, number] };
 }
 
 export default function DaylightExample(): ReactElement {
@@ -65,8 +38,6 @@ export default function DaylightExample(): ReactElement {
 
   return (
     <Daylight mood={mood} optics={find_optics(levels)} className="lab">
-      <LooseGlass left="31%" top={72} style={ORB_STYLE} is_lens />
-      <LooseGlass left="7%" top={250} style={SLAB_STYLE} />
       <SegmentedControl aria-label="Mood" items={MOODS} value={mood} onValueChange={pick_mood} />
       <div className="row">
         <Button size="lg" variant="filled">

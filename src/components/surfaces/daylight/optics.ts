@@ -3,14 +3,10 @@
 export type Rgb = [red: number, green: number, blue: number];
 
 export interface DaylightOptics {
-  /** The index of refraction of the glass. Window glass is 1.52, and diamond is 2.42. */
-  index: number;
-  /** How much the glass separates the colours of the light. 1 is window glass. */
+  /** How much the water separates the colours of the light. 0.7 is real water. */
   dispersion: number;
   /** The slope of the sunlight: px to the right and px down, for each px to the wall. */
   sun: [right: number, down: number];
-  /** The strength of the pearl layer on the glass. 0 is plain glass. */
-  pearl: number;
   /** The height of the waves on the water. 0 is still water. */
   flow: number;
   /** How much the light follows the strokes of the brush, from 0 to 1. */
@@ -19,7 +15,7 @@ export interface DaylightOptics {
   shade: number;
 }
 
-export const DEFAULT_OPTICS: DaylightOptics = { index: 1.5, dispersion: 9, sun: [0.62, 0.74], pearl: 1, flow: 1, brush: 0.66, shade: 0.9 };
+export const DEFAULT_OPTICS: DaylightOptics = { dispersion: 9, sun: [0.62, 0.74], flow: 1, brush: 0.66, shade: 0.9 };
 
 /** One slice of white light. */
 export interface Band {

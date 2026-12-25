@@ -65,12 +65,3 @@
     animation: none;
   }
 }
-
-/* The canvas shows this glass, so its own glass goes away. No state of a control, such as a press, can bring it back. */
-.daylight .lg-glass[data-lit] {
-  --edge_opacity: 0;
-
-  background: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-}

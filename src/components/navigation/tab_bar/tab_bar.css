@@ -1,5 +1,5 @@
-/* Glisse gives the selected tab the colour of the primary action. Here that is apricot, which is too light for a
-   label, so the selected tab uses the text colour. The shape behind it shows the selection. */
+/* Glisse gives the selected tab the colour of the primary action. Here that is a grey, which is weaker than
+   the other tabs, so the selected tab uses the text colour. The shape behind it shows the selection. */
 .lg-tab-bar.lg-tab-bar[data-icons] {
   --lg-tab-selected: var(--lg-foreground);
 }

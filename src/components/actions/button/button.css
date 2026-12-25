@@ -1,8 +1,0 @@
-/* Glisse makes the label of a button with a colour white. Apricot is too light for white, so the tokens give the colour of the label. */
-.lg-button.lg-button.lg-glass[data-variant="filled"] {
-  color: var(--fill-ink);
-}
-
-.lg-button.lg-button.lg-glass[data-destructive] {
-  color: var(--destructive-ink);
-}

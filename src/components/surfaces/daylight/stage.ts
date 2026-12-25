@@ -1,10 +1,9 @@
-import { read_time, type DaylightMood, type DayTime } from "./mood";
+import { read_time, type DaylightMood } from "./mood";
 import type { DaylightOptics } from "./optics";
 import type { Touch } from "./passes/water";
-import { PieceList } from "./pieces";
 import { Screen } from "./screen";
 
-/** Keeps the light in step with the page: size, scroll, theme, pointer and time. */
+/** Keeps the light in step with the page: size, theme, pointer and time. */
 
 export interface Scene {
   mood: DaylightMood;
@@ -12,20 +11,14 @@ export interface Scene {
 }
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-const DARK_THEME = "(prefers-color-scheme: dark)";
-/** Then the stylesheet makes its glass opaque, so the canvas shows only the wall. */
-const PLAIN_GLASS = "(prefers-reduced-transparency: reduce), (prefers-contrast: more)";
-/** The attributes that change what a piece of glass is, and those that an element around it can have. */
-const GLASS_ATTRIBUTES = ["class", "data-variant", "data-destructive", "data-tint", "data-lens", "open"];
-const PAGE_ATTRIBUTES = ["data-theme", "data-glisse-refraction"];
 
-/** Above the first limit, movement is not smooth. Above the second, the glass of the stylesheet is better. */
+/** Above the first limit, movement is not smooth. Above the second, a still picture is better. */
 const SLOW_FRAME_MS = 45;
 const LOST_FRAME_MS = 150;
 const WATCH_FRAMES = 24;
 
 const LONGEST_FRAME_S = 1 / 20;
-/** Slow waves need only every second frame, and a page that rests needs only a short look from time to time. */
+/** Slow waves need only every second frame. A still page needs only a short look from time to time. */
 const CALM_FRAME_MS = 30;
 const REST_FRAME_MS = 250;
 /** A still picture frees the graphics processor after this time without a change. */
@@ -44,19 +37,11 @@ export class DaylightStage {
   readonly #holder: HTMLElement;
   /** True when the water stands, and the graphics processor works only after a change of the page. */
   readonly #is_still: boolean;
-  readonly #pieces: PieceList;
   readonly #screen: Screen;
   readonly #reduced = matchMedia(REDUCED_MOTION);
-  readonly #dark = matchMedia(DARK_THEME);
-  readonly #plain = matchMedia(PLAIN_GLASS);
-  readonly #changes = new MutationObserver(() => this.#look_again());
-  readonly #page_changes = new MutationObserver(() => this.#look_again());
   readonly #views = new IntersectionObserver(([entry]) => this.#set_visible(entry?.isIntersecting ?? true));
   #scene: Scene;
-  #day_time: DayTime;
   #touch: Touch | undefined;
-  /** False when the page has new glass. */
-  #has_pieces = false;
   #is_visible = true;
   #last_picture = "";
   #time_s = 0;
@@ -72,13 +57,8 @@ export class DaylightStage {
     this.#holder = holder;
     this.#scene = scene;
     this.#is_still = is_still;
-    this.#pieces = new PieceList(root);
     this.#screen = new Screen(holder, is_still, () => this.#reopen());
-    this.#day_time = read_time(root);
     this.#views.observe(holder);
-    this.#changes.observe(root, { subtree: true, childList: true, attributeFilter: GLASS_ATTRIBUTES });
-    this.#page_changes.observe(document.documentElement, { subtree: true, attributeFilter: PAGE_ATTRIBUTES });
-    [this.#dark, this.#plain].forEach((query) => query.addEventListener("change", this.#look_again));
     root.addEventListener("pointermove", this.#trail_finger, { passive: true });
     root.addEventListener("pointerdown", this.#drop_finger, { passive: true });
     this.#start();
@@ -90,8 +70,7 @@ export class DaylightStage {
   }
 
   dispose(): void {
-    [this.#changes, this.#page_changes, this.#views].forEach((observer) => observer.disconnect());
-    [this.#dark, this.#plain].forEach((query) => query.removeEventListener("change", this.#look_again));
+    this.#views.disconnect();
     this.#root.removeEventListener("pointermove", this.#trail_finger);
     this.#root.removeEventListener("pointerdown", this.#drop_finger);
     this.#stop();
@@ -99,16 +78,14 @@ export class DaylightStage {
 
   #start(): void {
     this.#opened_ms = performance.now();
-    this.#has_pieces = false;
     this.#last_picture = "";
     this.#frame = requestAnimationFrame(this.#tick);
   }
 
-  /** Gives all the glass back to the stylesheet. */
+  /** The stylesheet shows its still picture again. */
   #stop(): void {
     cancelAnimationFrame(this.#frame);
     this.#screen.close();
-    this.#pieces.clear();
   }
 
   /** When the computer takes the graphics away again soon, the page has too many canvases. */
@@ -116,10 +93,6 @@ export class DaylightStage {
     this.#stop();
     if (performance.now() - this.#opened_ms > SHORT_LIFE_MS) this.#start();
   }
-
-  readonly #look_again = (): void => {
-    this.#has_pieces = false;
-  };
 
   #set_visible(is_visible: boolean): void {
     this.#is_visible = is_visible;
@@ -172,36 +145,27 @@ export class DaylightStage {
   #draw(now_ms: number, elapsed_s: number): void {
     const box = this.#holder.getBoundingClientRect();
     if (box.width < 1 || box.height < 1) return;
-    if (!this.#has_pieces) this.#find_pieces();
 
-    const bodies = this.#pieces.measure(box, elapsed_s);
-    const picture = this.#has_waves() ? "" : JSON.stringify([bodies, box.width, box.height, this.#day_time, this.#scene]);
-    // Without waves, a new picture is necessary only when something moved.
+    const day_time = read_time(this.#root);
+    const picture = this.#has_waves() ? "" : JSON.stringify([box.width, box.height, day_time, this.#scene]);
+    // Without waves, a new picture is necessary only when the size, the theme or the scene changed.
     if (picture && picture === this.#last_picture) return this.#rest_screen(now_ms);
     if (!this.#open_screen()) return;
 
     this.#time_s += this.#has_waves() ? elapsed_s : 0;
-    const view = { ...this.#scene, time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch, bodies, day_time: this.#day_time };
+    const view = { ...this.#scene, time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch, day_time };
     this.#screen.show(view, [Math.round(box.width), Math.round(box.height)]);
-    this.#pieces.mark();
     this.#touch = undefined;
     // After the first picture, the screen can rest immediately, because no person uses the page yet.
     this.#changed_ms = this.#last_picture ? now_ms : -REST_AFTER_MS;
     this.#last_picture = picture;
   }
 
-  #find_pieces(): void {
-    this.#has_pieces = true;
-    this.#day_time = read_time(this.#root);
-    if (this.#plain.matches) return this.#pieces.clear();
-    this.#pieces.find();
-  }
-
   /** Returns true when the screen can show a picture now. */
   #open_screen(): boolean {
     const { is_open, must_wait, is_ready } = this.#screen;
     if (is_open) return is_ready;
-    // Without a graphics processor, the glass of the stylesheet stays.
+    // Without a graphics processor, the still picture of the stylesheet stays.
     if (!must_wait && !this.#screen.open()) this.#stop();
     return false;
   }

@@ -33,12 +33,8 @@ interface Palette {
 interface Lamp {
   sun: Rgb;
   sky: Rgb;
-  /** The white that is in the glass. */
-  milk: Rgb;
   /** The light that goes far in the wall. */
   halo: Rgb;
-  /** The strength of the lamps in the glass that has a colour. */
-  lamp: number;
 }
 
 const PALETTES: Record<DaylightMood, Palette> = {
@@ -78,24 +74,20 @@ const PALETTES: Record<DaylightMood, Palette> = {
 const DAY_LAMP: Lamp = {
   sun: [0.48, 0.38, 0.215],
   sky: [0.63, 0.66, 0.765],
-  milk: [0.95, 0.94, 0.95],
   halo: [0.62, 0.13, 0.03],
-  lamp: 0.06,
 };
 
 const DUSK_LAMP: Lamp = {
   sun: [0.15, 0.092, 0.082],
   sky: [0.054, 0.058, 0.118],
-  milk: [0.36, 0.34, 0.44],
   halo: [0.05, 0.018, 0.028],
-  lamp: 0.95,
 };
 
 /** At dusk, each wall gets the light that keeps its colours clear. */
 const DUSK_LAMPS: Record<DaylightMood, Lamp> = {
   [DaylightMood.PEARL]: DUSK_LAMP,
   [DaylightMood.BLOSSOM]: { ...DUSK_LAMP, sun: [0.145, 0.078, 0.09], sky: [0.046, 0.054, 0.12] },
-  [DaylightMood.CITRUS]: { ...DUSK_LAMP, sun: [0.15, 0.086, 0.07], sky: [0.036, 0.053, 0.116], milk: [0.34, 0.35, 0.45] },
+  [DaylightMood.CITRUS]: { ...DUSK_LAMP, sun: [0.15, 0.086, 0.07], sky: [0.036, 0.053, 0.116] },
 };
 
 function read_hex(color: string): Rgb {
@@ -124,6 +116,6 @@ export function list_pigments(mood: DaylightMood): Inputs {
 }
 
 export function list_lamps(mood: DaylightMood, day_time: DayTime): Inputs {
-  const { sun, sky, milk, halo, lamp } = day_time === DayTime.DAY ? DAY_LAMP : DUSK_LAMPS[mood];
-  return { u_sun_color: sun, u_sky_color: sky, u_milk: milk, u_halo: halo, u_lamp: lamp };
+  const { sun, sky, halo } = day_time === DayTime.DAY ? DAY_LAMP : DUSK_LAMPS[mood];
+  return { u_sun_color: sun, u_sky_color: sky, u_halo: halo };
 }

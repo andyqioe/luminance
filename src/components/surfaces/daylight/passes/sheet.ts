@@ -27,10 +27,10 @@ void main() {
   ivec2 cell = ivec2(gl_VertexID % cells.x, gl_VertexID / cells.x);
   vec2 share = (vec2(cell) + 0.5) / vec2(cells);
   vec2 rise = texelFetch(u_slopes, cell, 0).xy;
-  Passage passage = pass_glass(u_sun, rise, 0.0, find_index(u_waves_um[gl_InstanceID]));
+  vec2 slope = bend_ray(u_sun, rise, find_index(u_waves_um[gl_InstanceID]));
   v_source = u_frame.xy + share * u_frame.zw;
   v_band = gl_InstanceID;
-  gl_Position = place(v_source + (passage.slope - u_sun) * u_reach);
+  gl_Position = place(v_source + (slope - u_sun) * u_reach);
 }
 `;
 
@@ -85,7 +85,7 @@ export class SheetPass implements Pass {
     this.programs = [this.#program];
   }
 
-  /** The light on the wall when there is no glass. */
+  /** The light behind the water. */
   get light(): Target | undefined {
     return this.#light;
   }

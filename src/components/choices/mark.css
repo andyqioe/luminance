@@ -1,5 +1,0 @@
-/* The mark in a checkbox and in a radio button is white, so its fill is the darker orange. */
-.lg-checkbox,
-.lg-radio input {
-  --lg-fill: var(--lg-on);
-}
