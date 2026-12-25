@@ -25,7 +25,7 @@ Luminance is a set of glass controls for Electron apps and web apps. The control
 ## Colour
 
 - Set text and icons in `lg-foreground`. Set secondary text in `lg-muted`.
-- Use `lg-fill` only for the primary action, the slider and the selected tab. It is a grey, not a hue.
+- Use `lg-fill` only for the primary action, the slider and the selected tab. It is a grey, not a hue. In the dark theme, the primary button uses `button-fill`: the same grey, but a part of the wall shows through it.
 - Use `lg-destructive` only for an action that deletes data. Always add a verb, because colour alone is not sufficient.
 - Use `lg-on` only for a switch that is on. The position of the thumb also shows the state.
 - Use the six `light-` colours only for light, as in an `Aura` or at the edge of the glass. Do not use them for text, a fill, an icon or a chart.
@@ -49,7 +49,7 @@ Text stays dark on light and light on dark. The limit for small text is 4.5:1. T
 | `lg-muted` in a sidebar | 7.2:1 | 4.2:1 |
 | `lg-muted` directly on the wall | 3.9:1 | 3.5:1 |
 | `lg-placeholder` in a field | 5.9:1 | 3.7:1 |
-| White text on `lg-fill` | 9.7:1 | 4.7:1 |
+| White text on the primary button | 9.7:1 | 4.6:1 |
 | White text on `lg-destructive` | 4.6:1 | 3.5:1 |
 | `lg-destructive` as text on `lg-surface` | 5.0:1 | 3.3:1 |
 

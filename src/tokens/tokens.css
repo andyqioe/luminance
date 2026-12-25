@@ -43,6 +43,7 @@
 :root,
 [data-theme="light"] {
   --lg-fill: #403f3d;
+  --button-fill: var(--lg-fill);
   --light-sun: #ff6200;
   --light-peach: #f6dccb;
   --light-rose: #f1d6d6;
@@ -95,6 +96,7 @@
 
 [data-theme="dark"] {
   --lg-fill: #79716e;
+  --button-fill: rgb(112 104 101 / 0.72);
   --light-sun: #ff6f14;
   --light-peach: #a99a90;
   --light-rose: #a5979a;
@@ -148,6 +150,7 @@
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) {
   --lg-fill: #79716e;
+  --button-fill: rgb(112 104 101 / 0.72);
   --light-sun: #ff6f14;
   --light-peach: #a99a90;
   --light-rose: #a5979a;

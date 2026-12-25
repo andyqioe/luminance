@@ -4,7 +4,7 @@ import type { Color, Palette } from "./light";
 
 /** What decides the colour of a drop: the kind of button on it. */
 const TINT_TOKENS: [selector: string, token: string][] = [
-  ['[data-variant="filled"]', "--lg-fill"],
+  ['[data-variant="filled"]', "--button-fill"],
   ["[data-destructive]", "--lg-destructive"],
   ["*", "--lg-field-glass"],
 ];

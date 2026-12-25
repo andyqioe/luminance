@@ -1,0 +1,4 @@
+/* Glisse makes the primary button opaque. With this token, the wall can show through it. */
+.lg-button.lg-button[data-variant="filled"] {
+  --lg-button-fill: var(--lg-tint, var(--button-fill));
+}
