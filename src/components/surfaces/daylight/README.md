@@ -12,6 +12,7 @@ Each picture follows the way of the light. All steps run on the graphics process
 | **Refraction** | Snell's law bends each ray where it goes into the water and where it comes out. |
 | **Colours** | Cauchy's equation gives each wavelength its own index of refraction. Seven slices of the spectrum come together with the CIE 1931 curves. |
 | **Light on the wall** | A net of beams goes through the water. Where the water makes a beam narrow, its light becomes strong. |
+| **The low sun** | In the sunset, a second light shines near the bottom of the view. It becomes weaker with the distance, as the light of a long lamp near a wall. |
 | **The wall** | Red light goes farther into the wall than blue light. So the edge of a bright place is coral. |
 
 The laws are real, but the colour split is about 12 times that of water. With the real amount, the light shows almost no colour.
@@ -43,7 +44,7 @@ It accepts all props of a `<div>`, and these:
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `mood` | `DaylightMood.PEARL \| BLOSSOM \| CITRUS` | `PEARL` |
+| `mood` | `DaylightMood.SUNSET \| PEARL \| BLOSSOM \| CITRUS` | `SUNSET` |
 | `optics` | `Partial<DaylightOptics>` | |
 | `is_still` | `boolean` | `false` |
 

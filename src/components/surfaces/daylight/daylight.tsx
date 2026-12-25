@@ -18,7 +18,7 @@ type LendScene = (scene: Scene | undefined) => void;
 const StageContext = createContext<LendScene | undefined>(undefined);
 
 /** Puts a painted wall behind its content. The graphics processor sends sunlight through moving water to that wall. */
-export function Daylight({ mood = DaylightMood.PEARL, optics, is_still = false, ...div_props }: DaylightProps): ReactElement {
+export function Daylight({ mood = DaylightMood.SUNSET, optics, is_still = false, ...div_props }: DaylightProps): ReactElement {
   const scene: Scene = { mood, optics: { ...DEFAULT_OPTICS, ...optics } };
   const lend_scene = useContext(StageContext);
   if (lend_scene) return <LentLight {...div_props} scene={scene} lend_scene={lend_scene} />;

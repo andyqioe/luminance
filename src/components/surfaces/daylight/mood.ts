@@ -10,6 +10,8 @@ export enum DaylightMood {
   BLOSSOM = "blossom",
   /** Mint and cream, with butter and orange. */
   CITRUS = "citrus",
+  /** Dusty blue at the top, then mauve and peach, and gold near the bottom. */
+  SUNSET = "sunset",
 }
 
 export enum DayTime {
@@ -35,6 +37,8 @@ interface Lamp {
   sky: Rgb;
   /** The light that goes far in the wall. */
   halo: Rgb;
+  /** The light of a low sun, near the bottom of the view. */
+  glow?: Rgb;
 }
 
 const PALETTES: Record<DaylightMood, Palette> = {
@@ -68,9 +72,21 @@ const PALETTES: Record<DaylightMood, Palette> = {
       ["#d9cde4", 0.02],
     ],
   },
+  [DaylightMood.SUNSET]: {
+    pigments: [
+      ["#dddfe2", 0.4],
+      ["#cddbe8", 0.14],
+      ["#d5dcd6", 0.1],
+      ["#dfd9e2", 0.02],
+      ["#ebe3d8", 0],
+      ["#c4d2e2", 0.02],
+    ],
+  },
 };
 
-/** The light of the day is the same for all walls. */
+const NO_LIGHT: Rgb = [0, 0, 0];
+
+/** The walls without a low sun have the same light in the day. */
 const DAY_LAMP: Lamp = {
   sun: [0.48, 0.38, 0.215],
   sky: [0.63, 0.66, 0.765],
@@ -83,11 +99,20 @@ const DUSK_LAMP: Lamp = {
   halo: [0.05, 0.018, 0.028],
 };
 
-/** At dusk, each wall gets the light that keeps its colours clear. */
-const DUSK_LAMPS: Record<DaylightMood, Lamp> = {
-  [DaylightMood.PEARL]: DUSK_LAMP,
-  [DaylightMood.BLOSSOM]: { ...DUSK_LAMP, sun: [0.145, 0.078, 0.09], sky: [0.046, 0.054, 0.12] },
-  [DaylightMood.CITRUS]: { ...DUSK_LAMP, sun: [0.15, 0.086, 0.07], sky: [0.036, 0.053, 0.116] },
+/** The light on each wall. At dusk, each one gets the light that keeps its colours clear. */
+const LAMPS: Record<DayTime, Record<DaylightMood, Lamp>> = {
+  [DayTime.DAY]: {
+    [DaylightMood.PEARL]: DAY_LAMP,
+    [DaylightMood.BLOSSOM]: DAY_LAMP,
+    [DaylightMood.CITRUS]: DAY_LAMP,
+    [DaylightMood.SUNSET]: { sun: [0.17, 0.122, 0.08], sky: [0.092, 0.212, 0.348], halo: [0.3, 0.1, 0.03], glow: [1.42, 0.71, 0.185] },
+  },
+  [DayTime.DUSK]: {
+    [DaylightMood.PEARL]: DUSK_LAMP,
+    [DaylightMood.BLOSSOM]: { ...DUSK_LAMP, sun: [0.145, 0.078, 0.09], sky: [0.046, 0.054, 0.12] },
+    [DaylightMood.CITRUS]: { ...DUSK_LAMP, sun: [0.15, 0.086, 0.07], sky: [0.036, 0.053, 0.116] },
+    [DaylightMood.SUNSET]: { sun: [0.066, 0.057, 0.052], sky: [0.017, 0.042, 0.085], halo: [0.2, 0.07, 0.03], glow: [0.31, 0.106, 0.01] },
+  },
 };
 
 function read_hex(color: string): Rgb {
@@ -116,6 +141,6 @@ export function list_pigments(mood: DaylightMood): Inputs {
 }
 
 export function list_lamps(mood: DaylightMood, day_time: DayTime): Inputs {
-  const { sun, sky, halo } = day_time === DayTime.DAY ? DAY_LAMP : DUSK_LAMPS[mood];
-  return { u_sun_color: sun, u_sky_color: sky, u_halo: halo };
+  const { sun, sky, halo, glow = NO_LIGHT } = LAMPS[day_time][mood];
+  return { u_sun_color: sun, u_sky_color: sky, u_halo: halo, u_glow_color: glow };
 }

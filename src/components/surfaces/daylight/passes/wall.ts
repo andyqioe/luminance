@@ -12,6 +12,8 @@ uniform vec3 u_sun_color;
 uniform vec3 u_sky_color;
 /** The colour of the light that goes far in the wall. */
 uniform vec3 u_halo;
+/** The colour of a low sun. */
+uniform vec3 u_glow_color;
 in vec2 v_point;
 out vec4 color;
 
@@ -28,6 +30,14 @@ vec3 find_sun(vec2 spot) {
   return sun / (1.0 + max(sun - 1.6, 0.0) * 0.3);
 }
 
+/** The light of a low sun, as from a long lamp near the wall: h² / (h² + d²). All heights are shares of the view. */
+float find_glow(float height) {
+  const float LAMP_HEIGHT = 0.92;
+  const float LAMP_DISTANCE = 0.115;
+  float away = (height - LAMP_HEIGHT) / LAMP_DISTANCE;
+  return 1.0 / (1.0 + away * away);
+}
+
 /** Bright light goes to white slowly, as on film, and the cloth of the canvas shows a little. */
 vec3 finish(vec3 light, vec2 pixel) {
   const float KNEE = 0.74;
@@ -42,10 +52,16 @@ vec3 finish(vec3 light, vec2 pixel) {
 
 void main() {
   vec2 spot = v_point / u_size;
-  float relief = 1.0 + (texture(u_strokes, spot).z - 0.5) * 0.06;
+  vec4 stroke = texture(u_strokes, spot);
+  float relief = 1.0 + (stroke.z - 0.5) * 0.06;
   // The window is at the top left, so that side of the room gets more of the sky.
   float room = mix(1.06, 0.92, smoothstep(0.0, 1.0, dot(spot, vec2(0.5))));
-  vec3 energy = u_sky_color * room + u_sun_color * find_sun(spot);
+  // A stroke has the light of a place near its middle.
+  float height = (v_point.y - stroke.y * 0.6) / u_size.y;
+  vec3 sun = find_sun(spot);
+  // A part of the low sun also comes through the water.
+  vec3 glow = u_glow_color * find_glow(height) * mix(vec3(1.0), sun, 0.2);
+  vec3 energy = u_sky_color * room + glow + u_sun_color * sun;
   color = vec4(finish(texture(u_paint, spot).rgb * energy * relief, gl_FragCoord.xy), 1.0);
 }
 `;

@@ -125,6 +125,7 @@ export declare enum DaylightMood {
   PEARL = "pearl",
   BLOSSOM = "blossom",
   CITRUS = "citrus",
+  SUNSET = "sunset",
 }
 interface DaylightOptics {
   /** The colour split. 0.7 is real water. */

@@ -52,10 +52,10 @@
   --light-butter: #f5efd7;
   --lg-on: #4b4a48;
   --lg-destructive: #914d46;
-  --lg-foreground: #171716;
-  --lg-muted: rgb(23 23 22 / 0.84);
+  --lg-foreground: #0f0f0e;
+  --lg-muted: rgb(15 15 14 / 0.92);
   --lg-placeholder: rgb(23 23 22 / 0.78);
-  --lg-segment-label: #171716;
+  --lg-segment-label: #0f0f0e;
   --lg-input-clear: rgb(40 40 39 / 0.6);
   --lg-glass: rgb(254 250 244 / 0.44);
   --lg-glass-active: rgb(254 250 244 / 0.62);
@@ -94,7 +94,7 @@
 }
 
 [data-theme="dark"] {
-  --lg-fill: #7b6f70;
+  --lg-fill: #79716e;
   --light-sun: #ff6f14;
   --light-peach: #a99a90;
   --light-rose: #a5979a;
@@ -102,7 +102,7 @@
   --light-sky: #929ea8;
   --light-aqua: #92a29d;
   --light-butter: #a8a499;
-  --lg-on: #b7adad;
+  --lg-on: #b6aeaa;
   --lg-destructive: #c9756b;
   --lg-foreground: #f8f5f0;
   --lg-muted: rgb(246 243 238 / 0.88);
@@ -116,7 +116,7 @@
   --lg-sidebar-glass: rgb(71 70 68 / 0.48);
   --lg-field-glass: rgb(80 75 75 / 0.34);
   --lg-field-glass-active: rgb(116 109 109 / 0.46);
-  --lg-surface: rgb(61 54 54 / 0.93);
+  --lg-surface: rgb(58 55 54 / 0.93);
   --lg-scrim: rgb(35 35 34 / 0.4);
   --lg-edge: rgb(239 235 229 / 0.05);
   --lg-field-outline: rgb(21 21 20 / 0.1);
@@ -147,7 +147,7 @@
 
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) {
-  --lg-fill: #7b6f70;
+  --lg-fill: #79716e;
   --light-sun: #ff6f14;
   --light-peach: #a99a90;
   --light-rose: #a5979a;
@@ -155,7 +155,7 @@
   --light-sky: #929ea8;
   --light-aqua: #92a29d;
   --light-butter: #a8a499;
-  --lg-on: #b7adad;
+  --lg-on: #b6aeaa;
   --lg-destructive: #c9756b;
   --lg-foreground: #f8f5f0;
   --lg-muted: rgb(246 243 238 / 0.88);
@@ -169,7 +169,7 @@
   --lg-sidebar-glass: rgb(71 70 68 / 0.48);
   --lg-field-glass: rgb(80 75 75 / 0.34);
   --lg-field-glass-active: rgb(116 109 109 / 0.46);
-  --lg-surface: rgb(61 54 54 / 0.93);
+  --lg-surface: rgb(58 55 54 / 0.93);
   --lg-scrim: rgb(35 35 34 / 0.4);
   --lg-edge: rgb(239 235 229 / 0.05);
   --lg-field-outline: rgb(21 21 20 / 0.1);

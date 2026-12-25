@@ -1,4 +1,4 @@
-Luminance is a set of glass controls for Electron apps and web apps. The controls are quiet: clear glass, warm greys, soft edges and flat type. The colour is behind them, on a painted wall that the sun reaches through moving water. Use this book to select a component and a token before you write a style of your own.
+Luminance is a set of glass controls for Electron apps and web apps. The controls are quiet: clear glass, warm greys, soft edges and flat type. The colour is behind them, on a painted wall in the last sun: dusty blue, mauve, peach and gold. Use this book to select a component and a token before you write a style of your own.
 
 ## Principles
 
@@ -32,28 +32,28 @@ Luminance is a set of glass controls for Electron apps and web apps. The control
 - Use `light-sun` only where the glass brings sunlight together: the bottom right corner of a pane, or one short part of an `Aura`. Do not use it for text, a fill, an icon, a chart or a warning.
 - Use `lg-surface` for a panel that holds a form. It is almost opaque, so text stays clear on it.
 - Each colour has a light value and a dark value. The system appearance selects the value. To force one, set `data-theme="light"` or `data-theme="dark"` on an element.
-- In the dark theme, the opaque greys lean a little to red. The wall is plum at dusk, and a grey with a yellow tint looks green on it.
+- In the dark theme, the opaque greys lean a little to red. The wall is blue or plum at dusk, and a grey with a yellow tint looks green on it.
 
 Tokens with the note "Internal to Glisse" can change when Glisse changes. Change them only when a token without the note is not sufficient.
 
 ### Contrast
 
-Text stays dark on light and light on dark. The limit for small text is 4.5:1. The table shows the worst 1% of the pixels below the text, in the three moods of `Daylight`. The other pixels are better.
+Text stays dark on light and light on dark. The limit for small text is 4.5:1. The table shows the worst 1% of the pixels below the text, in the four moods of `Daylight`. The other pixels are better.
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| `lg-foreground` on a control | 11.2:1 | 4.0:1 |
-| `lg-foreground` on a card | 11.8:1 | 5.1:1 |
-| `lg-foreground` directly on the wall | 8.5:1 | 4.0:1 |
-| `lg-muted` on a card | 8.1:1 | 4.3:1 |
-| `lg-muted` in a sidebar | 7.3:1 | 4.2:1 |
-| `lg-muted` directly on the wall | 6.3:1 | 3.5:1 |
-| `lg-placeholder` in a field | 7.3:1 | 3.7:1 |
-| White text on `lg-fill` | 9.7:1 | 4.8:1 |
+| `lg-foreground` on a control | 8.1:1 | 4.0:1 |
+| `lg-foreground` on a card | 9.8:1 | 5.1:1 |
+| `lg-foreground` directly on the wall | 4.2:1 | 4.0:1 |
+| `lg-muted` on a card | 8.7:1 | 4.3:1 |
+| `lg-muted` in a sidebar | 7.2:1 | 4.2:1 |
+| `lg-muted` directly on the wall | 3.9:1 | 3.5:1 |
+| `lg-placeholder` in a field | 5.9:1 | 3.7:1 |
+| White text on `lg-fill` | 9.7:1 | 4.7:1 |
 | White text on `lg-destructive` | 4.6:1 | 3.5:1 |
-| `lg-destructive` as text on `lg-surface` | 5.4:1 | 3.4:1 |
+| `lg-destructive` as text on `lg-surface` | 5.0:1 | 3.3:1 |
 
-In light, all pairs are above the limit. In dark, some pairs fall below it where a bright line of light is directly behind the text. The middle value on a control is 5.5:1. Put secondary text on a card, and always write the verb on an action that deletes.
+In light, only text directly on the wall falls below the limit: the blue at the top of the sunset is a middle tone. Put only titles there. In dark, some pairs fall below the limit where a bright line of light is directly behind the text. The middle value on a control is 5.7:1. Put secondary text on a card, and always write the verb on an action that deletes.
 
 ## Type
 
@@ -76,7 +76,7 @@ In light, all pairs are above the limit. In dark, some pairs fall below it where
 `Daylight` is the background of a window. The graphics processor calculates its light from the laws of optics. It does not change the components on it.
 
 - Put the full window in one `Daylight`. The theme decides the time of the day: light is day, and dark is dusk.
-- Select one mood for the app. `PEARL` is a grey lilac, for an app that a person uses all day. `BLOSSOM` is rose on a light sky. `CITRUS` is mint and cream.
+- Select one mood for the app. `SUNSET` is dusty blue that becomes peach, and gold near the bottom of the window. `PEARL` is a grey lilac, for an app that a person uses all day. `BLOSSOM` is rose on a light sky. `CITRUS` is mint and cream.
 - Put small text on glass. The water moves, so a bright line can come behind each part of the page.
 - A computer without a graphics processor shows a still picture. Check both.
 

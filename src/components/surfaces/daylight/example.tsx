@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { useState, type ReactElement } from "react";
 
 const MOODS = [
+  { value: DaylightMood.SUNSET, label: "Sunset" },
   { value: DaylightMood.PEARL, label: "Pearl" },
   { value: DaylightMood.BLOSSOM, label: "Blossom" },
   { value: DaylightMood.CITRUS, label: "Citrus" },
@@ -32,9 +33,9 @@ function find_optics({ water, colors, sun, shade }: Levels) {
 }
 
 export default function DaylightExample(): ReactElement {
-  const [mood, set_mood] = useState(DaylightMood.PEARL);
+  const [mood, set_mood] = useState(DaylightMood.SUNSET);
   const [levels, set_levels] = useState(FIRST_LEVELS);
-  const pick_mood = (value: string): void => set_mood(MOODS.find((item) => item.value === value)?.value ?? DaylightMood.PEARL);
+  const pick_mood = (value: string): void => set_mood(MOODS.find((item) => item.value === value)?.value ?? DaylightMood.SUNSET);
 
   return (
     <Daylight mood={mood} optics={find_optics(levels)} className="lab">

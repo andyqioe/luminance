@@ -2,14 +2,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/gallery/dusk.webp">
-  <img alt="The gallery: grey glass controls on a painted wall, with sunlight on it." src="design/gallery/day.webp">
+  <img alt="The gallery: grey glass controls on a painted wall at sunset." src="design/gallery/day.webp">
 </picture>
 
 Luminance is a design system of glass controls for Electron apps and web apps. It uses React.
 
 The components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Daylight`, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
 
-The controls are quiet: clear glass, warm greys, soft edges and flat type. The colour is behind them, on a painted wall that the sun reaches through moving water. `Daylight` calculates that light on the graphics processor, from the laws of optics.
+The controls are quiet: clear glass, warm greys, soft edges and flat type. The colour is behind them, on a painted wall in the last sun: dusty blue, mauve, peach and gold. The light reaches it through moving water. `Daylight` calculates that light on the graphics processor, from the laws of optics.
 
 ## Start
 
