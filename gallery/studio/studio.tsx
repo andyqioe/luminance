@@ -56,6 +56,17 @@ function find_groups(text: string): ControlGroup[] {
   })).filter(({ controls }) => controls.length > 0);
 }
 
+/** A page in a frame can be without access to the clipboard. Then the browser copies the selected text. */
+async function copy_field(field: HTMLTextAreaElement): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(field.value);
+    return true;
+  } catch {
+    field.select();
+    return document.execCommand("copy");
+  }
+}
+
 /** The speed that a person sees. It falls when the graphics processor has too much work. */
 function FrameRate(): ReactElement {
   const [rate, set_rate] = useState(0);
@@ -75,7 +86,7 @@ function FrameRate(): ReactElement {
     frame = requestAnimationFrame(count_frame);
     return () => cancelAnimationFrame(frame);
   }, []);
-  return <p className="muted">Your screen shows {rate} pictures a second.</p>;
+  return <p className="muted">Your screen shows {rate || "…"} pictures a second.</p>;
 }
 
 export interface StudioProps {
@@ -114,14 +125,9 @@ export function Studio({ look, view, set_look }: StudioProps): ReactElement {
     set_last_look(last_look ? undefined : look);
   };
   const copy_look = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(write_look(look));
-      set_copied(true);
-      setTimeout(() => set_copied(false), COPIED_MS);
-    } catch {
-      // Without access to the clipboard, a person can copy the text from the field.
-      text_ref.current?.select();
-    }
+    if (!text_ref.current) return;
+    set_copied(await copy_field(text_ref.current));
+    setTimeout(() => set_copied(false), COPIED_MS);
   };
 
   const is_searching = search_text.trim() !== "";

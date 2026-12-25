@@ -1,5 +1,7 @@
 /* The panel with all numbers. It lies next to the content, as the sidebar does. */
 .studio {
+  --row_width: 280px;
+
   display: flex;
   flex: none;
   flex-direction: column;
@@ -39,11 +41,16 @@
 .studio_body {
   flex: 1;
   min-height: 0;
-  padding: 0 var(--space-4) var(--space-4);
+  padding: 0 0 var(--space-4) var(--space-4);
   border-radius: 0 0 var(--lg-sidebar-radius) var(--lg-sidebar-radius);
-  overflow: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+
+/* The rows have a fixed width, so a scrollbar goes into the space at the right of them. */
+.studio_body > * {
+  width: var(--row_width);
 }
 
 .studio p {
@@ -209,6 +216,7 @@
   color: inherit;
   font: 400 11px/15px var(--font-mono);
   resize: vertical;
+  scrollbar-width: thin;
 }
 
 /* The samples on the wall. They have two columns when there is space for them. */
@@ -274,6 +282,8 @@
 
 @media (max-width: 767px) {
   .studio {
+    --row_width: calc(100vw - 2 * var(--space-2) - 2 * var(--space-4));
+
     left: var(--space-2);
     width: auto;
   }

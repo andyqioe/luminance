@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/gallery/dusk.webp">
-  <img alt="The gallery: grey glass controls on a painted wall at sunset." src="design/gallery/day.webp">
+  <img alt="The gallery: grey glass controls on a painted wall at sunset, and the studio with its sliders." src="design/gallery/day.webp">
 </picture>
 
 Luminance is a design system of glass controls for Electron apps and web apps. It uses React.
