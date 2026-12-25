@@ -1,14 +1,9 @@
 import { read_color, read_numbers, type Color } from "../../../tokens/read_tokens";
 import { LightField } from "./field";
 import { add_light, AURA_NAMES, hold_line, listen, run_halo, run_line, type AuraLook, type Box, type Light } from "./light";
+import { AuraState } from "./state";
 
 /** Paints the light of an Aura while there is some. It uses nothing when the app is idle. */
-
-export enum AuraState {
-  IDLE = "idle",
-  LISTENING = "listening",
-  THINKING = "thinking",
-}
 
 const VOICE_TOKENS = ["--aura_voice_1", "--aura_voice_2", "--aura_voice_3", "--aura_voice_4"];
 const THOUGHT_TOKENS = ["--aura_thought_1", "--aura_thought_2", "--aura_thought_3", "--aura_thought_4"];

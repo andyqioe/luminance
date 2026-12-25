@@ -103,6 +103,7 @@ async function write_bundle(entries: CatalogEntry[]): Promise<void> {
 /** The components that Glisse does not have. `npm run build` makes these files. */
 const OWN_TYPES = [
   "window/title_bar/title_bar",
+  "status/aura/state",
   "status/aura/aura",
   "surfaces/fluid/fluid",
   "surfaces/daylight/daylight",

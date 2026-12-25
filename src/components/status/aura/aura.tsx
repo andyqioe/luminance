@@ -1,5 +1,6 @@
 import { useEffect, useRef, type HTMLAttributes, type ReactElement } from "react";
-import { AuraStage, AuraState } from "./stage";
+import { AuraStage } from "./stage";
+import { AuraState } from "./state";
 
 export interface AuraProps extends HTMLAttributes<HTMLDivElement> {
   state?: AuraState;
