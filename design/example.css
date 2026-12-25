@@ -33,7 +33,7 @@
   gap: var(--space-5);
   box-sizing: border-box;
   width: 100%;
-  min-height: 540px;
+  min-height: 480px;
   padding: var(--space-5);
   border-radius: var(--radius-card);
 }
