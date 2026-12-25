@@ -122,6 +122,8 @@ export class WaterPass implements Pass {
   #cell_px = 1;
   #sheet: Sheet | undefined;
   #rest_s = 0;
+  /** A fast screen can have a picture without a step, so a touch waits for the next step. */
+  #push: Touch | undefined;
   /** The place of each long wave in its turn, at this time. So a wave does not jump when a number changes. */
   #phases = Array.from({ length: WAVE_LIMIT }, (_, index) => index * 2.399963);
   #time_s = 0;
@@ -156,10 +158,10 @@ export class WaterPass implements Pass {
   /** Moves the water. A touch pushes it down one time. */
   move(frame_s: number, touch: Touch | undefined, optics: Optics): void {
     this.#rest_s += frame_s;
-    let push = touch;
+    this.#push = touch ?? this.#push;
     while (this.#rest_s >= STEP_S) {
-      this.#take_step(push ?? NO_TOUCH, optics);
-      push = undefined;
+      this.#take_step(this.#push ?? NO_TOUCH, optics);
+      this.#push = undefined;
       this.#rest_s -= STEP_S;
     }
   }
