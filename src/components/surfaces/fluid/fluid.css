@@ -25,7 +25,7 @@
 
 /* Only Chromium, and so Electron, can bend the page behind an element. */
 .fluid_body[data-bends="true"] {
-  backdrop-filter: blur(1.2px) saturate(var(--lg-field-saturate)) var(--fluid_bend);
+  backdrop-filter: blur(1.2px) saturate(var(--lg-field-saturate)) var(--fluid_lens);
 }
 
 [data-glisse-refraction="off"] .fluid_body[data-bends="true"] {

@@ -1,15 +1,18 @@
-import type { DaylightLamp, Pigment, Rgb } from "../mood";
+import type { Color } from "../../../../tokens/read_tokens";
+import type { Lamp, LampName, Scene } from "../scene";
 import type { Inputs } from "./program";
 
-/** Gives the numbers and the colours of a picture to the shaders. */
+/** Gives the numbers and the colours of a scene to the shaders. */
+
+export type Rgb = [red: number, green: number, blue: number];
 
 /** `shade` becomes `u_shade`. */
 export const name_numbers = (numbers: Record<string, number>): Inputs =>
   Object.fromEntries(Object.entries(numbers).map(([name, number]) => [`u_${name}`, number]));
 
-function read_hex(color: string): Rgb {
-  const number = parseInt(color.slice(1), 16);
-  return [(number >> 16) & 255, (number >> 8) & 255, number & 255].map((level) => {
+/** A screen shows dark colours with more numbers than light has, so the light needs this change. */
+function find_light([red, green, blue]: Color): Rgb {
+  return [red, green, blue].map((level) => {
     const share = level / 255;
     return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
   }) as Rgb;
@@ -27,14 +30,13 @@ function enter_oklab([red, green, blue]: Rgb): Rgb {
   ];
 }
 
-export const name_pigments = (pigments: Pigment[]): Inputs => ({
-  u_pigments: pigments.flatMap(({ color }) => enter_oklab(read_hex(color))),
-  u_shares: pigments.map(({ share }) => share),
+export const name_paints = ({ paints, amounts }: Scene): Inputs => ({
+  u_paints: paints.flatMap((color) => enter_oklab(find_light(color))),
+  u_amounts: amounts,
 });
 
-export const name_lamp = ({ sun, sky, halo, glow }: DaylightLamp): Inputs => ({
-  u_sun_color: sun,
-  u_sky_color: sky,
-  u_halo_color: halo,
-  u_glow_color: glow,
-});
+const find_lamp = ({ color, strength }: Lamp): number[] => find_light(color).map((channel) => channel * strength);
+
+/** `sky` becomes `u_sky_color`. */
+export const name_lamps = (lamps: Record<LampName, Lamp>): Inputs =>
+  Object.fromEntries(Object.entries(lamps).map(([name, lamp]) => [`u_${name}_color`, find_lamp(lamp)]));

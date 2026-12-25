@@ -10,8 +10,8 @@ export enum AuraState {
   THINKING = "thinking",
 }
 
-const VOICE_TOKENS = ["--aura-voice-1", "--aura-voice-2", "--aura-voice-3", "--aura-voice-4"];
-const THOUGHT_TOKENS = ["--aura-thought-1", "--aura-thought-2", "--aura-thought-3", "--aura-thought-4"];
+const VOICE_TOKENS = ["--aura_voice_1", "--aura_voice_2", "--aura_voice_3", "--aura_voice_4"];
+const THOUGHT_TOKENS = ["--aura_thought_1", "--aura_thought_2", "--aura_thought_3", "--aura_thought_4"];
 
 /** The light follows a loud voice at once, and goes back slowly. */
 const RISE_S = 0.07;

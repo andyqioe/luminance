@@ -15,44 +15,47 @@ import {
   Switch,
   TitleBar,
   ToolbarTitle,
-  type DaylightMood,
 } from "luminance";
 import { SlidersHorizontal } from "lucide-react";
 import { useLayoutEffect, useMemo, useState, type ReactElement } from "react";
-import { capitalize } from "../design/catalog";
-import { APPEARANCE_ITEMS, useAppearance, useDayTime } from "./appearance";
-import { entries, entry_groups, type GalleryEntry } from "./examples";
+import { APPEARANCE_ITEMS, useAppearance, useTheme } from "./appearance";
+import type { FoundationProps } from "./pages/foundations";
+import { PAGE_GROUPS, PAGES, type GalleryPage } from "./pages/pages";
 import { useRefraction } from "./refraction";
-import { make_scene } from "./studio/look";
-import { Showcase } from "./studio/showcase";
+import { list_properties } from "./studio/design";
 import { Studio } from "./studio/studio";
-import { apply_styles } from "./studio/styles";
-import { useLook } from "./studio/use_look";
+import { apply_design } from "./studio/styles";
+import { useDesign } from "./studio/use_design";
 
-/** The page of this component shows the samples of the studio, because the wall of the gallery is a Daylight. */
-const FIRST_NAME = "daylight";
+const FIRST_NAME = "overview";
 
-function GroupRows({ members }: { members: GalleryEntry[] }): ReactElement {
+const find_page = (name: string): GalleryPage => {
+  const page = PAGES.find((other) => other.name === name);
+  if (!page) throw new Error(`No page has the name: ${name}`);
+  return page;
+};
+
+function PageRows({ pages }: { pages: GalleryPage[] }): ReactElement {
   return (
     <SidebarMenu>
-      {members.map(({ name, export_name }) => (
+      {pages.map(({ name, title }) => (
         <SidebarMenuItem key={name}>
-          <SidebarMenuButton value={name}>{export_name}</SidebarMenuButton>
+          <SidebarMenuButton value={name}>{title}</SidebarMenuButton>
         </SidebarMenuItem>
       ))}
     </SidebarMenu>
   );
 }
 
-function CatalogSidebar({ open_name, on_open }: { open_name: string; on_open: (name: string) => void }): ReactElement {
+function PageSidebar({ open_name, on_open }: { open_name: string; on_open: (name: string) => void }): ReactElement {
   return (
-    <Sidebar aria-label="Components" value={open_name} onValueChange={on_open}>
+    <Sidebar aria-label="Pages" value={open_name} onValueChange={on_open}>
       <SidebarContent>
-        {entry_groups.map(({ group, members }) => (
+        {PAGE_GROUPS.map(({ group, pages }) => (
           <SidebarGroup key={group}>
-            <SidebarGroupLabel>{capitalize(group)}</SidebarGroupLabel>
+            <SidebarGroupLabel>{group}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <GroupRows members={members} />
+              <PageRows pages={pages} />
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
@@ -61,11 +64,11 @@ function CatalogSidebar({ open_name, on_open }: { open_name: string; on_open: (n
   );
 }
 
-function Page({ entry: { name, Example }, mood }: { entry: GalleryEntry; mood: DaylightMood }): ReactElement {
+function Page({ page: { name, Content }, ...content_props }: FoundationProps & { page: GalleryPage }): ReactElement {
   return (
-    <SidebarInset className="stage">
+    <SidebarInset key={name} className="stage">
       <SidebarTrigger className="stage_menu" />
-      {name === FIRST_NAME ? <Showcase mood={mood} /> : <Example key={name} />}
+      <Content {...content_props} />
     </SidebarInset>
   );
 }
@@ -75,26 +78,20 @@ export function Gallery(): ReactElement {
   const [has_studio, set_studio] = useState(true);
   const [appearance, set_appearance] = useAppearance();
   const [is_refracted, set_refracted] = useRefraction();
-  const [look, set_look] = useLook();
-  const day_time = useDayTime();
-  const open_entry = entries.find(({ name }) => name === open_name);
-  if (!open_entry) throw new Error(`No component has the name: ${open_name}`);
+  const [design, set_design] = useDesign();
+  const theme = useTheme();
+  const page = find_page(open_name);
 
-  const { mood } = look;
-  const { wall, properties } = make_scene(look, { mood, day_time });
-  const style_key = JSON.stringify(properties);
-  // The glass reads its properties after this, when it renders again.
-  useLayoutEffect(() => apply_styles(JSON.parse(style_key) as Record<string, string>), [style_key]);
-  // A number of the wall does not change the glass, so the glass renders again only for a new style.
-  const sidebar = useMemo(() => <CatalogSidebar open_name={open_name} on_open={set_open_name} />, [open_name, style_key]);
-  const page = useMemo(() => <Page entry={open_entry} mood={mood} />, [open_entry, mood, style_key]);
+  // The glass reads its tokens when it renders. So it renders again in the same step as the page gets them.
+  const properties = useMemo(() => list_properties(design, theme), [design, theme]);
+  useLayoutEffect(() => apply_design(design.look, properties), [design.look, properties]);
 
   return (
-    <Daylight {...wall} className="window">
+    <Daylight className="window">
       <TitleBar
         aria-label="Gallery"
         items={[
-          <ToolbarTitle key="title" title={open_entry.export_name} subtitle={capitalize(open_entry.group)} />,
+          <ToolbarTitle key="title" title={page.title} subtitle={page.group} />,
           "spacer",
           <label key="refraction" className="row title_refraction">
             Refraction
@@ -112,9 +109,9 @@ export function Gallery(): ReactElement {
         ]}
       />
       <SidebarProvider className="window_body">
-        {sidebar}
-        {page}
-        {has_studio && <Studio look={look} view={{ mood, day_time }} set_look={set_look} />}
+        <PageSidebar open_name={open_name} on_open={set_open_name} />
+        <Page page={page} design={design} theme={theme} />
+        {has_studio && <Studio design={design} theme={theme} set_design={set_design} page_group={page.control_group} />}
       </SidebarProvider>
     </Daylight>
   );

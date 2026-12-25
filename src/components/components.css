@@ -6,4 +6,5 @@
 @import "./surfaces/fluid/fluid.css";
 @import "./surfaces/glass/glass_blur.css";
 @import "./surfaces/glass/glass_edge.css";
+@import "./surfaces/glass/glass_theme.css";
 @import "./window/title_bar/title_bar.css";

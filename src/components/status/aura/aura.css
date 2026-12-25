@@ -1,39 +1,3 @@
-:root {
-  --aura-voice-1: #ff6200;
-  --aura-voice-2: #ff8b3a;
-  --aura-voice-3: #ffb05c;
-  --aura-voice-4: #ff7657;
-  --aura-thought-1: #fffdf6;
-  --aura-thought-2: #eef6ee;
-  --aura-thought-3: #cfe2f7;
-  --aura-thought-4: #d8cff2;
-  --aura_voice_size: 14;
-  --aura_voice_growth: 16;
-  --aura_voice_reach: 2;
-  --aura_voice_strength: 1.4;
-  --aura_voice_waves: 2;
-  --aura_voice_speed: 0.45;
-  --aura_voice_turn: 14;
-  --aura_think_size: 12;
-  --aura_think_halo: 34;
-  --aura_think_glow: 0.9;
-  --aura_think_tail: 0.34;
-  --aura_think_strength: 3.4;
-  --aura_think_rest: 0.12;
-  --aura_think_time: 3.6;
-  --aura_fade_time: 0.6;
-}
-[data-theme="dark"] {
-  --aura-voice-1: #ff7a2c;
-  --aura-voice-2: #ffba85;
-  --aura-voice-3: #ffdcae;
-  --aura-voice-4: #f5a68c;
-  --aura-thought-1: #fffaf0;
-  --aura-thought-2: #dcece6;
-  --aura-thought-3: #a9c6e6;
-  --aura-thought-4: #a596cf;
-}
-
 .aura {
   position: relative;
   isolation: isolate;

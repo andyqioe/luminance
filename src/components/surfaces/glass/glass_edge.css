@@ -5,35 +5,11 @@
   --edge_opacity: 1;
 }
 
-:root {
-  /* The size of the light. 1 is the usual size. */
-  --edge_width: 1;
-  /* The strength of the sun in the corner. */
-  --edge_sun: 62%;
-  /* Glass with a fill is almost opaque, so less light comes through its edge. */
-  --edge_filled: 0.26;
-}
-
 [data-glisse-refraction="off"] {
   --edge_opacity: 0;
 }
 
-/* A light edge is strong on a dark surface, so the dark theme uses less of it. */
-:root,
-[data-theme="light"] {
-  --edge_strength: 0.9;
-}
-
-[data-theme="dark"] {
-  --edge_strength: 0.42;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --edge_strength: 0.42;
-  }
-}
-
+/* Glass with a fill is almost opaque, so less light comes through its edge. */
 .lg-button:is([data-variant="filled"], [data-destructive], [data-tint]) {
   --edge_strength: var(--edge_filled);
 }

@@ -1,5 +1,5 @@
-import { read_time, type DayTime } from "luminance";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { Theme } from "./studio/control";
 
 export enum Appearance {
   SYSTEM = "system",
@@ -13,6 +13,9 @@ export const APPEARANCE_ITEMS = [
   { value: Appearance.DARK, label: "Dark" },
 ];
 
+const THEME_ATTRIBUTE = "data-theme";
+const THEMES: Theme[] = ["light", "dark"];
+
 const is_appearance = (text: string): text is Appearance => APPEARANCE_ITEMS.some(({ value }) => value === text);
 
 function parse_appearance(text: string): Appearance {
@@ -21,16 +24,16 @@ function parse_appearance(text: string): Appearance {
 }
 
 /** A page around the gallery can select a theme before the gallery starts. */
-const FIRST_THEME = document.documentElement.getAttribute("data-theme");
+const FIRST_THEME = document.documentElement.getAttribute(THEME_ATTRIBUTE);
 
 function apply_appearance(appearance: Appearance): void {
   const root = document.documentElement;
   const theme = appearance === Appearance.SYSTEM ? FIRST_THEME : appearance;
   if (!theme) {
-    root.removeAttribute("data-theme");
+    root.removeAttribute(THEME_ATTRIBUTE);
     return;
   }
-  root.setAttribute("data-theme", theme);
+  root.setAttribute(THEME_ATTRIBUTE, theme);
 }
 
 /** Keeps the appearance of the page. The setter accepts the text that a control gives. */
@@ -40,16 +43,23 @@ export function useAppearance(): [Appearance, (text: string) => void] {
   return [appearance, (text) => set_appearance(parse_appearance(text))];
 }
 
+const dark_query = matchMedia("(prefers-color-scheme: dark)");
+
 function watch_theme(on_change: () => void): () => void {
   const themes = new MutationObserver(on_change);
-  themes.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-  const dark = matchMedia("(prefers-color-scheme: dark)");
-  dark.addEventListener("change", on_change);
+  themes.observe(document.documentElement, { attributeFilter: [THEME_ATTRIBUTE] });
+  dark_query.addEventListener("change", on_change);
   return () => {
     themes.disconnect();
-    dark.removeEventListener("change", on_change);
+    dark_query.removeEventListener("change", on_change);
   };
 }
 
-/** The time of the day that belongs to the theme that the page shows. */
-export const useDayTime = (): DayTime => useSyncExternalStore(watch_theme, () => read_time(document.documentElement));
+/** Without a theme on the page, the system selects it. */
+function read_theme(): Theme {
+  const text = document.documentElement.getAttribute(THEME_ATTRIBUTE);
+  return THEMES.find((theme) => theme === text) ?? (dark_query.matches ? "dark" : "light");
+}
+
+/** The theme that the page shows now. */
+export const useTheme = (): Theme => useSyncExternalStore(watch_theme, read_theme);

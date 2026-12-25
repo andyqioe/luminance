@@ -2,7 +2,7 @@ import { COVER_VERTEX, HEAD } from "../gl/chunks";
 import type { Pass, Size } from "../gl/pass";
 import { Program, type Inputs } from "../gl/program";
 import { Target } from "../gl/target";
-import type { DaylightOptics } from "../optics";
+import type { Optics } from "../scene";
 
 /** A sheet of water between the sun and the wall. The wave equation moves the ripples, and the wind keeps some long waves. */
 
@@ -91,7 +91,7 @@ interface Wave {
 }
 
 /** A wind from one side makes waves of many lengths. The golden ratio spreads them evenly. */
-function make_waves({ flow, wave_count, wave_px, wave_range, wind_angle, wind_spread, gravity, skin }: DaylightOptics): Wave[] {
+function make_waves({ flow, wave_count, wave_px, wave_range, wind_angle, wind_spread, gravity, skin }: Optics): Wave[] {
   return Array.from({ length: WAVE_LIMIT }, (_, index) => {
     const spread = (index * 0.618034) % 1;
     const angle = to_radians(wind_angle + (((index * 0.754878) % 1) - 0.5) * wind_spread);
@@ -154,7 +154,7 @@ export class WaterPass implements Pass {
   }
 
   /** Moves the water. A touch pushes it down one time. */
-  move(frame_s: number, touch: Touch | undefined, optics: DaylightOptics): void {
+  move(frame_s: number, touch: Touch | undefined, optics: Optics): void {
     this.#rest_s += frame_s;
     let push = touch;
     while (this.#rest_s >= STEP_S) {
@@ -165,7 +165,7 @@ export class WaterPass implements Pass {
   }
 
   /** Works out the slope of the water at each place, with the long waves at this time. */
-  draw(time_s: number, optics: DaylightOptics): void {
+  draw(time_s: number, optics: Optics): void {
     if (!this.#sheet) return;
     const { now, slopes } = this.#sheet;
     const waves = make_waves(optics);
@@ -182,7 +182,7 @@ export class WaterPass implements Pass {
     this.#sheet = undefined;
   }
 
-  #take_step({ x, y, radius, force }: Touch, { ripple_speed, ripple_drag }: DaylightOptics): void {
+  #take_step({ x, y, radius, force }: Touch, { ripple_speed, ripple_drag }: Optics): void {
     if (!this.#sheet) return;
     const { now, next, slopes } = this.#sheet;
     const cells_s = Math.min(ripple_speed / this.#cell_px, CELL_LIMIT / STEP_S);

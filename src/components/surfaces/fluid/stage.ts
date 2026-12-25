@@ -1,8 +1,9 @@
+import { read_numbers, type Color } from "../../../tokens/read_tokens";
 import { trace_edge } from "./contour";
 import { aim_drop, bud_drop, drop_energy, kick_drop, make_drop, measure_gap, settle_drop, shift_drop, step_drop, type Box, type Drop, type Point } from "./drop";
 import { fill_field, make_field, type Field } from "./field";
-import { make_paint, paint_water, RIPPLE_LIFE_S, type Color, type Paint, type Palette, type Ripple } from "./light";
-import { FLUID_NUMBERS, type FluidNumbers } from "./numbers";
+import { make_paint, paint_water, RIPPLE_LIFE_S, type Paint, type Palette, type Ripple } from "./light";
+import { FLUID_NAMES, type FluidNumbers } from "./numbers";
 import { read_palette, read_tint } from "./palette";
 
 /** The elements that the water uses. React makes them. */
@@ -38,15 +39,7 @@ const list_pairs = (drops: Drop[]): [Drop, Drop][] => drops.flatMap((a, index) =
 /** The glass of a child. A wrapper can be between the drop and the glass. */
 const find_surface = (holder: HTMLElement): Element | null => holder.querySelector(".lg-glass") ?? holder.firstElementChild;
 
-/** The stylesheet can change each number of the water. */
-function read_numbers(root: Element): FluidNumbers {
-  const style = getComputedStyle(root);
-  const read_number = ([name, usual]: [string, number]): [string, number] => {
-    const number = parseFloat(style.getPropertyValue(`--fluid_${name}`));
-    return [name, Number.isNaN(number) ? usual : number];
-  };
-  return Object.fromEntries(Object.entries(FLUID_NUMBERS).map(read_number)) as FluidNumbers;
-}
+const read_water = (root: Element): FluidNumbers => read_numbers(getComputedStyle(root), "fluid", FLUID_NAMES);
 
 /** A pull gets harder with distance, as a skin of water does. */
 function soften_pull({ x, y }: Point, pull: number): Point {
@@ -82,7 +75,7 @@ export class FluidStage {
   constructor(nodes: StageNodes) {
     this.#nodes = nodes;
     this.#palette = read_palette(nodes.root);
-    this.#numbers = read_numbers(nodes.root);
+    this.#numbers = read_water(nodes.root);
     this.#resizes.observe(nodes.root);
     this.#themes.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"], subtree: true });
     nodes.root.addEventListener("pointerdown", this.#press);
@@ -93,7 +86,7 @@ export class FluidStage {
   sync(): void {
     const { root } = this.#nodes;
     this.#palette = read_palette(root);
-    this.#numbers = read_numbers(root);
+    this.#numbers = read_water(root);
     this.#fit_canvas();
     this.#fit_bend();
     this.#hold_place();

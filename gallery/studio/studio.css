@@ -68,11 +68,17 @@
   border-top: 0.5px solid var(--lg-separator);
 }
 
-.number_group h3 {
+.studio_part > h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--lg-muted);
+  font: var(--type-label);
+}
+
+.number_group h4 {
   margin: 0;
 }
 
-.number_group h3 button {
+.number_group h4 button {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -87,12 +93,12 @@
   cursor: pointer;
 }
 
-.number_group h3 .muted {
+.number_group h4 .muted {
   margin-inline-start: auto;
   font: var(--type-caption);
 }
 
-.number_group h3 svg {
+.number_group h4 svg {
   width: 14px;
   height: 14px;
   transition: rotate 150ms var(--lg-ease);
@@ -219,50 +225,6 @@
   scrollbar-width: thin;
 }
 
-/* The samples on the wall. They have two columns when there is space for them. */
-.stage {
-  container-type: inline-size;
-}
-
-.showcase {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 36px var(--space-5);
-  width: 100%;
-  max-width: 660px;
-}
-
-.showcase > .stack {
-  align-content: center;
-}
-
-.showcase_title {
-  position: relative;
-  justify-self: start;
-  margin: 0;
-  font: 500 clamp(56px, 18cqi, 112px) / 1 var(--font-sans);
-  letter-spacing: -0.045em;
-}
-
-.showcase_lens {
-  position: absolute;
-  top: -8%;
-  left: 62%;
-  width: 1.15em;
-  height: 1.15em;
-  border-radius: 50%;
-}
-
-@container (min-width: 560px) {
-  .showcase {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .showcase_title {
-    grid-column: 1 / -1;
-  }
-}
-
 /* In a narrow window, the panel lies over the lower half, so the wall stays in view. */
 @media (max-width: 999px) {
   .studio {
@@ -290,6 +252,7 @@
 
   /* An iPhone makes the page larger when the text of a field is smaller than this. */
   .number_field {
+    width: 72px;
     font-size: 16px;
   }
 }

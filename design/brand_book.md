@@ -5,13 +5,13 @@ Luminance is a set of glass controls for Electron apps and web apps. The control
 - **Content first.** Glass is for controls and navigation. Put them above the content, not in the content.
 - **Grey controls, coloured light.** The controls are grey, with a small warm tint of about 4%. Do not mix them with a neutral or a blue grey. Colour comes only from the wall, from the content of the app, and from `lg-destructive`.
 - **Flat type.** Letters have one solid colour. Do not give them a shadow, a glow, a gradient, an outline or a texture. Size, weight and space show what is important.
-- **One hint of sun.** `light-sun` is the only saturated colour. It is a thin line or a small crescent where sunlight bends, on less than about 1% of a view.
+- **One hint of sun.** Orange is the only saturated colour. `light-sun` is a small crescent where sunlight bends, on less than about 1% of a view. The light of an `Aura` that listens is the one other place for it.
 - **Greys do the work.** The contrast is between greys, from almost black to a soft light grey. Do not use pure black or pure white for a surface or for text. White is only for labels on a filled button and for the thumb of a switch or a slider.
 - **A calm wall.** The brightest line of light stays below pure white, and the paint shows through it. Do not add a lamp, a hard ray or a white highlight.
 - **Soft edges.** Separate surfaces with blur, tone and a wide shadow. Do not add an outline.
 - **Glass needs a scene.** Put `Daylight`, a picture or content that scrolls behind the glass. On a flat page, the glass has nothing to bend.
 - **One primary action.** Fill one button in a view with `lg-fill`. All other buttons stay clear.
-- **Tokens before styles.** Change a token to change the look. Do not write a rule that overrides a component.
+- **Tokens before styles.** Each number of the system is a token. Change a token to change the look. Do not write a rule that overrides a component.
 
 ## Text
 
@@ -28,8 +28,10 @@ Luminance is a set of glass controls for Electron apps and web apps. The control
 - Use `lg-fill` only for the primary action, the slider and the selected tab. It is a grey, not a hue. In the dark theme, the primary button uses `button-fill`: the same grey, but a part of the wall shows through it.
 - Use `lg-destructive` only for an action that deletes data. Always add a verb, because colour alone is not sufficient.
 - Use `lg-on` only for a switch that is on. The position of the thumb also shows the state.
-- Use the six `light-` colours only for light, as in an `Aura` or at the edge of the glass. Do not use them for text, a fill, an icon or a chart.
-- Use `light-sun` only where the glass brings sunlight together: the bottom right corner of a pane, or one short part of an `Aura`. Do not use it for text, a fill, an icon, a chart or a warning.
+- Use the six `light-` colours only for light at the edge of the glass. Do not use them for text, a fill, an icon or a chart.
+- Use `light-sun` only where the glass brings sunlight together: the bottom right corner of a pane. Do not use it for text, a fill, an icon, a chart or a warning.
+- The `aura_voice_` and `aura_thought_` colours are only for an `Aura`. The first group is warm, and the second one is cool, so a person can tell the two states apart.
+- The `daylight_` colours are only for the wall.
 - Use `lg-surface` for a panel that holds a form. It is almost opaque, so text stays clear on it.
 - Each colour has a light value and a dark value. The system appearance selects the value. To force one, set `data-theme="light"` or `data-theme="dark"` on an element.
 - In the dark theme, the opaque greys lean a little to red. The wall is blue or plum at dusk, and a grey with a yellow tint looks green on it.
@@ -38,19 +40,19 @@ Tokens with the note "Internal to Glisse" can change when Glisse changes. Change
 
 ### Contrast
 
-Text stays dark on light and light on dark. The limit for small text is 4.5:1. The table shows the worst 1% of the pixels below the text, in the four moods of `Daylight`. The other pixels are better.
+Text stays dark on light and light on dark. The limit for small text is 4.5:1. The table shows the worst 1% of the pixels below the text, in the four looks. The other pixels are better.
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| `lg-foreground` on a control | 8.1:1 | 4.0:1 |
-| `lg-foreground` on a card | 9.8:1 | 5.1:1 |
-| `lg-foreground` directly on the wall | 4.2:1 | 4.0:1 |
-| `lg-muted` on a card | 8.7:1 | 4.3:1 |
-| `lg-muted` in a sidebar | 7.2:1 | 4.2:1 |
-| `lg-muted` directly on the wall | 3.9:1 | 3.5:1 |
-| `lg-placeholder` in a field | 5.9:1 | 3.7:1 |
-| White text on the primary button | 9.7:1 | 4.6:1 |
-| White text on `lg-destructive` | 4.6:1 | 3.5:1 |
+| `lg-foreground` on a control | 6.0:1 | 3.8:1 |
+| `lg-foreground` on a card | 8.9:1 | 4.2:1 |
+| `lg-foreground` directly on the wall | 4.0:1 | 3.9:1 |
+| `lg-muted` on a card | 7.9:1 | 3.6:1 |
+| `lg-muted` in a sidebar | 7.1:1 | 4.0:1 |
+| `lg-muted` directly on the wall | 3.8:1 | 3.3:1 |
+| `lg-placeholder` in a field | 5.1:1 | 3.7:1 |
+| White text on the primary button | 7.9:1 | 4.9:1 |
+| White text on `lg-destructive` | 4.7:1 | 3.6:1 |
 | `lg-destructive` as text on `lg-surface` | 5.0:1 | 3.3:1 |
 
 In light, only text directly on the wall falls below the limit: the blue at the top of the sunset is a middle tone. Put only titles there. In dark, some pairs fall below the limit where a bright line of light is directly behind the text. The middle value on a control is 5.7:1. Put secondary text on a card, and always write the verb on an action that deletes.
@@ -76,9 +78,24 @@ In light, only text directly on the wall falls below the limit: the blue at the 
 `Daylight` is the background of a window. The graphics processor calculates its light from the laws of optics. It does not change the components on it.
 
 - Put the full window in one `Daylight`. The theme decides the time of the day: light is day, and dark is dusk.
-- Select one mood for the app. `SUNSET` is dusty blue that becomes peach, and gold near the bottom of the window. `PEARL` is a grey lilac, for an app that a person uses all day. `BLOSSOM` is rose on a light sky. `CITRUS` is mint and cream.
 - Put small text on glass. The water moves, so a bright line can come behind each part of the page.
 - A computer without a graphics processor shows a still picture. Check both.
+
+## Looks
+
+A look is a set of values for the tokens. Select one look for the app, not for each view.
+
+| Look | What a person sees | How to select it |
+| --- | --- | --- |
+| Sunset | Dusty blue that becomes peach, and gold near the bottom of the window | It is the usual look |
+| Pearl | A grey lilac, for an app that a person uses all day | `<html data-look="pearl">` |
+| Blossom | Rose on a light sky | `<html data-look="blossom">` |
+| Citrus | Mint and cream | `<html data-look="citrus">` |
+
+To make a look of your own, use the studio in the gallery. It has a slider or a colour for each token, and it gives your look as one stylesheet. Import that file after the stylesheet of Luminance.
+
+- A number that differs between the themes has two tokens: the name ends with `_day` for the light theme, and with `_dusk` for the dark theme.
+- After a change of the wall or of the glass, check the contrast of the text again. The table above is for the usual values.
 
 ## Glass
 
@@ -99,6 +116,8 @@ These tokens set the light in the glass.
 | `lg-glass-dispersion` | Separates the colours of the light more than Glisse does |
 | `lg-saturate`, `lg-field-saturate` | Keep those colours pale |
 | `lg-rim-shine`, `lg-field-shine` | Keep the light on the edge weak |
+| `glass_gain_day`, `glass_gain_dusk`, `field_gain_day`, `field_gain_dusk` | Change the brightness of the wall behind the glass |
+| `edge_strength_day`, `edge_strength_dusk`, `edge_filled`, `edge_width`, `edge_sun` | Set the split light at the edge: its strength, its width, and the orange in the corner |
 
 ### Refraction at the edge
 
@@ -127,7 +146,7 @@ These Glisse properties have no token yet.
 - In a `Fluid`, the glass moves as water: it stretches, pinches off, joins and wobbles. Use it for one group of actions in a view, not for each button.
 - Colour and opacity changes use `lg-ease`.
 - The water on the wall moves slowly. The pointer makes small ripples on it.
-- The light in an `Aura` moves slowly. It takes 14 seconds for one turn while the app listens, and 5 seconds while it thinks.
+- The light of an `Aura` never flashes. While the app listens, it follows the voice, and its colours go around the glass in 14 seconds. While the app thinks, a bright part runs through the line in about 4 seconds.
 - When a person asks the system for less motion, the springs and the water stop immediately. When a person asks for less transparency or more contrast, the glass becomes opaque. Do not write media queries for this.
 
 ## Icons
@@ -143,7 +162,7 @@ These Glisse properties have no token yet.
 - Set `titleBarStyle: "hidden"` and `titleBarOverlay` on the `BrowserWindow`. Without `titleBarOverlay`, the bar cannot find the native buttons.
 - Put a `Sidebar` below the title bar for the primary navigation.
 - Large glass surfaces use the graphics processor. If a window is slow, turn the refraction off.
-- `Daylight` makes 30 pictures a second, and the browser draws the glass above it again for each one. On a laptop that uses its battery, set `flow` to 0. Then the wall is still.
+- `Daylight` makes 30 pictures a second, and the browser draws the glass above it again for each one. On a laptop that uses its battery, set `daylight_flow` to 0. Then the wall is still.
 
 ## Components by group
 

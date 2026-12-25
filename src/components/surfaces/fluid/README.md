@@ -33,7 +33,7 @@ It accepts all props of a `<div>`. The default layout is a row that wraps.
 
 ## Change the water
 
-The water has numbers for its shape, its movement and its light. `FLUID_NUMBERS` in `numbers.ts` has all of them, with their defaults. To change one, set `--fluid_<name>` in the stylesheet:
+The shape, the movement and the light of the water are tokens. Set them for the full app, or for one `Fluid`:
 
 ```css
 .actions {
@@ -42,4 +42,12 @@ The water has numbers for its shape, its movement and its light. `FLUID_NUMBERS`
 }
 ```
 
-The studio in the gallery has a slider for each number.
+| Token | Usual value | What it changes |
+| --- | --- | --- |
+| `fluid_neck` | `30` | Two drops join when the space between them is less than half of this, in px |
+| `fluid_bend` | `34` | How far the edge moves the content behind it, in px |
+| `fluid_dispersion` | `0.22` | The colour split |
+| `fluid_stiffness`, `fluid_damping` | `190`, `15` | The spring that brings a drop to its place |
+| `fluid_wobble`, `fluid_thickness` | `21`, `0.13` | How fast the edge shakes, and how soon it stops |
+
+The studio in the gallery has a slider for each one.

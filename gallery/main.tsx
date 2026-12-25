@@ -4,6 +4,7 @@ import "../src/styles.css";
 import "../design/example.css";
 import { Gallery } from "./gallery";
 import "./gallery.css";
+import "./pages/pages.css";
 import "./studio/studio.css";
 
 const root_element = document.getElementById("root");

@@ -1,4 +1,4 @@
-import type { Rgb } from "../mood";
+import type { Rgb } from "./inputs";
 
 /** The colours of the spectrum, as the eye sees them. */
 

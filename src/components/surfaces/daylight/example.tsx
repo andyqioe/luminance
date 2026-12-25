@@ -1,45 +1,29 @@
-import { Button, Daylight, DaylightMood, Glass, SegmentedControl, Slider } from "luminance";
+import { Button, Daylight, Glass, SegmentedControl, Slider } from "luminance";
 import { Plus } from "lucide-react";
-import { useState, type ReactElement } from "react";
+import { useState, type CSSProperties, type ReactElement } from "react";
 
-const MOODS = [
-  { value: DaylightMood.SUNSET, label: "Sunset" },
-  { value: DaylightMood.PEARL, label: "Pearl" },
-  { value: DaylightMood.BLOSSOM, label: "Blossom" },
-  { value: DaylightMood.CITRUS, label: "Citrus" },
+const LOOKS = [
+  { value: "sunset", label: "Sunset" },
+  { value: "pearl", label: "Pearl" },
+  { value: "blossom", label: "Blossom" },
+  { value: "citrus", label: "Citrus" },
 ];
 
-/** The part of the optics that the sliders change, each from 0 to 100. */
-interface Levels {
-  water: number;
-  colors: number;
-  sun: number;
-  shade: number;
-}
-
-const LEVEL_NAMES: { key: keyof Levels; label: string }[] = [
-  { key: "water", label: "Water" },
-  { key: "colors", label: "Colour split" },
-  { key: "sun", label: "Sun" },
-  { key: "shade", label: "Shade" },
+/** Each slider changes one token of the wall. */
+const TOKENS = [
+  { name: "--daylight_flow", label: "Waves", most: 4, usual: 1.85 },
+  { name: "--daylight_dispersion", label: "Colour split", most: 30, usual: 9 },
+  { name: "--daylight_shade", label: "Shade", most: 1, usual: 0.9 },
+  { name: "--daylight_brush", label: "Brush", most: 1, usual: 0.66 },
 ];
-
-const FIRST_LEVELS: Levels = { water: 50, colors: 45, sun: 50, shade: 90 };
-
-/** Changes the levels to physical values. The first levels give the defaults. */
-function find_optics({ water, colors, sun, shade }: Levels) {
-  const angle = 0.87 + ((sun - 50) / 50) * 1.1;
-  return { flow: water / 50, dispersion: colors / 5, shade: shade / 100, sun_right: Math.cos(angle) * 0.96, sun_down: Math.sin(angle) * 0.96 };
-}
 
 export default function DaylightExample(): ReactElement {
-  const [mood, set_mood] = useState(DaylightMood.SUNSET);
-  const [levels, set_levels] = useState(FIRST_LEVELS);
-  const pick_mood = (value: string): void => set_mood(MOODS.find((item) => item.value === value)?.value ?? DaylightMood.SUNSET);
+  const [look, set_look] = useState("sunset");
+  const [numbers, set_numbers] = useState<Record<string, number>>({});
 
   return (
-    <Daylight mood={mood} optics={find_optics(levels)} className="lab">
-      <SegmentedControl aria-label="Mood" items={MOODS} value={mood} onValueChange={pick_mood} />
+    <Daylight data-look={look} style={numbers as CSSProperties} className="lab">
+      <SegmentedControl aria-label="Look" items={LOOKS} value={look} onValueChange={set_look} />
       <div className="row">
         <Button size="lg" variant="filled">
           Continue
@@ -48,10 +32,16 @@ export default function DaylightExample(): ReactElement {
         <Button size="lg" icon={<Plus />} aria-label="Add" />
       </div>
       <Glass variant="regular" className="card stack">
-        {LEVEL_NAMES.map(({ key, label }) => (
-          <label key={key} style={{ fontSize: 13, lineHeight: "16px" }}>
+        {TOKENS.map(({ name, label, most, usual }) => (
+          <label key={name} style={{ fontSize: 13, lineHeight: "16px" }}>
             {label}
-            <Slider aria-label={label} value={levels[key]} onValueChange={(level) => set_levels({ ...levels, [key]: level })} />
+            <Slider
+              aria-label={label}
+              max={most}
+              step={most / 100}
+              value={numbers[name] ?? usual}
+              onValueChange={(number) => set_numbers({ ...numbers, [name]: number })}
+            />
           </label>
         ))}
       </Glass>

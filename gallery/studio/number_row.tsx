@@ -1,16 +1,17 @@
 import { Slider } from "luminance";
 import { RotateCcw } from "lucide-react";
 import { memo, useId, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactElement } from "react";
-import { name_color, type Control } from "./control";
+import type { Control } from "./control";
 
 export interface NumberRowProps {
   control: Control;
   number: number;
+  /** The colour that belongs to the number. */
+  swatch_color?: string;
   is_changed: boolean;
   on_change: (control: Control, number: number) => void;
+  on_pick: (control: Control, color: string) => void;
   on_reset: (control: Control) => void;
-  /** The colour that belongs to the number. */
-  swatch_number?: number;
 }
 
 /** Shows as many digits as one step has. */
@@ -19,7 +20,8 @@ const write_number = (number: number, step: number): string => number.toFixed(Ma
 const color_rail = (rail: string): CSSProperties => ({ "--lg-rail": rail, "--lg-fill": "transparent" }) as CSSProperties;
 
 /** One number: its name, its value as text that a person can change, and its slider. */
-export const NumberRow = memo(function NumberRow({ control, number, is_changed, on_change, on_reset, swatch_number }: NumberRowProps): ReactElement {
+export const NumberRow = memo(function NumberRow(props: NumberRowProps): ReactElement {
+  const { control, number, swatch_color, is_changed, on_change, on_pick, on_reset } = props;
   const { label, range, swatch, rail } = control;
   const [least, most, step] = range;
   const field_id = useId();
@@ -37,13 +39,13 @@ export const NumberRow = memo(function NumberRow({ control, number, is_changed, 
 
   return (
     <div className="number_row" style={rail ? color_rail(rail) : undefined}>
-      {swatch && swatch_number !== undefined && (
+      {swatch && (
         <input
           type="color"
           className="number_swatch"
           aria-label={swatch.label}
-          value={name_color(swatch_number)}
-          onChange={({ target }) => on_change(swatch, parseInt(target.value.slice(1), 16))}
+          value={swatch_color}
+          onChange={({ target }) => on_pick(control, target.value)}
         />
       )}
       <label htmlFor={field_id}>{label}</label>

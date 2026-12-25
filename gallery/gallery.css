@@ -46,6 +46,11 @@
     display: none;
   }
 
+  /* A long title becomes shorter, and the control keeps its width. */
+  .title_bar > :has(.title_appearance) {
+    flex: none;
+  }
+
   .title_appearance {
     --lg-tab-width: 66px;
   }

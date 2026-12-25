@@ -105,7 +105,7 @@ export class Screen {
   }
 
   #paint(renderer: Renderer, picture: Picture): void {
-    const paint_key = JSON.stringify([picture.strokes, picture.pigments]);
+    const paint_key = JSON.stringify([picture.strokes, picture.paints, picture.amounts]);
     if (paint_key === this.#paint_key) return;
     this.#paint_key = paint_key;
     renderer.paint(picture);

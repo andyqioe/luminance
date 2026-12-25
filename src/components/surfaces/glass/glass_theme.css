@@ -1,0 +1,21 @@
+/* A number has one value in a token, so the numbers of the two themes are two tokens. The theme selects one of them. */
+:root,
+[data-theme="light"] {
+  --lg-gain: var(--glass_gain_day);
+  --lg-field-gain: var(--field_gain_day);
+  --edge_strength: var(--edge_strength_day);
+}
+
+[data-theme="dark"] {
+  --lg-gain: var(--glass_gain_dusk);
+  --lg-field-gain: var(--field_gain_dusk);
+  --edge_strength: var(--edge_strength_dusk);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lg-gain: var(--glass_gain_dusk);
+    --lg-field-gain: var(--field_gain_dusk);
+    --edge_strength: var(--edge_strength_dusk);
+  }
+}

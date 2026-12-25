@@ -1,6 +1,6 @@
 {
   "name": "luminance",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "A Liquid Glass design system for Electron apps and web apps.",
   "type": "module",
@@ -37,6 +37,7 @@
     "electron": "43.9.1",
     "esbuild": "^0.28.2",
     "lucide-react": "1.88.0",
+    "marked": "18.4.0",
     "react": "^19.1.10",
     "react-dom": "^19.1.10",
     "typescript": "7.0.2",

@@ -1,0 +1,219 @@
+/* The pages of the gallery: the overview, the tokens, and the components with their guidelines. */
+
+/* All blocks of a page have the same width. */
+.stage {
+  --page_width: 660px;
+
+  gap: var(--space-5);
+  container-type: inline-size;
+}
+
+.stage > * {
+  flex: none;
+}
+
+/* The title is directly on the wall. */
+.overview_title {
+  position: relative;
+  margin: 0;
+  font: 500 clamp(56px, 18cqi, 112px) / 1 var(--font-sans);
+  letter-spacing: -0.045em;
+}
+
+.overview_lens {
+  position: absolute;
+  top: -8%;
+  left: 62%;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+}
+
+/* A line of text on the wall has the size and the weight of a title, so it stays clear. */
+.wall_line {
+  margin: 0 0 var(--space-5);
+  font: var(--type-title-sheet);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The samples have two columns when there is space for them. */
+.overview_samples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px var(--space-5);
+  width: 100%;
+  max-width: var(--page_width);
+  margin-bottom: var(--space-5);
+}
+
+.overview_samples > .stack {
+  align-content: center;
+}
+
+@container (min-width: 560px) {
+  .overview_samples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The component has most of the first view, so a person sees it on the wall. */
+.page_sample {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52vh;
+}
+
+.guide {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--page_width);
+  padding: 28px;
+  border-radius: var(--radius-card);
+  font: var(--type-body);
+}
+
+.guide h2 {
+  margin: 28px 0 var(--space-3);
+  font: var(--type-title-sheet);
+}
+
+.guide > h2 {
+  margin-top: 0;
+}
+
+.guide p {
+  margin: 0 0 var(--space-3);
+}
+
+.guide :is(ul, ol) {
+  margin: 0 0 var(--space-3);
+  padding-inline-start: var(--space-5);
+}
+
+.guide li + li {
+  margin-top: var(--space-2);
+}
+
+.guide code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  overflow-wrap: anywhere;
+}
+
+.guide pre {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-4);
+  border-radius: 16px;
+  background: var(--lg-within);
+  line-height: 1.55;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.guide :is(pre, td) code {
+  overflow-wrap: normal;
+}
+
+.guide_text > :first-child {
+  margin-top: 0;
+}
+
+.guide_text > :last-child {
+  margin-bottom: 0;
+}
+
+/* A wide table moves to the side in its card. */
+.guide table {
+  display: block;
+  margin: 0 0 var(--space-3);
+  border-collapse: collapse;
+  font: var(--type-control);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.guide :is(th, td) {
+  min-width: 80px;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 0.5px solid var(--lg-separator);
+  text-align: start;
+  vertical-align: top;
+}
+
+.guide th {
+  font-weight: 600;
+}
+
+/* One token: what it does as a small picture, and its name, its value and its use. */
+.guide .token_list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide .token_row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-3) 0;
+  border-top: 0.5px solid var(--lg-separator);
+}
+
+.token_row > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide .token_row p {
+  margin: 2px 0 0;
+  color: var(--lg-muted);
+  font: var(--type-control);
+}
+
+.token_text {
+  margin-inline-start: var(--space-2);
+  color: var(--lg-muted);
+  font: var(--type-control);
+}
+
+.token_color {
+  flex: none;
+  width: 56px;
+  height: 40px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 0.5px var(--lg-separator);
+}
+
+/* The shapes have different widths, and the text starts at the same place. */
+.token_shape {
+  flex: none;
+  width: 88px;
+}
+
+.token_shape > span {
+  display: block;
+  box-sizing: border-box;
+  height: 24px;
+  border: 1px solid var(--lg-muted);
+}
+
+.token_type {
+  flex: 0 0 44%;
+}
+
+@container (max-width: 480px) {
+  .guide {
+    padding: var(--space-5);
+  }
+
+  .guide .token_row:has(.token_type) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+}

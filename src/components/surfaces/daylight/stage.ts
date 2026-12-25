@@ -1,18 +1,8 @@
-import { find_lamp, read_time, type DaylightLamp, type DaylightMood, type Pigment } from "./mood";
-import type { DaylightOptics, DaylightStrokes } from "./optics";
 import type { Touch } from "./passes/water";
+import { read_scene, type Optics, type Scene } from "./scene";
 import { Screen } from "./screen";
 
-/** Keeps the light in step with the page: size, theme, pointer and time. */
-
-export interface Scene {
-  mood: DaylightMood;
-  optics: DaylightOptics;
-  strokes: DaylightStrokes;
-  pigments: Pigment[];
-  /** Changes to the light that the mood has at this time of the day. */
-  lamp: Partial<DaylightLamp>;
-}
+/** Keeps the light in step with the page: size, tokens, pointer and time. */
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -26,6 +16,8 @@ const EARLY_SHARE = 0.9;
 /** After a pause, the water goes on from where it was. So one picture moves it by this time at most, or by this many planned times. */
 const LONGEST_FRAME_MS = 50;
 const LONGEST_SHARE = 1.5;
+/** The stage looks for the stylesheet this many times each second. */
+const FIRST_FRAME_RATE = 30;
 /** A still page needs only a short look from time to time. */
 const REST_FRAME_MS = 250;
 /** A still picture frees the graphics processor after this time without a change. */
@@ -48,7 +40,11 @@ export class DaylightStage {
   readonly #screen: Screen;
   readonly #reduced = matchMedia(REDUCED_MOTION);
   readonly #views = new IntersectionObserver(([entry]) => this.#set_visible(entry?.isIntersecting ?? true));
-  #scene: Scene;
+  /** A computer that was too slow can be fast enough for other tokens. */
+  readonly #tokens = new MutationObserver(() => this.#restart());
+  /** The element that has the tokens of the wall. */
+  #source: Element;
+  #scene: Scene | undefined;
   #touch: Touch | undefined;
   #is_visible = true;
   #last_picture = "";
@@ -61,28 +57,28 @@ export class DaylightStage {
   #frame = 0;
   #is_stopped = false;
 
-  constructor(root: HTMLElement, holder: HTMLElement, scene: Scene, is_still: boolean) {
+  constructor(root: HTMLElement, holder: HTMLElement, is_still: boolean) {
     this.#root = root;
     this.#holder = holder;
-    this.#scene = scene;
+    this.#source = root;
     this.#is_still = is_still;
     this.#screen = new Screen(holder, is_still, () => this.#reopen());
     this.#views.observe(holder);
+    this.#tokens.observe(document.documentElement, { attributes: true });
     root.addEventListener("pointermove", this.#trail_finger, { passive: true });
     root.addEventListener("pointerdown", this.#drop_finger, { passive: true });
     this.#start();
   }
 
-  /** Changes the wall and its light. */
-  set_scene(scene: Scene): void {
-    const is_new = JSON.stringify(scene) !== JSON.stringify(this.#scene);
-    this.#scene = scene;
-    // A computer that was too slow can be fast enough for the new scene.
-    if (is_new && this.#is_stopped) this.#start();
+  /** Takes the tokens from another element. Without one, the wall has its own tokens again. */
+  borrow_tokens(element: Element | undefined): void {
+    this.#source = element ?? this.#root;
+    this.#restart();
   }
 
   dispose(): void {
     this.#views.disconnect();
+    this.#tokens.disconnect();
     this.#root.removeEventListener("pointermove", this.#trail_finger);
     this.#root.removeEventListener("pointerdown", this.#drop_finger);
     this.#stop();
@@ -93,6 +89,10 @@ export class DaylightStage {
     this.#opened_ms = performance.now();
     this.#last_picture = "";
     this.#frame = requestAnimationFrame(this.#tick);
+  }
+
+  #restart(): void {
+    if (this.#is_stopped) this.#start();
   }
 
   /** The stylesheet shows its still picture again. */
@@ -113,17 +113,18 @@ export class DaylightStage {
     this.#last_ms = performance.now();
   }
 
-  readonly #trail_finger = ({ clientX, clientY, movementX, movementY }: PointerEvent): void => {
-    const speed_px = Math.min(TRAIL_LIMIT_PX, Math.hypot(movementX, movementY));
-    this.#push_water(clientX, clientY, speed_px * this.#scene.optics.trail_force);
+  readonly #trail_finger = (event: PointerEvent): void => {
+    const speed_px = Math.min(TRAIL_LIMIT_PX, Math.hypot(event.movementX, event.movementY));
+    this.#push_water(event, ({ trail_force }) => speed_px * trail_force);
   };
 
-  readonly #drop_finger = ({ clientX, clientY }: PointerEvent): void => this.#push_water(clientX, clientY, this.#scene.optics.press_force);
+  readonly #drop_finger = (event: PointerEvent): void => this.#push_water(event, ({ press_force }) => press_force);
 
-  #push_water(x: number, y: number, force: number): void {
-    if (!this.#can_move()) return;
+  #push_water({ clientX, clientY }: PointerEvent, find_force: (optics: Optics) => number): void {
+    if (!this.#scene || !this.#can_move()) return;
+    const { optics } = this.#scene;
     const box = this.#holder.getBoundingClientRect();
-    this.#touch = { x: x - box.left, y: y - box.top, radius: this.#scene.optics.finger_px, force: -force };
+    this.#touch = { x: clientX - box.left, y: clientY - box.top, radius: optics.finger_px, force: -find_force(optics) };
     this.#touched_ms = performance.now();
   }
 
@@ -132,20 +133,21 @@ export class DaylightStage {
   }
 
   /** Waves do not stop. Water without waves moves only while it has rings. */
-  #is_moving(now_ms: number): boolean {
+  #is_moving(now_ms: number, { flow, pace, ripple_drag }: Optics): boolean {
     if (!this.#can_move()) return false;
-    const { flow, pace, ripple_drag } = this.#scene.optics;
     return flow * pace > 0 || now_ms - this.#touched_ms < RIPPLE_END_MS / ripple_drag;
   }
 
   readonly #tick = (now_ms: number): void => {
     this.#frame = requestAnimationFrame(this.#tick);
     const elapsed_ms = now_ms - this.#last_ms;
-    const plan_ms = (1000 / this.#scene.optics.frame_rate) * EARLY_SHARE;
+    const plan_ms = (1000 / (this.#scene?.optics.frame_rate ?? FIRST_FRAME_RATE)) * EARLY_SHARE;
     if (!this.#is_visible || elapsed_ms < this.#find_wait(now_ms, plan_ms)) return;
     this.#last_ms = now_ms;
-    this.#draw(now_ms, Math.min(elapsed_ms, Math.max(LONGEST_FRAME_MS, plan_ms * LONGEST_SHARE)) / 1000);
-    if (this.#is_moving(now_ms)) this.#watch_speed(elapsed_ms - plan_ms);
+    this.#scene = read_scene(this.#source);
+    if (!this.#scene) return;
+    this.#draw(this.#scene, now_ms, Math.min(elapsed_ms, Math.max(LONGEST_FRAME_MS, plan_ms * LONGEST_SHARE)) / 1000);
+    if (this.#is_moving(now_ms, this.#scene.optics)) this.#watch_speed(elapsed_ms - plan_ms);
   };
 
   #find_wait(now_ms: number, plan_ms: number): number {
@@ -164,21 +166,18 @@ export class DaylightStage {
     if (middle_ms > SLOW_DELAY_MS) this.#screen.lower_quality();
   }
 
-  #draw(now_ms: number, elapsed_s: number): void {
+  #draw(scene: Scene, now_ms: number, elapsed_s: number): void {
     const box = this.#holder.getBoundingClientRect();
     if (box.width < 1 || box.height < 1) return;
 
-    const { mood, lamp, ...scene } = this.#scene;
-    const day_time = read_time(this.#root);
-    const is_moving = this.#is_moving(now_ms);
-    const picture = is_moving ? "" : JSON.stringify([box.width, box.height, day_time, this.#scene]);
-    // On still water, a new picture is necessary only when the size, the theme or the scene changed.
+    const is_moving = this.#is_moving(now_ms, scene.optics);
+    const picture = is_moving ? "" : JSON.stringify([box.width, box.height, scene]);
+    // On still water, a new picture is necessary only when the size or a token changed.
     if (picture && picture === this.#last_picture) return this.#rest_screen(now_ms);
     if (!this.#open_screen()) return;
 
     this.#time_s += is_moving ? elapsed_s * scene.optics.pace : 0;
-    const light = { ...find_lamp(mood, day_time), ...lamp };
-    const view = { ...scene, lamp: light, time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch };
+    const view = { ...scene, time_s: this.#time_s, frame_s: elapsed_s, touch: this.#touch };
     this.#screen.show(view, [Math.round(box.width), Math.round(box.height)]);
     this.#touch = undefined;
     // After the first picture, the screen can rest immediately, because no person uses the page yet.

@@ -1,25 +1,20 @@
-import { name_lamp, name_numbers } from "./gl/inputs";
+import { name_lamps, name_numbers } from "./gl/inputs";
 import type { Pass, Size } from "./gl/pass";
 import type { Inputs } from "./gl/program";
 import { list_bands } from "./gl/spectrum";
-import type { DaylightLamp, Pigment } from "./mood";
-import type { DaylightOptics, DaylightStrokes } from "./optics";
 import { BrushPass } from "./passes/brush";
 import { PaintPass } from "./passes/paint";
 import { SHEET_BANDS, SheetPass } from "./passes/sheet";
 import { WallPass } from "./passes/wall";
 import { WaterPass, type Touch } from "./passes/water";
+import type { Scene } from "./scene";
 
 /** Paints one picture. The order is the way of the light: water, wall, and then the eye. */
 
-export interface Picture {
+export interface Picture extends Scene {
   time_s: number;
   frame_s: number;
   touch: Touch | undefined;
-  optics: DaylightOptics;
-  strokes: DaylightStrokes;
-  pigments: Pigment[];
-  lamp: DaylightLamp;
 }
 
 /** The water is larger than the stage, because the light comes from the side. */
@@ -87,11 +82,11 @@ export class Renderer {
   }
 
   /** Paints the strokes. They stay until the next call. */
-  paint({ strokes, pigments }: Picture): void {
-    this.#paint.draw(strokes, pigments);
+  paint(scene: Scene): void {
+    this.#paint.draw(scene);
   }
 
-  draw({ time_s, frame_s, touch, optics, lamp }: Picture): void {
+  draw({ time_s, frame_s, touch, optics, lamps }: Picture): void {
     const [width, height] = this.#size;
     const inputs = { ...name_numbers(optics), u_size: this.#size, u_time: time_s };
     this.#water.move(frame_s, touch && { ...touch, x: touch.x + MARGIN_PX, y: touch.y + MARGIN_PX }, optics);
@@ -107,7 +102,7 @@ export class Renderer {
     const { light } = this.#brush;
     if (!colors || !strokes || !light) return;
     this.#brush.draw({ ...inputs, u_sheet: sheet.texture, u_strokes: strokes });
-    this.#wall.draw({ ...inputs, ...name_lamp(lamp), u_light: light.texture, u_paint: colors, u_strokes: strokes });
+    this.#wall.draw({ ...inputs, ...name_lamps(lamps), u_light: light.texture, u_paint: colors, u_strokes: strokes });
   }
 
   dispose(): void {

@@ -1,44 +1,44 @@
-import { Button, DaylightMood, Glass, SearchField, SegmentedControl } from "luminance";
+import { Button, Glass, SearchField, SegmentedControl } from "luminance";
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type Dispatch, type ReactElement, type SetStateAction } from "react";
 import { capitalize } from "../../design/catalog";
-import type { Control, View } from "./control";
-import { GROUPS, type ControlGroup } from "./controls";
-import { change_number, find_mood, FIRST_LOOK, has_changes, is_changed, read_number, reset_number, write_look, type Look } from "./look";
+import type { Control, Theme } from "./control";
+import { PARTS, type ControlGroup, type ControlPart } from "./controls";
+import { change_part, has_changes, is_changed, LOOK_NAMES, read_part, reset_control, reset_design, write_design, type Design } from "./design";
 import { NumberRow, type NumberRowProps } from "./number_row";
 
-const MOOD_ITEMS = Object.values(DaylightMood).map((mood) => ({ value: mood, label: capitalize(mood) }));
-const ALL_NAMES = GROUPS.map(({ name }) => name);
+const LOOK_ITEMS = LOOK_NAMES.map((name) => ({ value: name, label: capitalize(name) }));
+const ALL_NAMES = PARTS.flatMap(({ groups }) => groups.map(({ name }) => name));
 const COPIED_MS = 1600;
 
-interface GroupProps extends Pick<NumberRowProps, "on_change" | "on_reset"> {
+interface GroupProps extends Pick<NumberRowProps, "on_change" | "on_pick" | "on_reset"> {
   group: ControlGroup;
-  look: Look;
-  view: View;
+  design: Design;
+  theme: Theme;
   is_open: boolean;
   on_toggle: (name: string) => void;
 }
 
-function NumberGroup({ group: { name, about, controls }, look, view, is_open, on_toggle, ...row_props }: GroupProps): ReactElement {
-  const change_count = controls.filter((control) => is_changed(look, control, view)).length;
+function NumberGroup({ group: { name, about, controls }, design, theme, is_open, on_toggle, ...row_props }: GroupProps): ReactElement {
+  const change_count = controls.filter((control) => is_changed(design, control, theme)).length;
   return (
-    <section className="number_group">
-      <h3>
+    <section className="number_group" data-group={name}>
+      <h4>
         <button type="button" aria-expanded={is_open} onClick={() => on_toggle(name)}>
           <ChevronRight />
           {name}
           <span className="muted">{change_count > 0 ? `${change_count} changed` : controls.length}</span>
         </button>
-      </h3>
+      </h4>
       {is_open && <p className="muted">{about}</p>}
       {is_open &&
         controls.map((control) => (
           <NumberRow
             key={control.id}
             control={control}
-            number={read_number(look, control, view)}
-            is_changed={is_changed(look, control, view)}
-            swatch_number={control.swatch && read_number(look, control.swatch, view)}
+            number={read_part(design, control, theme)}
+            swatch_color={control.swatch && read_part(design, control.swatch, theme)}
+            is_changed={is_changed(design, control, theme)}
             {...row_props}
           />
         ))}
@@ -47,13 +47,14 @@ function NumberGroup({ group: { name, about, controls }, look, view, is_open, on
 }
 
 /** Keeps the groups with a control that a person looks for. */
-function find_groups(text: string): ControlGroup[] {
+function find_parts(text: string): ControlPart[] {
   const wanted = text.trim().toLowerCase();
   const has_text = (words: string): boolean => words.toLowerCase().includes(wanted);
-  return GROUPS.map((group) => ({
-    ...group,
-    controls: has_text(group.name) ? group.controls : group.controls.filter(({ label }) => has_text(label)),
-  })).filter(({ controls }) => controls.length > 0);
+  const filter_group = (group: ControlGroup): ControlGroup =>
+    has_text(group.name) ? group : { ...group, controls: group.controls.filter(({ label }) => has_text(label)) };
+  return PARTS.map(({ name, groups }) => ({ name, groups: groups.map(filter_group).filter(({ controls }) => controls.length > 0) })).filter(
+    ({ groups }) => groups.length > 0,
+  );
 }
 
 /** A page in a frame can be without access to the clipboard. Then the browser copies the selected text. */
@@ -65,6 +66,13 @@ async function copy_field(field: HTMLTextAreaElement): Promise<boolean> {
     field.select();
     return document.execCommand("copy");
   }
+}
+
+/** Moves the panel, so the group is at its top. */
+function show_group(body: HTMLElement | null, name: string): void {
+  const group = body?.querySelector<HTMLElement>(`[data-group="${name}"]`);
+  if (!body || !group) return;
+  body.scrollTop += group.getBoundingClientRect().top - body.getBoundingClientRect().top;
 }
 
 /** The speed that a person sees. It falls when the graphics processor has too much work. */
@@ -90,58 +98,75 @@ function FrameRate(): ReactElement {
 }
 
 export interface StudioProps {
-  look: Look;
-  view: View;
-  set_look: Dispatch<SetStateAction<Look>>;
+  design: Design;
+  theme: Theme;
+  set_design: Dispatch<SetStateAction<Design>>;
+  /** The group with the numbers of the page that is open. */
+  page_group?: string;
 }
 
-/** All numbers of the graphics, each with a slider. */
-export function Studio({ look, view, set_look }: StudioProps): ReactElement {
-  const { mood, day_time } = view;
+/** All numbers of the design system, each with a slider. */
+export function Studio({ design, theme, set_design, page_group }: StudioProps): ReactElement {
   const [search_text, set_search] = useState("");
   const [open_names, set_open_names] = useState(ALL_NAMES.slice(0, 1));
-  const [last_look, set_last_look] = useState<Look>();
+  const [last_design, set_last_design] = useState<Design>();
   const [is_copied, set_copied] = useState(false);
   const text_ref = useRef<HTMLTextAreaElement>(null);
+  const body_ref = useRef<HTMLDivElement>(null);
 
-  const change_control = useCallback(
+  useEffect(() => {
+    if (!page_group) return;
+    set_open_names((names) => [...new Set([...names, page_group])]);
+    // In the next frame the group is open, so the panel can move to it.
+    const frame = requestAnimationFrame(() => show_group(body_ref.current, page_group));
+    return () => cancelAnimationFrame(frame);
+  }, [page_group]);
+
+  const change_number = useCallback(
     (control: Control, number: number): void => {
-      set_last_look(undefined);
-      set_look((current) => change_number(current, control, { mood, day_time }, number));
+      set_last_design(undefined);
+      set_design((current) => change_part(current, control, theme, number));
     },
-    [mood, day_time, set_look],
+    [theme, set_design],
   );
-  const reset_control = useCallback(
-    (control: Control): void => set_look((current) => reset_number(current, control, { mood, day_time })),
-    [mood, day_time, set_look],
+  const pick_color = useCallback(
+    (control: Control, color: string): void => {
+      set_last_design(undefined);
+      set_design((current) => (control.swatch ? change_part(current, control.swatch, theme, color) : current));
+    },
+    [theme, set_design],
   );
+  const reset_number = useCallback((control: Control): void => set_design((current) => reset_control(current, control, theme)), [theme, set_design]);
   const toggle_group = (name: string): void =>
     set_open_names((names) => (names.includes(name) ? names.filter((other) => other !== name) : [...names, name]));
-  const pick_mood = (value: string): void => set_look({ ...look, mood: find_mood(value) ?? mood });
-
-  /** The first press shows the usual numbers, and the next one brings the changes back. So a person can compare. */
-  const swap_look = (): void => {
-    set_look(last_look ?? { ...FIRST_LOOK, mood });
-    set_last_look(last_look ? undefined : look);
+  const pick_look = (look: string): void => {
+    set_last_design(undefined);
+    set_design({ ...design, look });
   };
-  const copy_look = async (): Promise<void> => {
+
+  /** The first press shows the look without the changes, and the next one brings them back. So a person can compare. */
+  const swap_design = (): void => {
+    set_design(last_design ?? reset_design(design));
+    set_last_design(last_design ? undefined : design);
+  };
+  const copy_design = async (): Promise<void> => {
     if (!text_ref.current) return;
     set_copied(await copy_field(text_ref.current));
     setTimeout(() => set_copied(false), COPIED_MS);
   };
 
   const is_searching = search_text.trim() !== "";
-  const groups = is_searching ? find_groups(search_text) : GROUPS;
+  const parts = is_searching ? find_parts(search_text) : PARTS;
   const are_all_open = open_names.length === ALL_NAMES.length;
   return (
     <Glass variant="regular" className="studio" role="region" aria-label="Studio">
       <header className="studio_head">
         <h2>Studio</h2>
-        <Button size="sm" disabled={!last_look && !has_changes(look)} onClick={swap_look}>
-          {last_look ? "Undo" : "Reset all"}
+        <Button size="sm" disabled={!last_design && !has_changes(design)} onClick={swap_design}>
+          {last_design ? "Undo" : "Reset"}
         </Button>
-        <Button size="sm" onClick={() => void copy_look()}>
-          {is_copied ? "Copied" : "Copy"}
+        <Button size="sm" variant="filled" onClick={() => void copy_design()}>
+          {is_copied ? "Copied" : "Copy styles"}
         </Button>
         <SearchField size="sm" aria-label="Find a number" placeholder="Find a number" value={search_text} onValueChange={set_search} />
         <Button
@@ -150,27 +175,33 @@ export function Studio({ look, view, set_look }: StudioProps): ReactElement {
           aria-label={are_all_open ? "Close all groups" : "Open all groups"}
           onClick={() => set_open_names(are_all_open ? [] : ALL_NAMES)}
         />
-        <SegmentedControl size="sm" aria-label="Wall" items={MOOD_ITEMS} value={mood} onValueChange={pick_mood} />
+        <SegmentedControl size="sm" aria-label="Look" items={LOOK_ITEMS} value={design.look} onValueChange={pick_look} />
       </header>
-      <div className="studio_body">
-        {groups.map((group) => (
-          <NumberGroup
-            key={group.name}
-            group={group}
-            look={look}
-            view={view}
-            is_open={is_searching || open_names.includes(group.name)}
-            on_toggle={toggle_group}
-            on_change={change_control}
-            on_reset={reset_control}
-          />
+      <div ref={body_ref} className="studio_body">
+        {parts.map(({ name, groups }) => (
+          <section key={name} className="studio_part">
+            <h3>{name}</h3>
+            {groups.map((group) => (
+              <NumberGroup
+                key={group.name}
+                group={group}
+                design={design}
+                theme={theme}
+                is_open={is_searching || open_names.includes(group.name)}
+                on_toggle={toggle_group}
+                on_change={change_number}
+                on_pick={pick_color}
+                on_reset={reset_number}
+              />
+            ))}
+          </section>
         ))}
-        {groups.length === 0 && <p className="muted">No number has this name.</p>}
+        {parts.length === 0 && <p className="muted">No number has this name.</p>}
         <footer className="studio_foot">
           <FrameRate />
           <label>
-            Your numbers
-            <textarea ref={text_ref} readOnly rows={5} value={write_look(look)} />
+            Your design, as a stylesheet
+            <textarea ref={text_ref} readOnly rows={8} value={write_design(design)} />
           </label>
         </footer>
       </div>

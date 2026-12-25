@@ -64,7 +64,7 @@ export function Fluid({ children, className = "", ...div_props }: FluidProps): R
     <div {...div_props} ref={root_ref} className={`fluid ${className}`.trimEnd()}>
       <BendFilter filter_id={filter_id} maps_ref={maps_ref} />
       <canvas ref={shadow_ref} className="fluid_layer" style={{ left: -SPILL_PX, top: -SPILL_PX }} aria-hidden="true" />
-      <span ref={body_ref} className="fluid_layer fluid_body" style={{ ...spill, "--fluid_bend": `url(#${filter_id})` } as object} aria-hidden="true">
+      <span ref={body_ref} className="fluid_layer fluid_body" style={{ ...spill, "--fluid_lens": `url(#${filter_id})` } as object} aria-hidden="true">
         <canvas ref={light_ref} className="fluid_light" />
       </span>
       {Children.toArray(children).map((child, index) => (
