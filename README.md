@@ -9,7 +9,7 @@ Luminance is a design system of glass controls. It has two kits: one in React, f
 
 The React components come from [Glisse](https://glisse.kelvinzhang.ca), which has the MIT license. Luminance adds the tokens, `Daylight`, `Aura`, `Fluid`, a title bar for Electron, the guidelines and the gallery.
 
-The controls are quiet: clear glass, warm greys, soft edges and flat type. The colour is behind them, on a painted wall in the last sun: dusty blue, mauve, peach and gold. The light reaches it through moving water. `Daylight` calculates that light on the graphics processor, from the laws of optics.
+The controls are quiet: clear glass, warm greys, soft edges, and light type with much space around it. The colour is behind them, on a painted wall in the last sun: dusty blue, mauve, peach and gold. The light reaches it through moving water. `Daylight` calculates that light on the graphics processor, from the laws of optics.
 
 ## Start
 

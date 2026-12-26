@@ -1,0 +1,19 @@
+/* The title of a dialog is larger than its text, not heavier. */
+.lg-dialog-card.lg-dialog-card .lg-dialog-title {
+  font: var(--type-title-panel);
+  letter-spacing: var(--tracking-title-panel);
+}
+
+.lg-dialog-card.lg-dialog-card .lg-dialog-description {
+  font: var(--type-detail);
+  letter-spacing: var(--tracking-detail);
+}
+
+.lg-dialog-card.lg-dialog-card.lg-glass:not(.lg-modal-card) {
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+.lg-dialog-card .lg-dialog-actions {
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}

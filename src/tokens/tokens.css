@@ -13,6 +13,10 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 40px;
   --lg-modal-radius: 30px;
   --lg-sidebar-radius: 28px;
   --lg-dialog-radius: 34px;
@@ -161,16 +165,36 @@
   --lg-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --type-title-sheet: 600 17px/22px var(--font-sans);
-  --type-title-window: 600 15px/18px var(--font-sans);
-  --type-title-panel: 700 13px/16px var(--font-sans);
-  --type-body: 400 15px/21px var(--font-sans);
+  --type-title-page: 200 58px/66px var(--font-sans);
+  --tracking-title-page: -0.02em;
+  --type-title-card: 300 23px/32px var(--font-sans);
+  --tracking-title-card: 0em;
+  --type-title-sheet: 300 20px/28px var(--font-sans);
+  --tracking-title-sheet: 0em;
+  --type-title-panel: 400 17px/24px var(--font-sans);
+  --tracking-title-panel: 0em;
+  --type-title-window: 400 15px/20px var(--font-sans);
+  --tracking-title-window: 0em;
+  --type-lead: 400 18px/29px var(--font-sans);
+  --tracking-lead: 0em;
+  --type-body: 350 16px/28px var(--font-sans);
+  --tracking-body: 0em;
+  --type-row: 400 16px/24px var(--font-sans);
+  --tracking-row: 0em;
+  --type-detail: 400 13px/20px var(--font-sans);
+  --tracking-detail: 0.015em;
   --type-control-large: 400 14px/18px var(--font-sans);
+  --tracking-control-large: 0em;
   --type-control: 400 13px/16px var(--font-sans);
-  --type-label: 600 11px/14px var(--font-sans);
-  --type-caption: 400 11px/13px var(--font-sans);
+  --tracking-control: 0em;
+  --type-label: 400 12px/16px var(--font-sans);
+  --tracking-label: 0.015em;
+  --type-caption: 400 12px/16px var(--font-sans);
+  --tracking-caption: 0.015em;
   --type-tab: 500 10px/12px var(--font-sans);
+  --tracking-tab: 0em;
   --type-key: 500 12px/12px var(--font-mono);
+  --tracking-key: 0em;
 }
 
 :root,
@@ -188,6 +212,7 @@
   --lg-on: #4b4a48;
   --lg-destructive: #914d46;
   --lg-foreground: #5d544a;
+  --wall-text: #3a332b;
   --lg-muted: rgb(93 84 74 / 0.86);
   --lg-placeholder: rgb(93 84 74 / 0.78);
   --lg-segment-label: var(--lg-foreground);
@@ -254,6 +279,7 @@
   --lg-on: #b6aeaa;
   --lg-destructive: #c9756b;
   --lg-foreground: #b1a79c;
+  --wall-text: var(--lg-foreground);
   --lg-muted: rgb(177 167 156 / 0.86);
   --lg-placeholder: rgb(177 167 156 / 0.78);
   --lg-segment-label: var(--lg-foreground);
@@ -321,6 +347,7 @@
     --lg-on: #b6aeaa;
     --lg-destructive: #c9756b;
     --lg-foreground: #b1a79c;
+    --wall-text: var(--lg-foreground);
     --lg-muted: rgb(177 167 156 / 0.86);
     --lg-placeholder: rgb(177 167 156 / 0.78);
     --lg-segment-label: var(--lg-foreground);
@@ -399,6 +426,7 @@
 }
 
 [data-look="pearl"] {
+  --wall-text: var(--lg-foreground);
   --daylight_sky: hsl(226.1 100% 95.9%);
   --daylight_sun: hsl(40.4 100% 85%);
   --daylight_halo: hsl(20 100% 62.2%);
@@ -406,6 +434,7 @@
 
 [data-theme="dark"][data-look="pearl"],
 [data-theme="dark"] [data-look="pearl"] {
+  --wall-text: var(--lg-foreground);
   --daylight_sky: hsl(235.3 100% 85.3%);
   --daylight_sun: hsl(10.3 100% 88.3%);
   --daylight_halo: hsl(337.1 100% 81.7%);
@@ -414,6 +443,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"])[data-look="pearl"],
   :root:not([data-theme="light"]) [data-look="pearl"] {
+    --wall-text: var(--lg-foreground);
     --daylight_sky: hsl(235.3 100% 85.3%);
     --daylight_sun: hsl(10.3 100% 88.3%);
     --daylight_halo: hsl(337.1 100% 81.7%);
@@ -445,6 +475,7 @@
 }
 
 [data-look="blossom"] {
+  --wall-text: var(--lg-foreground);
   --daylight_sky: hsl(226.1 100% 95.9%);
   --daylight_sun: hsl(40.4 100% 85%);
   --daylight_halo: hsl(20 100% 62.2%);
@@ -452,6 +483,7 @@
 
 [data-theme="dark"][data-look="blossom"],
 [data-theme="dark"] [data-look="blossom"] {
+  --wall-text: var(--lg-foreground);
   --daylight_sky: hsl(231.6 100% 82.6%);
   --daylight_sun: hsl(347.5 100% 88%);
   --daylight_halo: hsl(337.1 100% 81.7%);
@@ -460,6 +492,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"])[data-look="blossom"],
   :root:not([data-theme="light"]) [data-look="blossom"] {
+    --wall-text: var(--lg-foreground);
     --daylight_sky: hsl(231.6 100% 82.6%);
     --daylight_sun: hsl(347.5 100% 88%);
     --daylight_halo: hsl(337.1 100% 81.7%);
@@ -491,6 +524,7 @@
 }
 
 [data-look="citrus"] {
+  --wall-text: var(--lg-foreground);
   --daylight_sky: hsl(226.1 100% 95.9%);
   --daylight_sun: hsl(40.4 100% 85%);
   --daylight_halo: hsl(20 100% 62.2%);
@@ -498,6 +532,7 @@
 
 [data-theme="dark"][data-look="citrus"],
 [data-theme="dark"] [data-look="citrus"] {
+  --wall-text: var(--lg-foreground);
   --daylight_sky: hsl(223.3 100% 79.6%);
   --daylight_sun: hsl(14.4 100% 85.6%);
   --daylight_halo: hsl(337.1 100% 81.7%);
@@ -506,6 +541,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"])[data-look="citrus"],
   :root:not([data-theme="light"]) [data-look="citrus"] {
+    --wall-text: var(--lg-foreground);
     --daylight_sky: hsl(223.3 100% 79.6%);
     --daylight_sun: hsl(14.4 100% 85.6%);
     --daylight_halo: hsl(337.1 100% 81.7%);

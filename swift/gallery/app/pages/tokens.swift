@@ -9,7 +9,7 @@ struct TokensPage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: design[.SPACE_5]) {
                 PageTitle("Tokens")
-                Text("The names are the same as in the web version.").foregroundStyle(.token(.LG_MUTED))
+                Text("The names are the same as in the web version.").set_type(.LEAD)
                 TokenCard(title: "Colours") { ForEach(ColorToken.allCases, id: \.self) { ColorTokenRow(token: $0) } }
                 TokenCard(title: "Type") { ForEach(TypeToken.allCases, id: \.self) { TypeTokenRow(token: $0) } }
                 TokenCard(title: "Numbers") { ForEach(NumberToken.allCases, id: \.self) { NumberTokenRow(token: $0) } }
@@ -28,12 +28,12 @@ private struct TokenCard<Rows: View>: View {
     @Environment(\.design) private var design
 
     var body: some View {
-        VStack(alignment: .leading, spacing: design[.SPACE_3]) {
-            Text(title).set_type(.TITLE_SHEET)
+        VStack(alignment: .leading, spacing: design[.SPACE_4]) {
+            Text(title).set_type(.TITLE_CARD)
             rows
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(design[.SPACE_5])
+        .padding(design[.SPACE_7])
         .add_glass()
     }
 }
@@ -56,10 +56,10 @@ private struct TypeTokenRow: View {
     @Environment(\.design) private var design
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        let style = design[token]
+        VStack(alignment: .leading, spacing: 0) {
             Text(token.rawValue).set_type(token)
-            Spacer()
-            Text("\(design[token].size.formatted()) / \(design[token].line_height.formatted())").set_type(.CONTROL).foregroundStyle(.token(.LG_MUTED))
+            Text("\(style.size.formatted()) / \(style.line_height.formatted()), weight \(style.weight.formatted())").set_type(.DETAIL).foregroundStyle(.token(.LG_MUTED))
         }
     }
 }

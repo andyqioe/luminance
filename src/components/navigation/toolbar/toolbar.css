@@ -1,0 +1,11 @@
+/* The title and the line below it have the same weight and the same colour. Only the size separates them. */
+.lg-toolbar .lg-toolbar-title-text {
+  font: var(--type-title-window);
+  letter-spacing: var(--tracking-title-window);
+}
+
+.lg-toolbar .lg-toolbar-subtitle {
+  color: inherit;
+  font: var(--type-caption);
+  letter-spacing: var(--tracking-caption);
+}

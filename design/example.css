@@ -49,7 +49,7 @@
 }
 
 .lab > .card {
-  width: 250px;
+  width: 280px;
 }
 
 @media (max-width: 560px) {
@@ -76,7 +76,8 @@
   display: grid;
   /* The column is never wider than the stack, so `max-width: 100%` works for the content. */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-5);
+  font: var(--type-row);
 }
 
 /* A label at one end and its control at the other end. */
@@ -84,12 +85,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .card {
   box-sizing: border-box;
-  width: min(100%, 340px);
-  padding: var(--space-5);
+  width: min(100%, 360px);
+  padding: var(--space-7);
   border-radius: var(--radius-card);
 }

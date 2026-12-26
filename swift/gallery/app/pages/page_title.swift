@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The title of a page. The system draws the title of a navigation bar in black or in white, and this one has the ink of Luminance.
+/// The title of a page, on one line. The system draws the title of a navigation bar in black or in white, and this one has the soft grey of Luminance.
 struct PageTitle: View {
     private let title: String
 
@@ -10,7 +10,9 @@ struct PageTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: 34, weight: .semibold))
+            .set_type(.TITLE_PAGE)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .accessibilityAddTraits(.isHeader)
     }
 }

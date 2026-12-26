@@ -44,9 +44,10 @@ export function ColorPage({ design, theme }: FoundationProps): ReactElement {
   );
 }
 
-const SAMPLE_TEXT = "Light moves with the water";
+const SAMPLE_TEXT = "Light on the water";
 
 export function TypePage({ design }: FoundationProps): ReactElement {
+  const find_value = (name: string): string => find_text(design, { place: "all", name });
   return (
     <>
       {tokens.type.groups.map(({ name: title, styles }) => (
@@ -56,9 +57,9 @@ export function TypePage({ design }: FoundationProps): ReactElement {
           rows={styles.map(({ name, usage }) => ({
             name: `type-${name}`,
             usage,
-            text: find_text(design, { place: "all", name: `type-${name}` }).replace(/ var.*/, ""),
+            text: `${find_value(`type-${name}`).replace(/ var.*/, "")}, ${find_value(`tracking-${name}`)}`,
             sample: (
-              <span className="token_type" style={{ font: css_value(`type-${name}`) }}>
+              <span className="token_type" style={{ font: css_value(`type-${name}`), letterSpacing: css_value(`tracking-${name}`) }}>
                 {SAMPLE_TEXT}
               </span>
             ),

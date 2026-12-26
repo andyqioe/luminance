@@ -88,7 +88,7 @@
   border: 0;
   background: none;
   color: inherit;
-  font: var(--type-title-panel);
+  font: var(--type-control-large);
   text-align: start;
   cursor: pointer;
 }

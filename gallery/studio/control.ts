@@ -91,7 +91,7 @@ export function lamp(name: string, label: string, most: number): Control[] {
 
 const TYPE_PATTERN = /^(\d+) ([\d.]+)px\/([\d.]+)px/;
 
-/** A text style has three numbers: the size, the height of a line, and the weight. */
+/** A text style has four numbers: the size, the height of a line, the weight, and the space between the letters. */
 export function text_style(name: string, label: string): Control[] {
   const read_parts = (text: string): number[] => (TYPE_PATTERN.exec(text) ?? []).slice(1).map(Number);
   const make_part = (index: number, part_label: string, range: Range): Control => ({
@@ -105,5 +105,10 @@ export function text_style(name: string, label: string): Control[] {
       return text.replace(TYPE_PATTERN, `${weight} ${size}px/${height}px`);
     },
   });
-  return [make_part(1, "size", [8, 40, 0.5]), make_part(2, "height of a line", [8, 60, 0.5]), make_part(0, "weight", [100, 900, 50])];
+  return [
+    make_part(1, "size", [8, 120, 0.5]),
+    make_part(2, "height of a line", [8, 140, 0.5]),
+    make_part(0, "weight", [100, 900, 10]),
+    number(`tracking-${name}`, `${label}: letter space`, [-0.1, 0.3, 0.001]),
+  ];
 }

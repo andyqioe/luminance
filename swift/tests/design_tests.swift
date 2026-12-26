@@ -22,6 +22,7 @@ import Testing
               --edge_sun: 40%;
               --lg-blur: 9px;
               --type-body: 500 16px/24px var(--font-sans);
+              --tracking-body: 0.02em;
             }
 
             :root,
@@ -37,7 +38,7 @@ import Testing
         #expect(design[.DAYLIGHT_FLOW] == 0.8)
         #expect(design[.SPACE_5] == 24)
         #expect(design[.EDGE_SUN] == 40)
-        #expect(design[.BODY] == TypeStyle(size: 16, line_height: 24, weight: 500))
+        #expect(design[.BODY] == TypeStyle(size: 16, line_height: 24, weight: 500, tracking: 0.02))
         #expect(design[.LG_GLASS] == ThemeColor(light: Rgba(10, 20, 30, 0.5), dark: Rgba(16, 32, 48)))
         #expect(design[.DAYLIGHT_SKY].light == Rgba(128, 191, 255))
         #expect(design[.DAYLIGHT_SKY].dark == Design.SUNSET[.DAYLIGHT_SKY].dark)
@@ -56,7 +57,18 @@ import Testing
         design[.DAYLIGHT_FLOW] = 3.25
         design[.LG_ON].dark = Rgba(1, 2, 3, 0.25)
         design[.TITLE_SHEET].weight = 700
+        design[.BODY].tracking = 0.03
         #expect(Design.SUNSET.apply_styles(design.write_styles()) == design)
+    }
+
+    @Test("A weight between two steps gives a font between them")
+    func mixes_weights() {
+        let widths = [300, 350, 400].map { weight in
+            let font = TypeStyle(weight: weight).make_font(size: 40)
+            return NSAttributedString(string: "Light on the water", attributes: [.font: font]).size().width
+        }
+        #expect(widths[0] < widths[1])
+        #expect(widths[1] < widths[2])
     }
 
     @Test("The usual look needs no stylesheet")

@@ -7,7 +7,8 @@ import tokens from "./tokens.json" with { type: "json" };
 type Theme = "light" | "dark";
 type Entry = [name: string, text: string];
 
-const ALIAS_PATTERN = /^\{(.+)\}$/;
+/** A token can have the value of another token: `{lg-fill}`. */
+const write_alias = (text: string): string => text.replace(/^\{(.+)\}$/, "var(--$1)");
 
 const { color, type, spacing, radius, size, glass, wall, water, fluid, aura, easing } = tokens;
 const number_tokens = [spacing, radius, size, glass, wall, water, fluid, aura, easing].flatMap((family) => family.tokens);
@@ -18,13 +19,17 @@ const plain_colors = color.tokens.flatMap(({ name, value }): Entry[] => (typeof 
 const list_colors = (theme: Theme): Values =>
   Object.fromEntries(
     color.tokens.flatMap(({ name, value }): Entry[] =>
-      typeof value === "string" ? [] : [[name, value[theme].replace(ALIAS_PATTERN, "var(--$1)")]],
+      typeof value === "string" ? [] : [[name, write_alias(value[theme])]],
     ),
   );
 
 const fonts = Object.entries(type.families).map(([key, stack]): Entry => [`font-${key}`, stack]);
+/** A `font` in CSS has no place for the space between the letters, so that is a property of its own. */
 const text_styles = type.groups.flatMap(({ family, styles }) =>
-  styles.map(({ name, fontWeight, fontSize, lineHeight }): Entry => [`type-${name}`, `${fontWeight} ${fontSize}/${lineHeight} var(--font-${family})`]),
+  styles.flatMap(({ name, fontWeight, fontSize, lineHeight, letterSpacing }): Entry[] => [
+    [`type-${name}`, `${fontWeight} ${fontSize}/${lineHeight} var(--font-${family})`],
+    [`tracking-${name}`, letterSpacing],
+  ]),
 );
 const numbers = number_tokens.map(({ name, value }): Entry => [name, value]);
 
@@ -40,8 +45,15 @@ export interface NamedLook extends Look {
   about: string;
 }
 
+const write_aliases = (values: Values): Values => Object.fromEntries(Object.entries(values).map(([name, text]) => [name, write_alias(text)]));
+
 /** The other looks. Each one has only the values that differ. */
-export const NAMED_LOOKS: Record<string, NamedLook> = named_looks;
+export const NAMED_LOOKS: Record<string, NamedLook> = Object.fromEntries(
+  Object.entries(named_looks).map(([name, { about, all, light, dark }]) => [name, { about, all, light: write_aliases(light), dark: write_aliases(dark) }]),
+);
+
+/** The text styles alone, for a page that makes the other tokens itself. */
+export const write_text_styles = (): string => write_look({ all: Object.fromEntries(text_styles), light: {}, dark: {} });
 
 /** The stylesheet of the other looks. An app selects one with its name in `data-look`. */
 export const write_named_looks = (): string =>

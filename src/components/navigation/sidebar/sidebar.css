@@ -1,0 +1,8 @@
+.lg-sidebar-panel .lg-sidebar-content {
+  gap: var(--space-5);
+}
+
+.lg-sidebar-panel .lg-sidebar-group-label {
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+}

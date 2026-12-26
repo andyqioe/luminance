@@ -2,7 +2,8 @@ import { build } from "esbuild";
 import { writeFileSync } from "node:fs";
 import type { Control, Theme } from "../gallery/studio/control.ts";
 import type { ControlGroup, ControlPart } from "../gallery/studio/controls.ts";
-import { NAMED_LOOKS, type NamedLook } from "../src/tokens/base_look.ts";
+import type { NamedLook } from "../src/tokens/base_look.ts";
+import named_looks from "../src/tokens/looks.json" with { type: "json" };
 import tokens from "../src/tokens/tokens.json" with { type: "json" };
 
 /** Makes the tokens of the SwiftUI kit from `tokens.json` and `looks.json`, and its studio from the sliders of the web studio. */
@@ -121,9 +122,10 @@ const write_number = (text: string): string => String(parseFloat(text));
 const write_list = (name: string, entries: string[]): string[] => [`${name}: [`, ...entries.map((entry) => `    ${entry}`), "]"];
 
 function write_usual_look(): string {
-  const styles = TYPES.map(({ name, fontSize, lineHeight, fontWeight, family }) =>
-    write_entry(name, `TypeStyle(size: ${write_number(fontSize)}, line_height: ${write_number(lineHeight)}, weight: ${fontWeight}, is_mono: ${family === "mono"})`),
-  );
+  const styles = TYPES.map(({ name, fontSize, lineHeight, fontWeight, letterSpacing, family }) => {
+    const [size, line_height, tracking] = [fontSize, lineHeight, letterSpacing].map(write_number);
+    return write_entry(name, `TypeStyle(size: ${size}, line_height: ${line_height}, weight: ${fontWeight}, tracking: ${tracking}, is_mono: ${family === "mono"})`);
+  });
   const [numbers, colors, types] = [
     write_list("numbers", NUMBERS.map(({ name, value }) => write_entry(name, write_number(value)))),
     write_list("colors", COLORS.map(({ name, value }) => write_entry(name, write_color(value)))),
@@ -194,7 +196,7 @@ const write_tokens = (): string =>
     write_enum("The text styles of the design system.", "TypeToken", TYPES),
     write_followers(),
     write_units(),
-    `extension Design {\n${[write_usual_look(), ...Object.entries(NAMED_LOOKS).map(write_named_look)].join("\n")}}\n`,
+    `extension Design {\n${[write_usual_look(), ...Object.entries(named_looks).map(write_named_look)].join("\n")}}\n`,
   ].join("\n");
 
 // The numbers of the wall, for the shaders

@@ -33,7 +33,8 @@ private struct AppLook: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .set_type(.BODY)
+            // Most text of an app is the name of a row or the label of a control. A paragraph has the style `BODY`.
+            .set_type(.ROW)
             .toggleStyle(.luminance(.SWITCH))
             .tint(design[.LG_ON][theme].color)
             // The system makes its weaker greys from this one colour. A second colour here would fill its tracks and its steppers.

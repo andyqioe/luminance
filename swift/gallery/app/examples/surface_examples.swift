@@ -16,7 +16,7 @@ struct GlassExample: View {
     var body: some View {
         HStack(spacing: design[.SPACE_3]) {
             Text("Regular").padding(design[.SPACE_5]).add_glass()
-            Text("Clear").bold().padding(design[.SPACE_5]).add_glass(.CLEAR)
+            Text("Clear").padding(design[.SPACE_5]).add_glass(.CLEAR)
             Text("Press me").padding(design[.SPACE_5]).add_glass(is_interactive: true)
         }
     }

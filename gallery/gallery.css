@@ -44,7 +44,7 @@
   align-items: center;
   /* Content that is too high starts at the top, so a person can scroll to all of it. */
   justify-content: safe center;
-  padding: calc(var(--bar_height) + var(--space-5)) var(--space-5) var(--space-5);
+  padding: calc(var(--bar_height) + var(--space-5)) var(--space-5) var(--space-9);
   /* The light around an Aura can go over the side, so there is no scrollbar for that. */
   overflow: hidden auto;
   scrollbar-width: thin;

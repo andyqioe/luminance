@@ -4,7 +4,7 @@ Luminance is a set of glass controls for Electron apps and web apps. The control
 
 - **Content first.** Glass is for controls and navigation. Put them above the content, not in the content.
 - **Grey controls, coloured light.** The controls are grey, with a small warm tint of about 4%. Do not mix them with a neutral or a blue grey. Colour comes only from the wall, from the content of the app, and from `lg-destructive`.
-- **Flat type.** Letters have one solid colour. Do not give them a shadow, a glow, a gradient, an outline or a texture. Size, weight and space show what is important.
+- **Flat type.** Letters have one solid colour. Do not give them a shadow, a glow, a gradient, an outline or a texture. The type is light, with much space around it. Size and space show what is important, not weight.
 - **One hint of sun.** Orange is the only saturated colour. `light-sun` is a small crescent where sunlight bends, on less than about 1% of a view. The light of an `Aura` that listens is the one other place for it.
 - **Greys do the work.** The contrast is between greys, from almost black to a soft light grey. Do not use pure black or pure white for a surface or for text. White is only for the mark in a checkbox or a radio button, and for the thumb of a switch or a slider. The text is a warm grey, and the label on a filled button is a warm white.
 - **A calm wall.** The brightest line of light stays below pure white, and the paint shows through it. Do not add a lamp, a hard ray or a white highlight.
@@ -49,6 +49,7 @@ The table shows the pixels below the text in the look Sunset. The first number i
 | `lg-foreground` on a card | 4.6:1, 3.5:1 | 3.0:1, 1.9:1 |
 | `lg-foreground` in a sidebar | 5.1:1, 3.1:1 | 3.8:1, 2.2:1 |
 | `lg-foreground` on a control | 3.7:1, 2.3:1 | 2.9:1, 1.8:1 |
+| `wall-text` directly on the wall | 3.3:1, 2.7:1 | 3.9:1, 1.8:1 |
 | `lg-foreground` directly on the wall | 2.0:1, 1.6:1 | 3.9:1, 1.8:1 |
 | `lg-muted` on a card | 3.6:1, 2.8:1 | 2.6:1, 1.8:1 |
 | `lg-muted` in a sidebar | 3.9:1, 2.6:1 | 3.3:1, 2.0:1 |
@@ -57,8 +58,8 @@ The table shows the pixels below the text in the look Sunset. The first number i
 | `button-label` on `lg-destructive` | 4.5:1, 3.5:1 | 2.9:1, 2.7:1 |
 
 - Put text that a person must read on a card or in a sidebar.
-- Put only large titles directly on the wall. In light, the blue at the top of the sunset is a middle tone, and grey text on it is weak.
-- Do not make small text thin. A thin letter and a soft colour together are hard to read.
+- The surface decides the colour of its text. A `Daylight` gives `wall-text` to its content, and a pane of glass gives `lg-foreground`. In light, the wall is darker than the glass, so its text is darker too, and both look equally soft.
+- Only the title of a page and the line below it are large enough for `lg-foreground` on the wall.
 - Always write the verb on an action that deletes. As text on `lg-surface`, `lg-destructive` has a contrast of 5.0:1 in light and 3.3:1 in dark.
 - When a person asks the system for more contrast, the glass becomes a solid surface. On `lg-surface` the text then has a contrast of 6.6:1 in light and 5.0:1 in dark.
 - For an app with much small text, make `lg-foreground`, `lg-muted` and `lg-placeholder` darker in light and lighter in dark.
@@ -66,15 +67,30 @@ The table shows the pixels below the text in the look Sunset. The first number i
 ## Type
 
 - The family is the system font: San Francisco on macOS and Segoe UI on Windows. An app then agrees with the system around it.
-- Use `body` for text and `control` for labels.
-- Use `title-window` for a window, `title-panel` for a modal or a dialog and `title-sheet` for a sheet.
-- Use `label` for the heading of a sidebar group, and `caption` for the line below a window title.
+- The larger the text, the thinner it is: 200 for the title of a page, 300 for the title of a card, 350 for a paragraph and 400 for all smaller text. The label of a tab and a key are the smallest, and they have 500. On Windows the system font starts at 300, so a large title is a little heavier there.
+- Do not use bold text for what is important. Make it larger, or give it more space.
+- Do not make small text thinner than its style. A thin letter and a soft colour together are hard to read.
+- Use `title-page` one time on a page, and `lead` for the line below it.
+- Use `title-card` for a card or a section, `title-sheet` for a sheet, `title-panel` for a modal or a dialog, and `title-window` for a window.
+- Use `body` for a paragraph, `row` for the name in a row, and `detail` for the line below that name.
+- Use `control` for the label of a control, `label` for the heading of a sidebar group, and `caption` for the line below a window title.
 - Do not use text below 10 px.
+
+In CSS, a text style has two properties, because `font` has no place for the space between the letters:
+
+```css
+h1 {
+  font: var(--type-title-page);
+  letter-spacing: var(--tracking-title-page);
+}
+```
 
 ## Space and shape
 
-- Use `space-2` between controls in a row and `space-3` between a label and its control.
-- Use `space-4` between form rows and `space-5` around the content of a panel.
+- Give each thing more space than it needs. Remove something before you make a space smaller.
+- Use `space-3` between controls in a row, `space-4` between a label and its control, and `space-5` between rows.
+- Use `space-6` between the parts of a card, and `space-7` around them.
+- Use `space-8` between the blocks of a page, and `space-9` above its title.
 - Controls have three heights: `control-small`, `control-medium` and `control-large`. Select one with the `size` prop.
 - Buttons and fields are capsules. Their corner is half of their height.
 - Corners are large and round. Cards use `radius-card`. Modals and sidebars use `lg-modal-radius` and `lg-sidebar-radius`. Dialogs use `lg-dialog-radius`.
@@ -111,7 +127,7 @@ There are three kinds of glass. The controls select theirs. For a `Glass` card, 
 | --- | --- |
 | Base | Controls and small panes |
 | Regular | Cards that hold text |
-| Clear | Pictures and video, with short bold text |
+| Clear | Pictures and video, with a short, large text |
 
 These tokens set the light in the glass.
 

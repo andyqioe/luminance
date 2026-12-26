@@ -25,7 +25,7 @@ extension Design {
     /// The values that differ from the usual look, as a stylesheet.
     public func write_styles() -> String {
         let numbers = NumberToken.allCases.filter { self[$0] != Design.SUNSET[$0] }.map { "--\($0.rawValue): \(_print(self[$0]))\($0.unit);" }
-        let types = TypeToken.allCases.filter { self[$0] != Design.SUNSET[$0] }.map { "--type-\($0.rawValue): \(self[$0].css);" }
+        let types = TypeToken.allCases.filter { self[$0] != Design.SUNSET[$0] }.flatMap { self[$0].write_lines($0.rawValue) }
         let dark = _list_colors(.dark)
         return [
             _write_rule(":root,\n[data-theme]", numbers + types),
@@ -43,7 +43,8 @@ extension Design {
 
     private mutating func _set(_ name: String, to text: String, in place: CssPlace) {
         if let token = NumberToken(rawValue: name), let number = _read_numbers(text).first { self[token] = number }
-        if let token = TypeToken(rawValue: name.replacing(/^type-/, with: "")), let style = TypeStyle(css: text, is_mono: self[token].is_mono) { self[token] = style }
+        if let token = _find_type(name, after: _TYPE_START) { self[token].read_font(text) }
+        if let token = _find_type(name, after: _TRACKING_START), let number = _read_numbers(text).first { self[token].tracking = number }
         guard let token = ColorToken(rawValue: name) else { return }
         for theme in place.themes {
             guard let color = _find_color(text, in: theme) else { continue }
@@ -76,6 +77,14 @@ private enum CssPlace {
         case .DARK: [.dark]
         }
     }
+}
+
+/// A text style has two properties: `--type-body` and `--tracking-body`.
+private let _TYPE_START = "type-"
+private let _TRACKING_START = "tracking-"
+
+private func _find_type(_ name: String, after start: String) -> TypeToken? {
+    name.hasPrefix(start) ? TypeToken(rawValue: String(name.dropFirst(start.count))) : nil
 }
 
 nonisolated(unsafe) private let _COMMENT = /(?s)\/\*.*?\*\//
@@ -131,14 +140,18 @@ extension Rgba {
 }
 
 extension TypeStyle {
-    /// Reads `600 17px/22px var(--font-sans)`: the weight, the size and the height of a line.
-    init?(css text: String, is_mono: Bool) {
+    /// Reads `300 20px/28px var(--font-sans)`: the weight, the size and the height of a line.
+    mutating func read_font(_ text: String) {
         let numbers = _read_numbers(text)
-        guard numbers.count >= 3 else { return nil }
-        self.init(size: numbers[1], line_height: numbers[2], weight: numbers[0], is_mono: is_mono)
+        guard numbers.count >= 3 else { return }
+        (weight, size, line_height) = (numbers[0], numbers[1], numbers[2])
     }
 
-    var css: String {
-        "\(_print(weight)) \(_print(size))px/\(_print(line_height))px var(--font-\(is_mono ? "mono" : "sans"))"
+    func write_lines(_ name: String) -> [String] {
+        let family = is_mono ? "mono" : "sans"
+        return [
+            "--\(_TYPE_START)\(name): \(_print(weight)) \(_print(size))px/\(_print(line_height))px var(--font-\(family));",
+            "--\(_TRACKING_START)\(name): \(_print(tracking))em;",
+        ]
     }
 }

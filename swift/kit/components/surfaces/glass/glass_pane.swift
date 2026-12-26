@@ -3,7 +3,7 @@ import SwiftUI
 public enum GlassKind {
     /// Goes below text, such as a card or a caption.
     case REGULAR
-    /// Goes on pictures and video, with short bold text.
+    /// Goes on pictures and video, with a short, large text.
     case CLEAR
 }
 

@@ -55,7 +55,6 @@ public struct SegmentedControl<Value: Hashable>: View {
     private func _make_segment(_ choice: Choice<Value>) -> some View {
         Text(choice.label)
             .set_type(.CONTROL)
-            .fontWeight(choice.value == selection ? .medium : .regular)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundStyle(.token(.LG_SEGMENT_LABEL))

@@ -11,7 +11,7 @@ struct StudioPage: View {
             VStack(alignment: .leading, spacing: design[.SPACE_5]) {
                 StudioHeader()
                 ForEach(STUDIO_PARTS) { part in
-                    Text(part.name).set_type(.TITLE_SHEET)
+                    Text(part.name).set_type(.TITLE_CARD).foregroundStyle(.token(.WALL_TEXT))
                     PartCard(part: part)
                 }
             }
@@ -35,8 +35,8 @@ private struct MovingCaption: View {
     var body: some View {
         if let label = moving.label {
             HStack(spacing: design[.SPACE_3]) {
-                Text(label)
-                Text(moving.text).monospacedDigit().fontWeight(.semibold)
+                Text(label).foregroundStyle(.token(.LG_MUTED))
+                Text(moving.text).monospacedDigit()
             }
             .padding(.horizontal, design[.SPACE_5])
             .frame(height: design[.CONTROL_LARGE])
@@ -55,7 +55,7 @@ private struct StudioHeader: View {
         @Bindable var workshop = workshop
         VStack(alignment: .leading, spacing: design[.SPACE_4]) {
             PageTitle("Studio")
-            Text("Each number of the design is here. A stylesheet of this studio also works in the web version.").foregroundStyle(.token(.LG_MUTED))
+            Text("Each number of the design is here. A stylesheet of this studio also works in the web version.").set_type(.LEAD)
             SegmentedControl("Look", selection: $workshop.look, choices: Look.choices)
             SegmentedControl("Theme", selection: $workshop.theme, choices: ThemeChoice.choices)
             HStack(spacing: design[.SPACE_2]) {
@@ -78,10 +78,10 @@ private struct PartCard: View {
     @Environment(\.design) private var design
 
     var body: some View {
-        VStack(spacing: design[.SPACE_4]) {
+        VStack(spacing: design[.SPACE_5]) {
             ForEach(part.groups) { GroupRow(group: $0) }
         }
-        .padding(design[.SPACE_5])
+        .padding(design[.SPACE_7])
         .add_glass()
     }
 }
@@ -94,13 +94,13 @@ private struct GroupRow: View {
     var body: some View {
         DisclosureGroup(isExpanded: $is_open) {
             VStack(alignment: .leading, spacing: design[.SPACE_4]) {
-                Text(group.about).set_type(.CONTROL).foregroundStyle(.token(.LG_MUTED))
+                Text(group.about).set_type(.DETAIL).foregroundStyle(.token(.LG_MUTED))
                 ForEach(group.controls) { StudioRow(control: $0) }
             }
             .padding(.vertical, design[.SPACE_3])
         } label: {
             HStack {
-                Text(group.name).fontWeight(.medium)
+                Text(group.name)
                 Spacer()
                 Text("\(group.controls.count)").set_type(.CONTROL).foregroundStyle(.token(.LG_MUTED))
             }

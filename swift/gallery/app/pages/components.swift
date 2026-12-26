@@ -16,8 +16,10 @@ struct ComponentsPage: View {
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                 ForEach(ComponentGroup.allCases, id: \.self) { group in
-                    Section(group.rawValue) {
+                    Section {
                         ForEach(COMPONENTS.filter { $0.group == group }) { ComponentRow(component: $0) }
+                    } header: {
+                        Text(group.rawValue).set_type(.LABEL).foregroundStyle(.token(.WALL_TEXT))
                     }
                 }
             }
@@ -46,7 +48,7 @@ private struct ComponentRow: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(component.name)
                 Spacer()
-                Text(component.maker.rawValue).set_type(.CONTROL).foregroundStyle(.token(.LG_MUTED))
+                Text(component.maker.rawValue).set_type(.DETAIL).foregroundStyle(.token(.LG_MUTED))
             }
         }
         .listRowBackground(Rectangle().fill(.token(has_less_glass ? .LG_SURFACE : .LG_GLASS)))
@@ -59,9 +61,9 @@ private struct ComponentPage: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: design[.SPACE_5]) {
+            VStack(alignment: .leading, spacing: design[.SPACE_4]) {
                 PageTitle(component.name)
-                Text(component.about)
+                Text(component.about).set_type(.LEAD)
                 component.example()
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 40)

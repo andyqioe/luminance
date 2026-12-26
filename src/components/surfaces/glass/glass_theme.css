@@ -19,3 +19,8 @@
     --edge_strength: var(--edge_strength_dusk);
   }
 }
+
+/* The surface decides the colour of its text. A `Daylight` has a darker one. */
+.lg-glass {
+  color: var(--lg-foreground);
+}

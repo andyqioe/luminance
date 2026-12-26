@@ -24,11 +24,13 @@
       "daylight_halo_dusk": "0.05"
     },
     "light": {
+      "wall-text": "{lg-foreground}",
       "daylight_sky": "hsl(226.1 100% 95.9%)",
       "daylight_sun": "hsl(40.4 100% 85%)",
       "daylight_halo": "hsl(20 100% 62.2%)"
     },
     "dark": {
+      "wall-text": "{lg-foreground}",
       "daylight_sky": "hsl(235.3 100% 85.3%)",
       "daylight_sun": "hsl(10.3 100% 88.3%)",
       "daylight_halo": "hsl(337.1 100% 81.7%)"
@@ -59,11 +61,13 @@
       "daylight_halo_dusk": "0.05"
     },
     "light": {
+      "wall-text": "{lg-foreground}",
       "daylight_sky": "hsl(226.1 100% 95.9%)",
       "daylight_sun": "hsl(40.4 100% 85%)",
       "daylight_halo": "hsl(20 100% 62.2%)"
     },
     "dark": {
+      "wall-text": "{lg-foreground}",
       "daylight_sky": "hsl(231.6 100% 82.6%)",
       "daylight_sun": "hsl(347.5 100% 88%)",
       "daylight_halo": "hsl(337.1 100% 81.7%)"
@@ -94,11 +98,13 @@
       "daylight_halo_dusk": "0.05"
     },
     "light": {
+      "wall-text": "{lg-foreground}",
       "daylight_sky": "hsl(226.1 100% 95.9%)",
       "daylight_sun": "hsl(40.4 100% 85%)",
       "daylight_halo": "hsl(20 100% 62.2%)"
     },
     "dark": {
+      "wall-text": "{lg-foreground}",
       "daylight_sky": "hsl(223.3 100% 79.6%)",
       "daylight_sun": "hsl(14.4 100% 85.6%)",
       "daylight_halo": "hsl(337.1 100% 81.7%)"

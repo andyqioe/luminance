@@ -7,9 +7,9 @@ struct Card<Content: View>: View {
     @Environment(\.design) private var design
 
     var body: some View {
-        VStack(alignment: .leading, spacing: design[.SPACE_3]) { content }
+        VStack(alignment: .leading, spacing: design[.SPACE_5]) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(design[.SPACE_5])
+            .padding(design[.SPACE_7])
             .add_glass()
     }
 }

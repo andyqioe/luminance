@@ -16,6 +16,7 @@
 
 .daylight {
   position: relative;
+  color: var(--wall-text);
   /* The wall stays behind the content, but above the background of the page. */
   isolation: isolate;
 }

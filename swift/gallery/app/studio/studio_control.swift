@@ -133,9 +133,10 @@ private struct TypeRows: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text(label).set_type(token)
-            NumberRow(label: "Size", value: $style.size, range: 8...40, step: 0.5)
-            NumberRow(label: "Height of a line", value: $style.line_height, range: 8...60, step: 0.5)
-            NumberRow(label: "Weight", value: $style.weight, range: 100...900, step: 100)
+            NumberRow(label: "Size", value: $style.size, range: 8...120, step: 0.5)
+            NumberRow(label: "Height of a line", value: $style.line_height, range: 8...140, step: 0.5)
+            NumberRow(label: "Weight", value: $style.weight, range: 100...900, step: 10)
+            NumberRow(label: "Letter space", value: $style.tracking, range: -0.1...0.3, step: 0.001)
         }
     }
 }

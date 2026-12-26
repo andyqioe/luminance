@@ -1,6 +1,12 @@
-/* The styles that Luminance adds to the Glisse components. */
+/* The styles that Luminance adds to the Glisse components. A class is there two times where Glisse has a rule of the same strength. */
+@import "./control_type.css";
 @import "./actions/button/button.css";
+@import "./navigation/sidebar/sidebar.css";
 @import "./navigation/tab_bar/tab_bar.css";
+@import "./navigation/toolbar/toolbar.css";
+@import "./overlays/dialog/dialog.css";
+@import "./overlays/modal/modal.css";
+@import "./overlays/sheet/sheet.css";
 @import "./status/aura/aura.css";
 @import "./surfaces/daylight/daylight.css";
 @import "./surfaces/fluid/fluid.css";

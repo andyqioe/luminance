@@ -13,7 +13,7 @@ export default function GlassExample() {
           Regular
         </Glass>
         <Glass variant="clear" style={PANE_STYLE}>
-          <strong>Clear</strong>
+          Clear
         </Glass>
         <Glass interactive style={PANE_STYLE}>
           Interactive

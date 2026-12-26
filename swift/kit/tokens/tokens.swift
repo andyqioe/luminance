@@ -6,14 +6,22 @@ import SwiftUI
 public enum NumberToken: String, CaseIterable, Sendable {
     /// Gap between buttons in one toolbar group.
     case SPACE_1 = "space-1"
-    /// Gap between controls in a row. Inset of a floating sidebar.
+    /// Gap between an icon and its label. Inset of a floating sidebar.
     case SPACE_2 = "space-2"
-    /// Gap between a label and its control. Padding of the title bar.
+    /// Gap between controls in a row. Padding of the title bar.
     case SPACE_3 = "space-3"
-    /// Gap between form rows. Side padding of a dialog.
+    /// Gap between a label and its control, and between a title and its text.
     case SPACE_4 = "space-4"
-    /// Padding of a modal or a sheet.
+    /// Gap between rows of a list or a form. Padding of a modal, a sheet or a dialog.
     case SPACE_5 = "space-5"
+    /// Gap between the parts of a card.
+    case SPACE_6 = "space-6"
+    /// Padding of a card.
+    case SPACE_7 = "space-7"
+    /// Gap between the blocks of a page.
+    case SPACE_8 = "space-8"
+    /// Space above the title of a page.
+    case SPACE_9 = "space-9"
     /// Corner of a Glass card.
     case RADIUS_CARD = "radius-card"
     /// Height of a control with size sm.
@@ -268,9 +276,11 @@ public enum ColorToken: String, CaseIterable, Sendable {
     case LG_ON = "lg-on"
     /// Glass of a button that deletes, and text of a menu item that deletes. It is the only colour with a meaning. `button-label` on this glass has a contrast of about 4.5:1 in light. In dark it is 2.9:1, below 4.5:1, because the same colour is also text on a dark menu.
     case LG_DESTRUCTIVE = "lg-destructive"
-    /// Text and icons on glass, on lg-surface and on the wall. It is a warm grey, so the text is as soft as the light. On a card its contrast is about 4.6:1 in light and 3:1 in dark. Directly on the wall it can fall to 2:1, so put only large titles there.
+    /// Text and icons on glass, on lg-surface and on the wall. It is a warm grey, so the text is as soft as the light. On a card its contrast is about 4.6:1 in light and 3:1 in dark. Directly on the wall it can fall to 2:1, so use it there only for the title of a page and the line below it.
     case LG_FOREGROUND = "lg-foreground"
-    /// Secondary text, such as a toolbar subtitle. On lg-surface its contrast is 4.7:1 in light and 4.1:1 in dark. On a card it is about 3.6:1 in light and 2.6:1 in dark. Do not put it directly on the wall, where it can fall below 2:1.
+    /// All other text directly on the wall, such as the title in a title bar. In light it is darker than lg-foreground, because the wall is darker than the glass. So both look equally soft.
+    case WALL_TEXT = "wall-text"
+    /// Secondary text, such as a toolbar subtitle. On lg-surface its contrast is 4.7:1 in light and 4.1:1 in dark. On a card it is about 3.6:1 in light and 2.6:1 in dark. Do not put it directly on the wall, where it can fall below 2:1. Use wall-text there.
     case LG_MUTED = "lg-muted"
     /// Placeholder text and icon in a field. Its contrast is about 2.7:1 in light and 2.4:1 in dark, so do not put an instruction there. Use a label.
     case LG_PLACEHOLDER = "lg-placeholder"
@@ -346,23 +356,33 @@ public enum ColorToken: String, CaseIterable, Sendable {
 
 /// The text styles of the design system.
 public enum TypeToken: String, CaseIterable, Sendable {
+    /// Title of a page. It is large and thin, and it can be directly on the wall.
+    case TITLE_PAGE = "title-page"
+    /// Title of a card or of a section.
+    case TITLE_CARD = "title-card"
     /// Title of a sheet.
     case TITLE_SHEET = "title-sheet"
-    /// Title of a window, in the toolbar or the title bar.
-    case TITLE_WINDOW = "title-window"
     /// Title of a modal or a dialog.
     case TITLE_PANEL = "title-panel"
-    /// Text in a modal, a sheet or a page.
+    /// Title of a window, in the toolbar or the title bar.
+    case TITLE_WINDOW = "title-window"
+    /// The line below the title of a page.
+    case LEAD = "lead"
+    /// Text in a card, a modal, a sheet or a page.
     case BODY = "body"
+    /// Name in a row of a list, and label of a row in a form.
+    case ROW = "row"
+    /// The second line in a row, in lg-muted, and the text of a dialog.
+    case DETAIL = "detail"
     /// Label of a large control.
     case CONTROL_LARGE = "control-large"
     /// Label of a small or medium control, a toolbar button or a sidebar row.
     case CONTROL = "control"
-    /// Heading of a sidebar group.
+    /// Heading of a sidebar group, in lg-muted.
     case LABEL = "label"
-    /// Subtitle below a window title.
+    /// Subtitle below a window title, in lg-muted.
     case CAPTION = "caption"
-    /// Label below an icon in a tab bar.
+    /// Label below an icon in a tab bar. It is the smallest text, so it is a little heavier.
     case TAB = "tab"
     /// Keyboard shortcut in a field.
     case KEY = "key"
@@ -373,7 +393,7 @@ extension ColorToken {
     var followers: [(ColorToken, ColorScheme)] {
         switch self {
         case .LG_FILL: [(.BUTTON_FILL, .light)]
-        case .LG_FOREGROUND: [(.LG_SEGMENT_LABEL, .light), (.LG_SEGMENT_LABEL, .dark)]
+        case .LG_FOREGROUND: [(.WALL_TEXT, .dark), (.LG_SEGMENT_LABEL, .light), (.LG_SEGMENT_LABEL, .dark)]
         default: []
         }
     }
@@ -383,7 +403,7 @@ extension NumberToken {
     /// The unit of the number in a stylesheet.
     var unit: String {
         switch self {
-        case .SPACE_1, .SPACE_2, .SPACE_3, .SPACE_4, .SPACE_5, .RADIUS_CARD, .CONTROL_SMALL, .CONTROL_MEDIUM, .CONTROL_LARGE: "px"
+        case .SPACE_1, .SPACE_2, .SPACE_3, .SPACE_4, .SPACE_5, .SPACE_6, .SPACE_7, .SPACE_8, .SPACE_9, .RADIUS_CARD, .CONTROL_SMALL, .CONTROL_MEDIUM, .CONTROL_LARGE: "px"
         case .EDGE_SUN: "%"
         default: ""
         }
@@ -399,6 +419,10 @@ extension Design {
             .SPACE_3: 12,
             .SPACE_4: 16,
             .SPACE_5: 20,
+            .SPACE_6: 24,
+            .SPACE_7: 28,
+            .SPACE_8: 32,
+            .SPACE_9: 40,
             .RADIUS_CARD: 32,
             .CONTROL_SMALL: 28,
             .CONTROL_MEDIUM: 32,
@@ -527,6 +551,7 @@ extension Design {
             .LG_ON: ThemeColor(light: Rgba(75, 74, 72), dark: Rgba(182, 174, 170)),
             .LG_DESTRUCTIVE: ThemeColor(light: Rgba(145, 77, 70), dark: Rgba(201, 117, 107)),
             .LG_FOREGROUND: ThemeColor(light: Rgba(93, 84, 74), dark: Rgba(177, 167, 156)),
+            .WALL_TEXT: ThemeColor(light: Rgba(58, 51, 43), dark: Rgba(177, 167, 156)),
             .LG_MUTED: ThemeColor(light: Rgba(93, 84, 74, 0.86), dark: Rgba(177, 167, 156, 0.86)),
             .LG_PLACEHOLDER: ThemeColor(light: Rgba(93, 84, 74, 0.78), dark: Rgba(177, 167, 156, 0.78)),
             .LG_SEGMENT_LABEL: ThemeColor(light: Rgba(93, 84, 74), dark: Rgba(177, 167, 156)),
@@ -565,16 +590,21 @@ extension Design {
             .AURA_THOUGHT_4: ThemeColor(light: Rgba(216, 207, 242), dark: Rgba(165, 150, 207)),
         ],
         types: [
-            .TITLE_SHEET: TypeStyle(size: 17, line_height: 22, weight: 600, is_mono: false),
-            .TITLE_WINDOW: TypeStyle(size: 15, line_height: 18, weight: 600, is_mono: false),
-            .TITLE_PANEL: TypeStyle(size: 13, line_height: 16, weight: 700, is_mono: false),
-            .BODY: TypeStyle(size: 15, line_height: 21, weight: 400, is_mono: false),
-            .CONTROL_LARGE: TypeStyle(size: 14, line_height: 18, weight: 400, is_mono: false),
-            .CONTROL: TypeStyle(size: 13, line_height: 16, weight: 400, is_mono: false),
-            .LABEL: TypeStyle(size: 11, line_height: 14, weight: 600, is_mono: false),
-            .CAPTION: TypeStyle(size: 11, line_height: 13, weight: 400, is_mono: false),
-            .TAB: TypeStyle(size: 10, line_height: 12, weight: 500, is_mono: false),
-            .KEY: TypeStyle(size: 12, line_height: 12, weight: 500, is_mono: true),
+            .TITLE_PAGE: TypeStyle(size: 58, line_height: 66, weight: 200, tracking: -0.02, is_mono: false),
+            .TITLE_CARD: TypeStyle(size: 23, line_height: 32, weight: 300, tracking: 0, is_mono: false),
+            .TITLE_SHEET: TypeStyle(size: 20, line_height: 28, weight: 300, tracking: 0, is_mono: false),
+            .TITLE_PANEL: TypeStyle(size: 17, line_height: 24, weight: 400, tracking: 0, is_mono: false),
+            .TITLE_WINDOW: TypeStyle(size: 15, line_height: 20, weight: 400, tracking: 0, is_mono: false),
+            .LEAD: TypeStyle(size: 18, line_height: 29, weight: 400, tracking: 0, is_mono: false),
+            .BODY: TypeStyle(size: 16, line_height: 28, weight: 350, tracking: 0, is_mono: false),
+            .ROW: TypeStyle(size: 16, line_height: 24, weight: 400, tracking: 0, is_mono: false),
+            .DETAIL: TypeStyle(size: 13, line_height: 20, weight: 400, tracking: 0.015, is_mono: false),
+            .CONTROL_LARGE: TypeStyle(size: 14, line_height: 18, weight: 400, tracking: 0, is_mono: false),
+            .CONTROL: TypeStyle(size: 13, line_height: 16, weight: 400, tracking: 0, is_mono: false),
+            .LABEL: TypeStyle(size: 12, line_height: 16, weight: 400, tracking: 0.015, is_mono: false),
+            .CAPTION: TypeStyle(size: 12, line_height: 16, weight: 400, tracking: 0.015, is_mono: false),
+            .TAB: TypeStyle(size: 10, line_height: 12, weight: 500, tracking: 0, is_mono: false),
+            .KEY: TypeStyle(size: 12, line_height: 12, weight: 500, tracking: 0, is_mono: true),
         ]
     )
 
@@ -597,6 +627,7 @@ extension Design {
             .DAYLIGHT_AMOUNT_6: -0.04,
         ],
         colors: [
+            .WALL_TEXT: ThemeColor(light: Rgba(93, 84, 74), dark: Rgba(177, 167, 156)),
             .DAYLIGHT_SKY: ThemeColor(light: Rgba(234, 239, 255), dark: Rgba(180, 186, 255)),
             .DAYLIGHT_SUN: ThemeColor(light: Rgba(255, 230, 179), dark: Rgba(255, 206, 195)),
             .DAYLIGHT_HALO: ThemeColor(light: Rgba(255, 126, 62), dark: Rgba(255, 162, 197)),
@@ -628,6 +659,7 @@ extension Design {
             .DAYLIGHT_AMOUNT_6: -0.1,
         ],
         colors: [
+            .WALL_TEXT: ThemeColor(light: Rgba(93, 84, 74), dark: Rgba(177, 167, 156)),
             .DAYLIGHT_SKY: ThemeColor(light: Rgba(234, 239, 255), dark: Rgba(166, 179, 255)),
             .DAYLIGHT_SUN: ThemeColor(light: Rgba(255, 230, 179), dark: Rgba(255, 194, 207)),
             .DAYLIGHT_HALO: ThemeColor(light: Rgba(255, 126, 62), dark: Rgba(255, 162, 197)),
@@ -659,6 +691,7 @@ extension Design {
             .DAYLIGHT_AMOUNT_6: 0.02,
         ],
         colors: [
+            .WALL_TEXT: ThemeColor(light: Rgba(93, 84, 74), dark: Rgba(177, 167, 156)),
             .DAYLIGHT_SKY: ThemeColor(light: Rgba(234, 239, 255), dark: Rgba(151, 180, 255)),
             .DAYLIGHT_SUN: ThemeColor(light: Rgba(255, 230, 179), dark: Rgba(255, 199, 182)),
             .DAYLIGHT_HALO: ThemeColor(light: Rgba(255, 126, 62), dark: Rgba(255, 162, 197)),

@@ -32,7 +32,7 @@ private struct ShareForm: View {
     @Environment(\.design) private var design
 
     var body: some View {
-        VStack(alignment: .leading, spacing: design[.SPACE_4]) {
+        VStack(alignment: .leading, spacing: design[.SPACE_5]) {
             HStack {
                 Text("Share album").set_type(.TITLE_SHEET)
                 Spacer()
@@ -42,7 +42,7 @@ private struct ShareForm: View {
             Toggle("Allow downloads", isOn: $allows_downloads)
             Spacer()
         }
-        .padding(design[.SPACE_5])
+        .padding(design[.SPACE_6])
         .presentationDetents([.medium])
     }
 }

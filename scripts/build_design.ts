@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { capitalize, parse_example, sort_entries, type CatalogEntry } from "../design/catalog.ts";
-import { write_named_looks } from "../src/tokens/base_look.ts";
+import { write_named_looks, write_text_styles } from "../src/tokens/base_look.ts";
 import tokens from "../src/tokens/tokens.json" with { type: "json" };
 
 /**
@@ -88,10 +88,10 @@ async function write_bundle(entries: CatalogEntry[]): Promise<void> {
     globalName: NAMESPACE,
     banner: { js: `/* @ds-bundle: ${JSON.stringify(header)} */\n/* Contains Glisse.\n${license}*/` },
   });
-  // The page makes its own stylesheet from `tokens.json`. That one does not have the other looks, so they are here.
+  // The page makes its own stylesheet from `tokens.json`. That one does not have the text styles as properties or the other looks, so they are here.
   const styles = await bundle_text({
     stdin: {
-      contents: `@import "./src/components/components.css"; @import "./design/example.css";\n${write_named_looks()}`,
+      contents: `@import "./src/components/components.css"; @import "./design/example.css";\n${write_text_styles()}\n${write_named_looks()}`,
       loader: "css",
       resolveDir: ".",
     },

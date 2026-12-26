@@ -4,7 +4,7 @@ The base material. All other components use it.
 
 - Use `Glass` for a surface that no other component gives you, such as a card or a caption.
 - Use `variant="regular"` below text. It blurs the background most.
-- Use `variant="clear"` only on pictures and video, with short bold text.
+- Use `variant="clear"` only on pictures and video, with a short, large text.
 - Do not put a button, a toolbar or a field in `Glass` only to make it glass. Those controls are glass already.
 
 ## Refraction

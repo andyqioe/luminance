@@ -1,0 +1,5 @@
+/* A control in the place of the title, such as a segmented control, keeps its own type. */
+.lg-sheet-bar:not(.lg-modal-bar) .lg-sheet-title:not(:has(> :is(.lg-glass, .lg-segmented))) {
+  font: var(--type-title-sheet);
+  letter-spacing: var(--tracking-title-sheet);
+}

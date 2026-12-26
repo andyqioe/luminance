@@ -87,7 +87,8 @@ Some notes:
 - **Size.** `controlSize` gives a control its height: 28, 32 or 40 pt. A finger needs more room than a pointer, so the usual height is 40 pt on an iPhone and 32 pt on a Mac.
 - **Delete.** The role `.destructive` gives a button its red glass.
 - **Glass on glass.** A control in a pane of `add_glass` has a plain fill. Glass on glass has nothing to bend.
-- **Text.** `.set_type(.BODY)` gives text a style of the design system, and `.foregroundStyle(.token(.LG_MUTED))` a colour. The text grows with the size that a person selects in the system.
+- **Text.** `.set_type(.TITLE_CARD)` gives text a style of the design system, and `.foregroundStyle(.token(.LG_MUTED))` a colour. Without a style, text has `ROW`, so give `BODY` to a paragraph. The text follows the settings of the system for its size and for bold text.
+- **Text on the wall.** The wall is darker than glass in the light theme. Give small text directly on it the colour `WALL_TEXT`.
 - **Titles.** The system draws the title of a navigation bar in black or in white. To give it the soft grey of the other text, write the title at the top of the page, and remove the one in the bar with `.toolbar(removing: .title)`. The gallery does this. The tab bar stays as the system draws it.
 
 ## Make it yours

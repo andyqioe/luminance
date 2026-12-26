@@ -1,0 +1,35 @@
+/* The labels of all controls. A label does not take the type of the text around it, because that text is thinner and has more space. */
+
+.lg-button.lg-button {
+  font: var(--type-control);
+  /* Glisse selects the size of the text with the size of the control. */
+  font-size: var(--lg-control-font, 14px);
+}
+
+.lg-input,
+.lg-select,
+.lg-segmented,
+.lg-tab-bar,
+.lg-toolbar.lg-toolbar,
+.lg-sidebar-panel.lg-sidebar-panel.lg-glass {
+  font: var(--type-control);
+}
+
+/* These labels are directly on the surface around the control, so they have the colour of its text. */
+.lg-radio-group.lg-radio-group,
+.lg-toolbar.lg-toolbar {
+  color: inherit;
+}
+
+.lg-menu-card.lg-menu-card,
+.lg-combobox-card.lg-combobox-card,
+.lg-radio-group.lg-radio-group {
+  font: var(--type-control-large);
+}
+
+/* The shape behind a selected label shows the selection, so the label needs no other weight. */
+.lg-segmented.lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected],
+.lg-toolbar .lg-toolbar-item,
+.lg-sidebar-panel :is(.lg-sidebar-menu-button, .lg-sidebar-menu-sub-button) {
+  font-weight: inherit;
+}
