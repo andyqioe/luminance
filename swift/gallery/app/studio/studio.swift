@@ -54,7 +54,7 @@ private struct StudioHeader: View {
     var body: some View {
         @Bindable var workshop = workshop
         VStack(alignment: .leading, spacing: design[.SPACE_4]) {
-            Text("Studio").font(.system(size: 34, weight: .semibold))
+            PageTitle("Studio")
             Text("Each number of the design is here. A stylesheet of this studio also works in the web version.").foregroundStyle(.token(.LG_MUTED))
             SegmentedControl("Look", selection: $workshop.look, choices: Look.choices)
             SegmentedControl("Theme", selection: $workshop.theme, choices: ThemeChoice.choices)
@@ -104,6 +104,30 @@ private struct GroupRow: View {
                 Spacer()
                 Text("\(group.controls.count)").set_type(.CONTROL).foregroundStyle(.token(.LG_MUTED))
             }
+        }
+        .disclosureGroupStyle(SoftArrow())
+    }
+}
+
+/// The arrow of the system is black or white. This one is as soft as the text.
+private struct SoftArrow: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(spacing: 0) {
+            Button {
+                withAnimation(.smooth(duration: 0.3)) { configuration.isExpanded.toggle() }
+            } label: {
+                HStack {
+                    configuration.label
+                    Image(systemName: "chevron.right")
+                        .imageScale(.small)
+                        .foregroundStyle(.token(.LG_MUTED))
+                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(configuration.isExpanded ? "Open" : "Closed")
+            if configuration.isExpanded { configuration.content }
         }
     }
 }

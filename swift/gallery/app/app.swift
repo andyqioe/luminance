@@ -35,5 +35,7 @@ private struct GalleryView: View {
             Tab("Studio", systemImage: "slider.horizontal.3", value: .STUDIO) { StudioPage() }
         }
         .tabViewStyle(.sidebarAdaptable)
+        // Each page has a title of its own.
+        .toolbar(removing: .title)
     }
 }

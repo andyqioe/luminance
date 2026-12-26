@@ -8,7 +8,7 @@ struct TokensPage: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: design[.SPACE_5]) {
-                Text("Tokens").font(.system(size: 34, weight: .semibold))
+                PageTitle("Tokens")
                 Text("The names are the same as in the web version.").foregroundStyle(.token(.LG_MUTED))
                 TokenCard(title: "Colours") { ForEach(ColorToken.allCases, id: \.self) { ColorTokenRow(token: $0) } }
                 TokenCard(title: "Type") { ForEach(TypeToken.allCases, id: \.self) { TypeTokenRow(token: $0) } }

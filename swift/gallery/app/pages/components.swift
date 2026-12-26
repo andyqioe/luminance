@@ -5,10 +5,16 @@ import luminance
 struct ComponentsPage: View {
     /// The component that is open. The app opens it again the next time.
     @AppStorage("component") private var open_name = ""
+    @Environment(\.design) private var design
 
     var body: some View {
         NavigationStack(path: _path) {
             List {
+                PageTitle("Components")
+                    .padding(.top, design[.SPACE_4])
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
                 ForEach(ComponentGroup.allCases, id: \.self) { group in
                     Section(group.rawValue) {
                         ForEach(COMPONENTS.filter { $0.group == group }) { ComponentRow(component: $0) }
@@ -17,6 +23,9 @@ struct ComponentsPage: View {
             }
             .show_wall()
             .navigationTitle("Components")
+            #if os(iOS)
+            .toolbar(.hidden, for: .navigationBar)
+            #endif
             .navigationDestination(for: String.self) { name in
                 if let component = COMPONENTS.first(where: { $0.name == name }) { ComponentPage(component: component) }
             }
@@ -51,6 +60,7 @@ private struct ComponentPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: design[.SPACE_5]) {
+                PageTitle(component.name)
                 Text(component.about)
                 component.example()
                     .frame(maxWidth: .infinity)
@@ -68,5 +78,7 @@ private struct ComponentPage: View {
         }
         .show_wall()
         .navigationTitle(component.name)
+        .toolbar(removing: .title)
+        .toolbarTitleDisplayMode(.inline)
     }
 }

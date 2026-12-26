@@ -88,6 +88,7 @@ Some notes:
 - **Delete.** The role `.destructive` gives a button its red glass.
 - **Glass on glass.** A control in a pane of `add_glass` has a plain fill. Glass on glass has nothing to bend.
 - **Text.** `.set_type(.BODY)` gives text a style of the design system, and `.foregroundStyle(.token(.LG_MUTED))` a colour. The text grows with the size that a person selects in the system.
+- **Titles.** The system draws the title of a navigation bar in black or in white. To give it the soft grey of the other text, write the title at the top of the page, and remove the one in the bar with `.toolbar(removing: .title)`. The gallery does this. The tab bar stays as the system draws it.
 
 ## Make it yours
 
