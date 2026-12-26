@@ -46,13 +46,13 @@ private struct ButtonFace: View {
     var body: some View {
         let fill = _find_fill()
         HStack(spacing: design[.SPACE_2]) {
-            if style.is_loading { Spinner(is_white: fill.is_solid) }
+            if style.is_loading { Spinner(is_on_fill: fill.is_solid) }
             configuration.label
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(maxWidth: sizing == .flexible ? .infinity : nil)
-        .foregroundStyle(fill.is_solid ? AnyShapeStyle(.white) : AnyShapeStyle(.token(.LG_FOREGROUND)))
+        .foregroundStyle(.token(fill.is_solid ? .BUTTON_LABEL : .LG_FOREGROUND))
         .modifier(FieldFace(fill: fill, is_round: style.is_round, is_interactive: true))
         .opacity(is_enabled ? 1 : 0.35)
         .allowsHitTesting(!style.is_loading)
@@ -66,14 +66,14 @@ private struct ButtonFace: View {
 }
 
 private struct Spinner: View {
-    let is_white: Bool
+    let is_on_fill: Bool
     @Environment(\.colorScheme) private var theme
 
     var body: some View {
         // The spinner of a Mac takes no tint. In the dark theme it is white.
         ProgressView()
             .controlSize(.small)
-            .tint(is_white ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
-            .environment(\.colorScheme, is_white ? .dark : theme)
+            .tint(is_on_fill ? AnyShapeStyle(.token(.BUTTON_LABEL)) : AnyShapeStyle(.tint))
+            .environment(\.colorScheme, is_on_fill ? .dark : theme)
     }
 }

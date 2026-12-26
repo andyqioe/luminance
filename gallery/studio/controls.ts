@@ -306,6 +306,7 @@ const LAYOUT: ControlGroup[] = [
       color("lg-placeholder", "Placeholder"),
       color("lg-fill", "Main grey"),
       color("button-fill", "Primary button"),
+      color("button-label", "Label on a filled button"),
       color("lg-on", "Switch that is on"),
       color("lg-destructive", "Delete"),
       color("lg-ring", "Focus ring"),

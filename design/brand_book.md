@@ -6,7 +6,7 @@ Luminance is a set of glass controls for Electron apps and web apps. The control
 - **Grey controls, coloured light.** The controls are grey, with a small warm tint of about 4%. Do not mix them with a neutral or a blue grey. Colour comes only from the wall, from the content of the app, and from `lg-destructive`.
 - **Flat type.** Letters have one solid colour. Do not give them a shadow, a glow, a gradient, an outline or a texture. Size, weight and space show what is important.
 - **One hint of sun.** Orange is the only saturated colour. `light-sun` is a small crescent where sunlight bends, on less than about 1% of a view. The light of an `Aura` that listens is the one other place for it.
-- **Greys do the work.** The contrast is between greys, from almost black to a soft light grey. Do not use pure black or pure white for a surface or for text. White is only for labels on a filled button and for the thumb of a switch or a slider.
+- **Greys do the work.** The contrast is between greys, from almost black to a soft light grey. Do not use pure black or pure white for a surface or for text. White is only for the mark in a checkbox or a radio button, and for the thumb of a switch or a slider. The text is a warm grey, and the label on a filled button is a warm white.
 - **A calm wall.** The brightest line of light stays below pure white, and the paint shows through it. Do not add a lamp, a hard ray or a white highlight.
 - **Soft edges.** Separate surfaces with blur, tone and a wide shadow. Do not add an outline.
 - **Glass needs a scene.** Put `Daylight`, a picture or content that scrolls behind the glass. On a flat page, the glass has nothing to bend.
@@ -40,22 +40,28 @@ Tokens with the note "Internal to Glisse" can change when Glisse changes. Change
 
 ### Contrast
 
-Text stays dark on light and light on dark. The limit for small text is 4.5:1. The table shows the worst 1% of the pixels below the text, in the four looks. The other pixels are better.
+The text is a warm grey, not black and not white. This softness is a decision of the design, and it has a cost: most small text is below 4.5:1, the usual limit for small text.
+
+The table shows the pixels below the text in the look Sunset. The first number is the middle one, and the second number is the worst 1%.
 
 | Pair | Light | Dark |
 | --- | --- | --- |
-| `lg-foreground` on a control | 6.0:1 | 3.8:1 |
-| `lg-foreground` on a card | 8.9:1 | 4.2:1 |
-| `lg-foreground` directly on the wall | 4.0:1 | 3.9:1 |
-| `lg-muted` on a card | 7.9:1 | 3.6:1 |
-| `lg-muted` in a sidebar | 7.1:1 | 4.0:1 |
-| `lg-muted` directly on the wall | 3.8:1 | 3.3:1 |
-| `lg-placeholder` in a field | 5.1:1 | 3.7:1 |
-| White text on the primary button | 7.9:1 | 4.9:1 |
-| White text on `lg-destructive` | 4.7:1 | 3.6:1 |
-| `lg-destructive` as text on `lg-surface` | 5.0:1 | 3.3:1 |
+| `lg-foreground` on a card | 4.6:1, 3.5:1 | 3.0:1, 1.9:1 |
+| `lg-foreground` in a sidebar | 5.1:1, 3.1:1 | 3.8:1, 2.2:1 |
+| `lg-foreground` on a control | 3.7:1, 2.3:1 | 2.9:1, 1.8:1 |
+| `lg-foreground` directly on the wall | 2.0:1, 1.6:1 | 3.9:1, 1.8:1 |
+| `lg-muted` on a card | 3.6:1, 2.8:1 | 2.6:1, 1.8:1 |
+| `lg-muted` in a sidebar | 3.9:1, 2.6:1 | 3.3:1, 2.0:1 |
+| `lg-placeholder` in a field | 2.7:1, 2.4:1 | 2.4:1, 1.7:1 |
+| `button-label` on the primary button | 7.8:1, 6.0:1 | 4.6:1, 3.7:1 |
+| `button-label` on `lg-destructive` | 4.5:1, 3.5:1 | 2.9:1, 2.7:1 |
 
-In light, only text directly on the wall falls below the limit: the blue at the top of the sunset is a middle tone. Put only titles there. In dark, some pairs fall below the limit where a bright line of light is directly behind the text. The middle value on a control is 5.7:1. Put secondary text on a card, and always write the verb on an action that deletes.
+- Put text that a person must read on a card or in a sidebar.
+- Put only large titles directly on the wall. In light, the blue at the top of the sunset is a middle tone, and grey text on it is weak.
+- Do not make small text thin. A thin letter and a soft colour together are hard to read.
+- Always write the verb on an action that deletes. As text on `lg-surface`, `lg-destructive` has a contrast of 5.0:1 in light and 3.3:1 in dark.
+- When a person asks the system for more contrast, the glass becomes a solid surface. On `lg-surface` the text then has a contrast of 6.6:1 in light and 5.0:1 in dark.
+- For an app with much small text, make `lg-foreground`, `lg-muted` and `lg-placeholder` darker in light and lighter in dark.
 
 ## Type
 

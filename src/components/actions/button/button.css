@@ -2,3 +2,8 @@
 .lg-button.lg-button[data-variant="filled"] {
   --lg-button-fill: var(--lg-tint, var(--button-fill));
 }
+
+/* The label on a fill has a white of its own. */
+.lg-button.lg-button:is([data-variant="filled"], [data-destructive]) {
+  color: var(--button-label);
+}

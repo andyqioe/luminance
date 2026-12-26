@@ -190,6 +190,7 @@ let STUDIO_PARTS = [
             .COLOR("Placeholder", .LG_PLACEHOLDER),
             .COLOR("Main grey", .LG_FILL),
             .COLOR("Primary button", .BUTTON_FILL),
+            .COLOR("Label on a filled button", .BUTTON_LABEL),
             .COLOR("Switch that is on", .LG_ON),
             .COLOR("Delete", .LG_DESTRUCTIVE),
             .COLOR("Focus ring", .LG_RING),

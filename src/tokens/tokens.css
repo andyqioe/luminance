@@ -177,6 +177,7 @@
 [data-theme="light"] {
   --lg-fill: #403f3d;
   --button-fill: var(--lg-fill);
+  --button-label: #e6ded4;
   --light-sun: #ff6200;
   --light-peach: #f6dccb;
   --light-rose: #f1d6d6;
@@ -186,10 +187,10 @@
   --light-butter: #f5efd7;
   --lg-on: #4b4a48;
   --lg-destructive: #914d46;
-  --lg-foreground: #0f0f0e;
-  --lg-muted: rgb(15 15 14 / 0.92);
-  --lg-placeholder: rgb(23 23 22 / 0.78);
-  --lg-segment-label: #0f0f0e;
+  --lg-foreground: #5d544a;
+  --lg-muted: rgb(93 84 74 / 0.86);
+  --lg-placeholder: rgb(93 84 74 / 0.78);
+  --lg-segment-label: var(--lg-foreground);
   --lg-input-clear: rgb(40 40 39 / 0.6);
   --lg-glass: rgb(254 250 244 / 0.44);
   --lg-glass-active: rgb(254 250 244 / 0.62);
@@ -242,6 +243,7 @@
 [data-theme="dark"] {
   --lg-fill: #79716e;
   --button-fill: rgb(112 104 101 / 0.72);
+  --button-label: #e6ded4;
   --light-sun: #ff6f14;
   --light-peach: #a99a90;
   --light-rose: #a5979a;
@@ -251,10 +253,10 @@
   --light-butter: #a8a499;
   --lg-on: #b6aeaa;
   --lg-destructive: #c9756b;
-  --lg-foreground: #f8f5f0;
-  --lg-muted: rgb(246 243 238 / 0.88);
-  --lg-placeholder: rgb(246 243 238 / 0.88);
-  --lg-segment-label: #f8f5f0;
+  --lg-foreground: #b1a79c;
+  --lg-muted: rgb(177 167 156 / 0.86);
+  --lg-placeholder: rgb(177 167 156 / 0.78);
+  --lg-segment-label: var(--lg-foreground);
   --lg-input-clear: rgb(239 235 229 / 0.6);
   --lg-glass: rgb(101 100 97 / 0.32);
   --lg-glass-active: rgb(136 134 131 / 0.42);
@@ -308,6 +310,7 @@
   :root:not([data-theme="light"]) {
     --lg-fill: #79716e;
     --button-fill: rgb(112 104 101 / 0.72);
+    --button-label: #e6ded4;
     --light-sun: #ff6f14;
     --light-peach: #a99a90;
     --light-rose: #a5979a;
@@ -317,10 +320,10 @@
     --light-butter: #a8a499;
     --lg-on: #b6aeaa;
     --lg-destructive: #c9756b;
-    --lg-foreground: #f8f5f0;
-    --lg-muted: rgb(246 243 238 / 0.88);
-    --lg-placeholder: rgb(246 243 238 / 0.88);
-    --lg-segment-label: #f8f5f0;
+    --lg-foreground: #b1a79c;
+    --lg-muted: rgb(177 167 156 / 0.86);
+    --lg-placeholder: rgb(177 167 156 / 0.78);
+    --lg-segment-label: var(--lg-foreground);
     --lg-input-clear: rgb(239 235 229 / 0.6);
     --lg-glass: rgb(101 100 97 / 0.32);
     --lg-glass-active: rgb(136 134 131 / 0.42);

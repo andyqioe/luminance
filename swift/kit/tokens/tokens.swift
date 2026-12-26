@@ -244,10 +244,12 @@ public enum NumberToken: String, CaseIterable, Sendable {
 
 /// The colours of the design system. Each one has a value for the light theme and a value for the dark theme.
 public enum ColorToken: String, CaseIterable, Sendable {
-    /// Primary grey. Fill of the primary button and the slider, and colour of the selected tab. White text on it has a contrast of 10.5:1 in light and 4.8:1 in dark. In dark it leans a little to red, because a yellow grey looks green on a wall at dusk.
+    /// Primary grey. Fill of the primary button and the slider, and colour of the selected tab. A white mark on it has a contrast of 10.5:1 in light and 4.8:1 in dark. In dark it leans a little to red, because a yellow grey looks green on a wall at dusk.
     case LG_FILL = "lg-fill"
-    /// Glass of the primary button. White text on it has a contrast of 10.5:1 in light and 4.6:1 or more in dark. In dark, a part of the wall shows through it, so one grey agrees with the blue and with the gold of a sunset.
+    /// Glass of the primary button. `button-label` on it has a contrast of about 7.8:1 in light and 4.6:1 in dark. In dark, a part of the wall shows through it, so one grey agrees with the blue and with the gold of a sunset.
     case BUTTON_FILL = "button-fill"
+    /// Text and icon on a button with a fill: the primary button, and a button that deletes. It is a warm white, as soft as the other text.
+    case BUTTON_LABEL = "button-label"
     /// Bent sunlight. The one saturated colour in the system. Use it only as a thin line or a small crescent of light, on less than about 1% of a view. Never use it for text, a fill, an icon or a state.
     case LIGHT_SUN = "light-sun"
     /// One of the six pale colours of split light. Use it only for light at the edge of the glass. Never use it for text, a fill or an icon.
@@ -264,13 +266,13 @@ public enum ColorToken: String, CaseIterable, Sendable {
     case LIGHT_BUTTER = "light-butter"
     /// Track of a switch that is on. It is a grey that differs from lg-track in lightness.
     case LG_ON = "lg-on"
-    /// Glass of a button that deletes, and text of a menu item that deletes. It is the only colour with a meaning. White text on this glass has a contrast of 4.6:1 in light. In dark it is 3.5:1, below 4.5:1, because the same colour is also text on a dark menu.
+    /// Glass of a button that deletes, and text of a menu item that deletes. It is the only colour with a meaning. `button-label` on this glass has a contrast of about 4.5:1 in light. In dark it is 2.9:1, below 4.5:1, because the same colour is also text on a dark menu.
     case LG_DESTRUCTIVE = "lg-destructive"
-    /// Text and icons on glass, on lg-surface and on the wall.
+    /// Text and icons on glass, on lg-surface and on the wall. It is a warm grey, so the text is as soft as the light. On a card its contrast is about 4.6:1 in light and 3:1 in dark. Directly on the wall it can fall to 2:1, so put only large titles there.
     case LG_FOREGROUND = "lg-foreground"
-    /// Secondary text, such as a toolbar subtitle. On lg-surface its contrast is 13:1 in light and 8.3:1 in dark. Put it on a card, because directly on the wall it can fall to about 3.8:1 in light and 3.3:1 in dark.
+    /// Secondary text, such as a toolbar subtitle. On lg-surface its contrast is 4.7:1 in light and 4.1:1 in dark. On a card it is about 3.6:1 in light and 2.6:1 in dark. Do not put it directly on the wall, where it can fall below 2:1.
     case LG_MUTED = "lg-muted"
-    /// Placeholder text and icon in a field. Its contrast is 5:1 or more in light. In dark it falls to about 3.7:1 where the light is brightest.
+    /// Placeholder text and icon in a field. Its contrast is about 2.7:1 in light and 2.4:1 in dark, so do not put an instruction there. Use a label.
     case LG_PLACEHOLDER = "lg-placeholder"
     /// Label in a segmented control.
     case LG_SEGMENT_LABEL = "lg-segment-label"
@@ -371,6 +373,7 @@ extension ColorToken {
     var followers: [(ColorToken, ColorScheme)] {
         switch self {
         case .LG_FILL: [(.BUTTON_FILL, .light)]
+        case .LG_FOREGROUND: [(.LG_SEGMENT_LABEL, .light), (.LG_SEGMENT_LABEL, .dark)]
         default: []
         }
     }
@@ -513,6 +516,7 @@ extension Design {
         colors: [
             .LG_FILL: ThemeColor(light: Rgba(64, 63, 61), dark: Rgba(121, 113, 110)),
             .BUTTON_FILL: ThemeColor(light: Rgba(64, 63, 61), dark: Rgba(112, 104, 101, 0.72)),
+            .BUTTON_LABEL: ThemeColor(Rgba(230, 222, 212)),
             .LIGHT_SUN: ThemeColor(light: Rgba(255, 98, 0), dark: Rgba(255, 111, 20)),
             .LIGHT_PEACH: ThemeColor(light: Rgba(246, 220, 203), dark: Rgba(169, 154, 144)),
             .LIGHT_ROSE: ThemeColor(light: Rgba(241, 214, 214), dark: Rgba(165, 151, 154)),
@@ -522,10 +526,10 @@ extension Design {
             .LIGHT_BUTTER: ThemeColor(light: Rgba(245, 239, 215), dark: Rgba(168, 164, 153)),
             .LG_ON: ThemeColor(light: Rgba(75, 74, 72), dark: Rgba(182, 174, 170)),
             .LG_DESTRUCTIVE: ThemeColor(light: Rgba(145, 77, 70), dark: Rgba(201, 117, 107)),
-            .LG_FOREGROUND: ThemeColor(light: Rgba(15, 15, 14), dark: Rgba(248, 245, 240)),
-            .LG_MUTED: ThemeColor(light: Rgba(15, 15, 14, 0.92), dark: Rgba(246, 243, 238, 0.88)),
-            .LG_PLACEHOLDER: ThemeColor(light: Rgba(23, 23, 22, 0.78), dark: Rgba(246, 243, 238, 0.88)),
-            .LG_SEGMENT_LABEL: ThemeColor(light: Rgba(15, 15, 14), dark: Rgba(248, 245, 240)),
+            .LG_FOREGROUND: ThemeColor(light: Rgba(93, 84, 74), dark: Rgba(177, 167, 156)),
+            .LG_MUTED: ThemeColor(light: Rgba(93, 84, 74, 0.86), dark: Rgba(177, 167, 156, 0.86)),
+            .LG_PLACEHOLDER: ThemeColor(light: Rgba(93, 84, 74, 0.78), dark: Rgba(177, 167, 156, 0.78)),
+            .LG_SEGMENT_LABEL: ThemeColor(light: Rgba(93, 84, 74), dark: Rgba(177, 167, 156)),
             .LG_INPUT_CLEAR: ThemeColor(light: Rgba(40, 40, 39, 0.6), dark: Rgba(239, 235, 229, 0.6)),
             .LG_GLASS: ThemeColor(light: Rgba(254, 250, 244, 0.44), dark: Rgba(101, 100, 97, 0.32)),
             .LG_GLASS_CLEAR: ThemeColor(light: Rgba(254, 250, 244, 0.16), dark: Rgba(239, 235, 229, 0.08)),
